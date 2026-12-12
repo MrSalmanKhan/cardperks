@@ -194,7 +194,7 @@ body.lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 <div class="pctbar" id="pctBar" role="group" aria-label="Minimum discount"><span>Min</span><button type="button" data-p="0" class="on" aria-pressed="true">Any</button><button type="button" data-p="20" aria-pressed="false">20%+</button><button type="button" data-p="30" aria-pressed="false">30%+</button><button type="button" data-p="40" aria-pressed="false">40%+</button><button type="button" data-p="50" aria-pressed="false">50%+</button></div>
 <div id="list"></div>
 </main>
-<div id="gate"><div class="gin"><div class="glogo" aria-hidden="true"><svg width="46" height="46" viewBox="0 0 32 32" fill="none"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cdeedd"/></linearGradient></defs><rect x="2" y="8" width="23" height="16" rx="4" fill="url(#lg)"/><rect x="2" y="12.500" width="23" height="3.200" fill="#0b6b3a"/><rect x="5" y="18.300" width="5.500" height="3.300" rx="1" fill="#f5b81c"/><rect x="12.500" y="19.300" width="7" height="1.600" rx=".8" fill="#0b6b3a" fill-opacity=".35"/><circle cx="24.500" cy="8.500" r="6.600" fill="#ffc83d" stroke="#fff" stroke-width="1.700"/><path d="M24.50,4.80 L25.44,7.21 L28.02,7.36 L26.02,8.99 L26.67,11.49 L24.50,10.10 L22.33,11.49 L22.98,8.99 L20.98,7.36 L23.56,7.21Z" fill="#fff" stroke="#b8730a" stroke-width=".7" stroke-linejoin="round"/></svg></div><h1>CardPerks</h1><p>Your bank-card discounts, by day and by place. Sign in with Google to continue.</p><button type="button" id="gBtn">Continue with Google</button><div class="gerr" id="gErr" role="alert"></div></div></div>
+<div id="gate"><div class="gin"><div class="glogo" aria-hidden="true"><svg width="46" height="46" viewBox="0 0 32 32" fill="none"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cdeedd"/></linearGradient></defs><rect x="2" y="8" width="23" height="16" rx="4" fill="url(#lg)"/><rect x="2" y="12.500" width="23" height="3.200" fill="#0b6b3a"/><rect x="5" y="18.300" width="5.500" height="3.300" rx="1" fill="#f5b81c"/><rect x="12.500" y="19.300" width="7" height="1.600" rx=".8" fill="#0b6b3a" fill-opacity=".35"/><circle cx="24.500" cy="8.500" r="6.600" fill="#ffc83d" stroke="#fff" stroke-width="1.700"/><path d="M24.50,4.80 L25.44,7.21 L28.02,7.36 L26.02,8.99 L26.67,11.49 L24.50,10.10 L22.33,11.49 L22.98,8.99 L20.98,7.36 L23.56,7.21Z" fill="#fff" stroke="#b8730a" stroke-width=".7" stroke-linejoin="round"/></svg></div><h1>CardPerks</h1><p>Your bank-card discounts, by day and by place. Sign in with Google to continue.</p><button type="button" id="gBtn" disabled>Checking sign-in…</button><div class="gerr" id="gErr" role="alert"></div></div></div>
 <div id="acct"></div>
 <div class="fabs"><button class="fab s" id="scanBtn" aria-label="Add from screenshot">📷 Scan</button><button class="fab" id="add">+ Add</button></div>
 <input type="file" id="file" accept="image/*" multiple hidden>
@@ -727,19 +727,21 @@ function renderAcct(){
  $g('outBtn').onclick=async()=>{await signOut(auth);location.reload()};
 }
 let ready;const readyP=new Promise(r=>{ready=r});
-onAuthStateChanged(auth,async u=>{
- if(!u){me=null;editor=false;renderAcct();showGate('');return}
- me=u;editor=await loadEditor(u);renderAcct();$g('gate').hidden=true;ready();
- if(editor&&/[?&]import\b/.test(location.search))importPanel();
+let editorP=Promise.resolve(false);
+onAuthStateChanged(auth,u=>{
+ if(!u){me=null;editor=false;editorP=Promise.resolve(false);renderAcct();showGate('');return}
+ me=u;$g('gate').hidden=true;ready();
+ editorP=Promise.race([loadEditor(u),new Promise(r=>setTimeout(()=>r(false),20000))]).then(v=>{editor=v;renderAcct();if(v&&/[?&]import\b/.test(location.search))importPanel();return v});
+ renderAcct();
 });
 const wrap=cn=>({
  doc:id=>({set:d=>setDoc(doc(fs,cn,id),d),update:d=>updateDoc(doc(fs,cn,id),d),delete:()=>deleteDoc(doc(fs,cn,id))}),
- onSnapshot:(ok,err)=>onSnapshot(collection(fs,cn),s=>ok({docs:s.docs.map(d=>({id:d.id,data:()=>d.data()}))}),err||function(){})
+ onSnapshot:(ok,err)=>onSnapshot(collection(fs,cn),s=>{if(s.metadata.fromCache&&s.empty)return;ok({docs:s.docs.map(d=>({id:d.id,data:()=>d.data()}))})},err||function(){})
 });
 window.__fbInit(async function(n){
  await readyP;
  if(n==='db')return {collection:wrap};
- if(n==='user')return {id:async()=>me.displayName||me.email||me.uid,profiles:async ids=>{const o={};(ids||[]).forEach(i=>{o[i]={name:i}});return o},can:async()=>editor};
+ if(n==='user')return {id:async()=>me.displayName||me.email||me.uid,profiles:async ids=>{const o={};(ids||[]).forEach(i=>{o[i]={name:i}});return o},can:async()=>await editorP};
  return null;
 });
 function importPanel(){
