@@ -702,7 +702,7 @@ async function renderMap(){
  if(userPos)MB.me(userPos.lat,userPos.lng);
  if(!autoLoc){autoLoc=true;locateMe(true)}
  const n=pins.size;
- $('mapNote').textContent=n?`${n} ${n===1?'place':'places'} on the map`+(hidden?` · ${hidden} of ${total} offers aren’t shown because their exact location isn’t known yet`:''):(total?`None of the ${total} offers has an exact location yet.`:'No offers match these filters.');
+ $('mapNote').textContent=n?'':(total?'None of these offers has an exact location yet.':'No offers match these filters.');
  if(mapOpen&&mapPins.has(mapOpen))openSheet(mapOpen,true);else if(mapOpen)closeSheet();
 }
 function mapRow(i){
