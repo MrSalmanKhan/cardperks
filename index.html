@@ -552,7 +552,7 @@ const listClick=async e=>{
 $('list').addEventListener('click',listClick);
 
 /* ---------- map view: Google Maps when a key is set below, otherwise OpenStreetMap (Leaflet). Libraries are loaded only when the Map tab opens ---------- */
-const GMAPS={key:'',mapId:''};               /* paste the browser API key (and optionally a Map ID) here to use Google Maps; leave blank for OpenStreetMap */
+const GMAPS={key:'AIzaSyCwcWlU6-EMQ6DxTihzVVczfcjDNZako_Q',mapId:'2af2bad6fe2c6ca450a681b9'};               /* paste the browser API key (and optionally a Map ID) here to use Google Maps; leave blank for OpenStreetMap */
 const MAP_PREC=new Set(['street']);          /* only pinpoint venues are drawn; area/road-level guesses stay hidden */
 let MB=null,mapLibP={},mapFitted=false,mapPins=new Map(),mapOpen=null,mapGroup=null,LOGOS=null,logoP=null,gmFail=false;
 const addTag=(t,a)=>new Promise((res,rej)=>{const e=document.createElement(t);Object.assign(e,a);e.onload=res;e.onerror=()=>rej(new Error('lib'));document.head.appendChild(e)});
