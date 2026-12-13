@@ -3,8 +3,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23fff%22/%3E%3Cstop offset=%221%22 stop-color=%22%23cdeedd%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%230f8a4f%22/%3E%3Crect x=%222%22 y=%228%22 width=%2223%22 height=%2216%22 rx=%224%22 fill=%22url%28%23g%29%22/%3E%3Crect x=%222%22 y=%2212.500%22 width=%2223%22 height=%223.200%22 fill=%22%230b6b3a%22/%3E%3Crect x=%225%22 y=%2218.300%22 width=%225.500%22 height=%223.300%22 rx=%221%22 fill=%22%23f5b81c%22/%3E%3Crect x=%2212.500%22 y=%2219.300%22 width=%227%22 height=%221.600%22 rx=%22.8%22 fill=%22%230b6b3a%22 fill-opacity=%22.35%22/%3E%3Ccircle cx=%2224.500%22 cy=%228.500%22 r=%226.600%22 fill=%22%23ffc83d%22 stroke=%22%23fff%22 stroke-width=%221.700%22/%3E%3Cpath d=%22M24.50%2C4.80 L25.44%2C7.21 L28.02%2C7.36 L26.02%2C8.99 L26.67%2C11.49 L24.50%2C10.10 L22.33%2C11.49 L22.98%2C8.99 L20.98%2C7.36 L23.56%2C7.21Z%22 fill=%22%23fff%22 stroke=%22%23b8730a%22 stroke-width=%22.7%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
 <title>CardPerks</title>
-<meta name="claude:search" content="A personal tracker for bank card discounts, with a switcher for several credit and debit cards. Shows all restaurant and service offers, and a weekday view showing which discounts apply on Monday through Sunday, with search, colour-coded discount levels, branch map links and expiry warnings. Offers can be added from a form or a screenshot, and edited or deleted from laptop or phone. Similar to a deals calendar or offer planner.">
-<meta name="theme-color" content="#0b6b3a">
+<meta name="theme-color" content="#0b6b3a" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0d1210" media="(prefers-color-scheme: dark)">
+<meta name="description" content="CardPerks – bank-card discounts in Lahore by weekday, place and card.">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js">
 <style>
 :root{
  --bg:#f3f6f4;--surface:#fff;--ink:#13201a;--mute:#5d6e65;--line:#dfe6e1;
@@ -50,7 +55,7 @@ main{max-width:680px;margin:0 auto;padding:0 16px 120px;position:relative}
 input,select,textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
 input[type=search]{-webkit-appearance:none;appearance:none}
 input::placeholder,textarea::placeholder{color:var(--mute);opacity:.8}
-.t5{--c:#0b5d33;--fg:#fff}.t4{--c:#1c8450;--fg:#fff}.t3{--c:#3fa56c;--fg:#fff}.t2{--c:#8ccaa4;--fg:#0b3d22}.t1{--c:#cfe8d8;--fg:#0b3d22}.t0{--c:#7c5cff;--fg:#fff}
+.t5{--c:#0b5d33;--fg:#fff}.t4{--c:#1c8450;--fg:#fff}.t3{--c:#3fa56c;--fg:#04210f}.t2{--c:#8ccaa4;--fg:#0b3d22}.t1{--c:#cfe8d8;--fg:#0b3d22}.t0{--c:#7c5cff;--fg:#fff}
 @media(prefers-color-scheme:dark){.t5{--c:#34d399;--fg:#04271a}.t4{--c:#27a86e;--fg:#04271a}.t3{--c:#1d7f55;--fg:#e6fff2}.t2{--c:#1a5b40;--fg:#bff0d6}.t1{--c:#1b3a2e;--fg:#9bd3b6}.t0{--c:#8b73ff;--fg:#fff}}
 #list{display:flex;flex-direction:column;gap:12px;margin-top:6px}
 .sech{position:sticky;top:var(--tb,0px);z-index:4;margin:10px 0 0;padding:8px 14px;border-radius:12px;font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
@@ -58,12 +63,12 @@ input::placeholder,textarea::placeholder{color:var(--mute);opacity:.8}
 .sechbtn{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;width:100%;cursor:pointer;padding:10px 14px;min-height:44px;border-radius:12px}
 .sechbtn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .sechbtn .r{display:flex;align-items:center;gap:10px}.chev{font-style:normal;font-size:20px;line-height:1;transition:transform .15s}.sechbtn[aria-expanded=true] .chev{transform:rotate(90deg)}
-.sech em{font-style:normal;background:#ffffff30;border-radius:999px;padding:0 10px;min-width:28px;text-align:center}
+.sech em{font-style:normal;background:#00000033;border-radius:999px;padding:0 10px;min-width:28px;text-align:center}
 .card{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--c,#999);border-radius:var(--r);padding:14px;box-shadow:var(--shadow);min-width:0}
 .card.ev{background:var(--bg);border-style:dashed;border-left-style:solid;box-shadow:none}
 .dtag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:2px 10px;border-radius:999px;margin-bottom:8px}
 .cathd{margin:18px 0 0;font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);display:flex;gap:8px;align-items:center}
-.cathd::after{content:"";flex:1;height:1px;background:var(--line)}.cathd em{font-style:normal;font-weight:600;opacity:.8;order:2}
+.cathd::after{content:"";flex:1;height:1px;background:var(--line)}.cathd em{font-style:normal;font-weight:700;order:2}
 .cathd::after{order:3}
 .tn{background:var(--acc);color:var(--acc-ink);border-radius:999px;padding:1px 8px;margin-left:4px;font-size:10px;letter-spacing:.06em}
 .dtag.od{background:var(--accbg);color:var(--acc)}.dtag.ev{color:var(--mute);border:1px dashed var(--mute)}
@@ -72,7 +77,7 @@ input::placeholder,textarea::placeholder{color:var(--mute);opacity:.8}
 .cat{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 .name{font-size:18px;font-weight:700;line-height:1.25;overflow-wrap:anywhere;letter-spacing:-.005em}
 .big{flex:none;text-align:center;background:var(--c);color:var(--fg,#fff);border-radius:14px;padding:7px 12px;font-weight:800;font-size:23px;line-height:1.05;min-width:66px}
-.big small{display:block;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.85;margin-top:1px}
+.big small{display:block;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-top:1px}
 .big.txt{font-size:13px;max-width:120px;line-height:1.25}
 .dots{display:flex;gap:5px;margin:12px 0 4px}
 .dots span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--bg);color:var(--mute)}
@@ -152,8 +157,8 @@ body.lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .rohint{background:#ffffff26;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;margin-left:6px;white-space:nowrap}
 @media(min-width:700px){.hero h1{font-size:25px}.hero{padding:28px 0 30px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.more{display:flex;justify-content:center;gap:8px;align-items:center;width:100%;margin:12px 0 20px;padding:14px;border:1px dashed var(--line,#8886);border-radius:14px;background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer}.more em{font-style:normal;opacity:.6;font-weight:500}
-.wtabs{display:flex;gap:6px;margin:0 0 12px;background:var(--bg);padding:4px;border-radius:999px;border:1px solid var(--line)}.wtabs button{flex:1;border:0;background:transparent;color:inherit;font:inherit;font-weight:600;font-size:14px;padding:8px 6px;border-radius:999px;cursor:pointer}.wtabs button.on{background:#0f8a4f;color:#fff}
+.more{display:flex;justify-content:center;gap:8px;align-items:center;width:100%;margin:12px 0 20px;padding:14px;border:1px dashed var(--line,#8886);border-radius:14px;background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer}.more em{font-style:normal;color:var(--mute);font-weight:500}
+.wtabs{display:flex;gap:6px;margin:0 0 12px;background:var(--bg);padding:4px;border-radius:999px;border:1px solid var(--line)}.wtabs button{flex:1;border:0;background:transparent;color:inherit;font:inherit;font-weight:600;font-size:14px;padding:8px 6px;border-radius:999px;cursor:pointer}.wtabs button.on{background:var(--acc);color:var(--acc-ink)}
 .cart{flex:none;width:56px;height:38px;object-fit:contain;display:block;border-radius:4px;filter:drop-shadow(0 1px 2px #0003)}.cardpill .cart.sm{width:34px;height:24px;margin-left:-2px}.cardpill [hidden],.crow [hidden]{display:none}
 .gcard .orows{margin-top:10px;border-top:1px solid var(--line)}
 .orow{border-bottom:1px solid var(--line)}.orow:last-child{border-bottom:0}
@@ -183,9 +188,6 @@ body.lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 #gate .gerr:empty{display:none}
 #acct{max-width:680px;margin:0 auto;padding:0 16px 120px;text-align:center;font-size:12.5px;color:var(--mute)}
 #acct button{border:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer;padding:6px}
-.noscan #scanBtn{display:none}
-#imp{position:fixed;left:12px;right:12px;bottom:12px;z-index:90;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 8px 30px #0004;max-width:560px;margin:0 auto;font-size:14px}
-#imp button{margin-top:8px;border:0;background:var(--acc);color:var(--acc-ink);font:inherit;font-weight:700;padding:12px 18px;border-radius:999px;cursor:pointer}
 
 /* ---- map view ---- */
 #list[hidden]{display:none}
@@ -230,6 +232,15 @@ body.lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .mrow-h[aria-expanded=true] .mr-chev{transform:rotate(90deg)}
 .mr-full{padding:0 8px 8px}
 @media(prefers-color-scheme:dark){#map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.9)}#map .leaflet-control-attribution{background:#000a;color:#bbb}#map .leaflet-control-attribution a{color:#9cf}}
+/* ---- polish & performance ---- */
+button,summary,select,input,.chip{touch-action:manipulation}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.card,.gcard{content-visibility:auto;contain-intrinsic-size:auto 240px}
+.name,.hero h1{text-wrap:balance}
+#bar{background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:saturate(1.5) blur(10px);backdrop-filter:saturate(1.5) blur(10px)}
+.card{transition:box-shadow .2s ease,transform .15s ease}
+@media(hover:hover){.card:hover{box-shadow:0 2px 4px #10231a14,0 10px 28px #10231a1a}}
+.card:active{transform:scale(.995)}
 </style></head><body class="ro">
 <header class="hero"><div class="hero-in"><div class="logo" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 32 32" fill="none"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cdeedd"/></linearGradient></defs><rect x="2" y="8" width="23" height="16" rx="4" fill="url(#lg)"/><rect x="2" y="12.500" width="23" height="3.200" fill="#0b6b3a"/><rect x="5" y="18.300" width="5.500" height="3.300" rx="1" fill="#f5b81c"/><rect x="12.500" y="19.300" width="7" height="1.600" rx=".8" fill="#0b6b3a" fill-opacity=".35"/><circle cx="24.500" cy="8.500" r="6.600" fill="#ffc83d" stroke="#fff" stroke-width="1.700"/><path d="M24.50,4.80 L25.44,7.21 L28.02,7.36 L26.02,8.99 L26.67,11.49 L24.50,10.10 L22.33,11.49 L22.98,8.99 L20.98,7.36 L23.56,7.21Z" fill="#fff" stroke="#b8730a" stroke-width=".7" stroke-linejoin="round"/></svg></div><div><h1 id="hTitle">CardPerks</h1><div class="sub" id="status" role="status" aria-live="polite">Loading…</div></div></div></header>
 <main>
@@ -246,10 +257,9 @@ body.lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 <div id="mapSheet" hidden><div class="msh"><button type="button" id="msBack" aria-label="Back to the list of places" hidden>‹</button><div><b id="msT"></b><small id="msS"></small></div><a id="msDir" target="_blank" rel="noopener">Directions</a><button type="button" id="msX" aria-label="Close">✕</button></div><div id="msBody"></div></div></div>
 <p class="mapnote" id="mapNote"></p></div>
 </main>
-<div id="gate"><div class="gin"><div class="glogo" aria-hidden="true"><svg width="46" height="46" viewBox="0 0 32 32" fill="none"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cdeedd"/></linearGradient></defs><rect x="2" y="8" width="23" height="16" rx="4" fill="url(#lg)"/><rect x="2" y="12.500" width="23" height="3.200" fill="#0b6b3a"/><rect x="5" y="18.300" width="5.500" height="3.300" rx="1" fill="#f5b81c"/><rect x="12.500" y="19.300" width="7" height="1.600" rx=".8" fill="#0b6b3a" fill-opacity=".35"/><circle cx="24.500" cy="8.500" r="6.600" fill="#ffc83d" stroke="#fff" stroke-width="1.700"/><path d="M24.50,4.80 L25.44,7.21 L28.02,7.36 L26.02,8.99 L26.67,11.49 L24.50,10.10 L22.33,11.49 L22.98,8.99 L20.98,7.36 L23.56,7.21Z" fill="#fff" stroke="#b8730a" stroke-width=".7" stroke-linejoin="round"/></svg></div><h1>CardPerks</h1><p>Your bank-card discounts, by day and by place. Sign in with Google to continue.</p><button type="button" id="gBtn" disabled>Checking sign-in…</button><div class="gerr" id="gErr" role="alert"></div></div></div>
-<div id="acct"></div>
-<div class="fabs"><button class="fab s" id="scanBtn" aria-label="Add from screenshot">📷 Scan</button><button class="fab" id="add">+ Add</button></div>
-<input type="file" id="file" accept="image/*" multiple hidden>
+<div id="gate"><div class="gin"><div class="glogo" aria-hidden="true"><svg width="46" height="46" viewBox="0 0 32 32" fill="none"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cdeedd"/></linearGradient></defs><rect x="2" y="8" width="23" height="16" rx="4" fill="url(#lg2)"/><rect x="2" y="12.500" width="23" height="3.200" fill="#0b6b3a"/><rect x="5" y="18.300" width="5.500" height="3.300" rx="1" fill="#f5b81c"/><rect x="12.500" y="19.300" width="7" height="1.600" rx=".8" fill="#0b6b3a" fill-opacity=".35"/><circle cx="24.500" cy="8.500" r="6.600" fill="#ffc83d" stroke="#fff" stroke-width="1.700"/><path d="M24.50,4.80 L25.44,7.21 L28.02,7.36 L26.02,8.99 L26.67,11.49 L24.50,10.10 L22.33,11.49 L22.98,8.99 L20.98,7.36 L23.56,7.21Z" fill="#fff" stroke="#b8730a" stroke-width=".7" stroke-linejoin="round"/></svg></div><h1>CardPerks</h1><p>Your bank-card discounts, by day and by place. Sign in with Google to continue.</p><button type="button" id="gBtn" disabled>Checking sign-in…</button><div class="gerr" id="gErr" role="alert"></div></div></div>
+<footer id="acct"></footer>
+<div class="fabs"><button class="fab" id="add">+ Add</button></div>
 
 <dialog id="dlg" aria-label="Offer form"><form id="f" method="dialog" autocomplete="off">
 <div class="sh"><b id="dTitle">Add discount</b><button type="button" class="x" id="xBtn" aria-label="Close">✕</button></div>
@@ -285,10 +295,9 @@ body.lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 </div></dialog>
 
 <script>
-/* Hosted version: the page talks to "claude.use('db'|'user'|'sample')"; this layer maps those calls onto Firebase. */
+/* Hosted version: the page talks to "claude.use('db'|'user')"; this layer maps those calls onto Firebase. */
 window.__fb=new Promise(function(r){window.__fbInit=r});
 window.claude={use:async function(n){const f=await window.__fb;return f(n)}};
-document.body.classList.add('noscan');
 </script>
 <script>
 'use strict';
@@ -377,9 +386,10 @@ function branchObjs(i){
   n=n.replace(/\s*Lahore Branch/i,'').trim();
   if(/not (provided|shown|visible)|cut off|street address/i.test(addr))addr='';
   return {n:n,addr:addr.trim()}}).filter(b=>b.n&&!/not visible/i.test(b.n))}
-let qk='',qWide=false;
+let qk='',qWide=false,FQ='',FC='',catKey='';
+const syncFilters=()=>{FQ=$('q').value.toLowerCase().trim();FC=$('cat').value};
 const nameHit=(i,q)=>(i.name+' '+i.category).toLowerCase().includes(q);
-const match=i=>{const q=$('q').value.toLowerCase().trim(),c=$('cat').value;
+const match=i=>{const q=FQ,c=FC;
  if(q){const k=q+'|'+selCards.join()+'|'+c+'|'+items.length;if(k!==qk){qk=k;qWide=!items.some(x=>inSel(x)&&(!c||x.category===c)&&nameHit(x,q))}}
  return inSel(i)&&(!c||i.category===c)&&(!minPct||pct(i)>=minPct)&&(!q||(qWide?[i.name,i.category,i.notes,i.city].join(' ').toLowerCase().includes(q):nameHit(i,q)))};
 
@@ -517,28 +527,29 @@ const nearLineG=rows=>{if(!nearOn)return '';let b=null;rows.forEach(i=>{const n=
 const renderGroup=g=>g.length===1?safeCard(g[0]):(()=>{try{return gcard(g)}catch(e){return g.map(safeCard).join('')}})();
 
 function render(){
- const today=todayIdx();
+ const today=todayIdx();syncFilters();
  $('dayBar').style.display='flex';$('list').hidden=view==='map';$('mapWrap').hidden=view!=='map';$('sortBar').style.display=view==='map'?'none':'';
- const mm=view==='map';
- $('dayBar').innerHTML=`<button class="day${dayAll?' on':''}" data-d="all" aria-pressed="${dayAll}"><b>All</b><small>${items.filter(i=>match(i)).length}</small></button>`+DAYS.map((d,n)=>{const on=!dayAll&&n===sel,c=mm?items.filter(i=>onDay(i,n)&&match(i)).length:items.filter(i=>!allDays(i)&&onDay(i,n)&&match(i)).length;return `<button class="day${on?' on':''}${n===today?' today':''}" data-d="${n}" aria-pressed="${on}"><b>${d}</b><small>${c}</small></button>`}).join('');
- const cats=[...new Set(items.map(i=>i.category).filter(Boolean))].sort();
- $('cats').innerHTML=cats.map(c=>`<option value="${esc(c)}">`).join('');
- const cv=$('cat').value;$('cat').innerHTML='<option value="">Category</option>'+cats.map(c=>`<option value="${esc(c)}"${c===cv?' selected':''}>${esc(c)}</option>`).join('');
+ const mm=view==='map',mt=items.filter(match),cnt=[0,0,0,0,0,0,0];
+ mt.forEach(i=>{const ev=allDays(i);for(let n=0;n<7;n++)if(ev||i.days.includes(n)){if(mm||!ev)cnt[n]++}});
+ $('dayBar').innerHTML=`<button class="day${dayAll?' on':''}" data-d="all" aria-pressed="${dayAll}"><b>All</b><small>${mt.length}</small></button>`+DAYS.map((d,n)=>{const on=!dayAll&&n===sel;return `<button class="day${on?' on':''}${n===today?' today':''}" data-d="${n}" aria-pressed="${on}"><b>${d}</b><small>${cnt[n]}</small></button>`}).join('');
+ {const cats=[...new Set(items.map(i=>i.category).filter(Boolean))].sort(),ck=cats.join('\u0001');
+  if(ck!==catKey){catKey=ck;const cv=$('cat').value;$('cats').innerHTML=cats.map(c=>`<option value="${esc(c)}">`).join('');
+   $('cat').innerHTML='<option value="">Category</option>'+cats.map(c=>`<option value="${esc(c)}"${c===cv?' selected':''}>${esc(c)}</option>`).join('')}}
  updateCardUi();
  if(!loaded){$('list').innerHTML=loadErr?`<div class="empty"><b>Couldn’t load offers</b>${esc(loadErr)}</div>`:'<div class="skel"></div><div class="skel"></div><div class="skel"></div>';return}
  const filtering=$('q').value||$('cat').value||minPct;
  if(!selIds().length){$('list').innerHTML='<div class="empty"><b>No card selected</b>Tap the card button above and tick the cards you want to see.</div>';$('status').textContent='0 offers'+(canWrite?'':' · view only');return}
- if(!items.some(inSel)){const sl=selIds(),c=sl.length===1?cardOf(sl[0]).short:'these cards';$('list').innerHTML=`<div class="empty"><b>No offers for ${esc(c)} yet</b>Tap “+ Add” or “📷 Scan” to add the first one.</div>`;$('status').textContent='0 offers'+(canWrite?'':' · view only');return}
+ if(!items.some(inSel)){const sl=selIds(),c=sl.length===1?cardOf(sl[0]).short:'these cards';$('list').innerHTML=`<div class="empty"><b>No offers for ${esc(c)} yet</b>Tap “+ Add” to add the first one.</div>`;$('status').textContent='0 offers'+(canWrite?'':' · view only');return}
  if(view==='map'){renderMap()}else if(!dayAll){
-  const arr=items.filter(i=>onDay(i,sel)&&match(i)),everyShown=everyIsShown();
+  const arr=mt.filter(i=>onDay(i,sel)),everyShown=everyIsShown();
   const cmp=sortCmp();const only=groupItems(arr.filter(i=>!allDays(i)).sort(cmp)),every=groupItems(arr.filter(allDays).sort(cmp));
   $('list').innerHTML=arr.length?(only.length?`<h2 class="sech od"><button type="button" class="sechbtn" data-toggle="only" aria-expanded="${onlyOpen}"><span>📌 Only on ${FULL[sel]}</span><span class="r"><em>${only.length}</em><i class="chev" aria-hidden="true">›</i></span></button></h2>`+(onlyOpen?only.map(renderGroup).join(''):''):'')+(every.length?`<h2 class="sech ev"><button type="button" class="sechbtn" data-toggle="every" aria-expanded="${everyShown}"><span>🔁 Every day offers</span><span class="r"><em>${every.length}</em><i class="chev" aria-hidden="true">›</i></span></button></h2>`+(everyShown?every.map(renderGroup).join(''):''):''):`<div class="empty"><b>${filtering?'No matches for '+FULL[sel]:'Nothing for '+FULL[sel]+' yet'}</b>${filtering?'Try another day or clear the search.':'Tap “+ Add” to add an offer.'}</div>`;
  }else{
-  const arr=items.filter(match);
+  const arr=mt;
   const sig=[$('q').value,$('cat').value,minPct,selCards.join(),sortMode].join('|');if(sig!==allSig){allSig=sig;allLimit=PAGE}
-  $('list').innerHTML=arr.length?group(arr):`<div class="empty"><b>${filtering?'No matches':'No discounts yet'}</b>${filtering?'Try a different search or category.':'Tap “+ Add” or “From screenshot”.'}</div>`;
+  $('list').innerHTML=arr.length?group(arr):`<div class="empty"><b>${filtering?'No matches':'No discounts yet'}</b>${filtering?'Try a different search or category.':'Tap “+ Add”.'}</div>`;
  }
- $('status').textContent=(n=>n+(n===1?' offer':' offers'))(items.filter(inSel).length)+(selIds().length>1?' · '+selIds().length+' cards':'')+(canWrite?'':' · view only');
+ $('status').textContent=(n=>n+(n===1?' offer':' offers'))(items.filter(inSel).length)+(selIds().length>1?' · '+selIds().length+' cards':'')+(canWrite?'':' · view only')+(navigator.onLine?'':' · offline');
  nearUi();
  if(io){io.disconnect();const m=$('more');if(m)io.observe(m)}
 }
@@ -546,7 +557,7 @@ function updateCardUi(){
  const sl=selIds(),one=sl.length===1,c=one?cardOf(sl[0]):null;
 
  $('cardBtnTxt').textContent=wallet?wName(wallet)+' · '+sl.length+(sl.length===1?' card':' cards'):one?c.short:isAllSel()?'All cards':sl.length?sl.length+' cards':'Select cards';
- {const A=$('cardArt'),one1=one&&!wallet&&CARDART[sl[0]];A.hidden=!one1;if(one1)A.src=CARDART[sl[0]];$('cardDot').hidden=!!one1}
+ {const A=$('cardArt'),one1=one&&!wallet&&CARDART[sl[0]];A.hidden=!one1;if(one1&&A.dataset.k!==sl[0]){A.src=CARDART[sl[0]];A.dataset.k=sl[0]}$('cardDot').hidden=!!one1}
  $('cardDot').parentNode.style.setProperty('--h',one&&!wallet?cardHue(sl[0]):150);
 }
 function toast(m){document.querySelectorAll('.toast').forEach(x=>x.remove());const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
@@ -784,6 +795,8 @@ $('cardDlg').addEventListener('close',unlockScroll);
 
 /* ---------- form ---------- */
 const same=a=>picked.size===a.length&&a.every(n=>picked.has(n));
+const newId=()=>'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+let draftId=null; /* one id per open form, so a retry after a timeout overwrites instead of duplicating */
 function drawPick(){
  const sum=!picked.size||picked.size===7?'Valid every day':'Valid on '+[...picked].sort().map(n=>DAYS[n]).join(' & ');
  $('dpick').innerHTML=`<div class="chips" style="margin:0 0 8px"><button type="button" class="chip${!picked.size?' on':''}" data-p="all">Every day</button><button type="button" class="chip${same([0,1,2,3,4])?' on':''}" data-p="wd">Mon–Fri</button><button type="button" class="chip${same([5,6])?' on':''}" data-p="we">Sat–Sun</button></div><div class="dgrid">${DAYS.map((d,n)=>`<button type="button" class="${picked.has(n)?'on':''}" data-n="${n}" aria-pressed="${picked.has(n)}">${d}</button>`).join('')}</div><div class="dsum">${sum}</div>`}
@@ -826,7 +839,7 @@ function fitSheet(){
 if(window.visualViewport){visualViewport.addEventListener('resize',fitSheet);visualViewport.addEventListener('scroll',fitSheet)}
 function openForm(i,note){
  if(!canWrite){toast('You have view-only access');return}
- editId=i&&i.id?i.id:null;$('dTitle').textContent=note||(editId?'Edit discount':'Add discount');
+ editId=i&&i.id?i.id:null;draftId=editId||newId();$('dTitle').textContent=note||(editId?'Edit discount':'Add discount');
  {const want=(i&&i.card)||curCard();const list=cards.some(c=>c.id===want)?cards:cards.concat([cardOf(want)]);
   $('fCard').innerHTML=list.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');$('fCard').value=want}
  $('fName').value=i?i.name||'':'';$('fCat').value=i?i.category||'':'';$('fDisc').value=i?i.disc||'':'';$('fCap').value=i?i.cap||'':'';$('fUntil').value=i?i.until||'':'';
@@ -842,17 +855,18 @@ $('f').addEventListener('submit',async e=>{
  const h=findDup(),sb=$('dlg').querySelector('.sb');
  if(h&&h.level==='exact'){dupCheck();sb.scrollTop=0;toast('This offer is already saved');return}
  if(h&&!dupOk){dupOk=true;$('save').textContent='Save anyway';sb.scrollTop=0;toast('Merchant already has an offer – tap Save anyway to add a separate one');return}
- const id=editId||('d'+Date.now().toString(36)+Math.random().toString(36).slice(2,5));
+ const id=draftId||(draftId=newId());
  const data={name:$('fName').value.trim(),category:$('fCat').value.trim(),disc:$('fDisc').value.trim(),days:[...picked].sort(),cap:$('fCap').value.trim(),until:$('fUntil').value,mode:$('fMode').value.trim(),city:$('fCity').value.trim(),notes:$('fNotes').value.trim(),card:$('fCard').value};
  const prev=items.find(x=>x.id===editId);
  if(prev&&prev.by)data.by=prev.by;else if(!prev&&myId)data.by=myId;
  const wasEdit=!!editId;
  $('save').disabled=true;$('saveErr').innerHTML='';
  try{
-  await Promise.race([col.doc(id).set(data),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),12000))]);
-  $('dlg').close();toast(wasEdit?'Changes saved':'Discount added');
+  await Promise.race([col.doc(id).set(data,{merge:true}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),12000))]);
+  draftId=null;$('dlg').close();toast(wasEdit?'Changes saved':'Discount added');
  }catch(err){
   const m=String((err&&err.message)||err||'');
+  if(m==='timeout'){draftId=null;$('save').disabled=false;$('dlg').close();toast(navigator.onLine?'Still saving in the background…':'You’re offline. Saved on this device, it will sync when you’re back online.');return}
   const viewOnly=/timeout|permission|denied|forbidden|not.?allowed|not.?granted|not.?writer|unauthor/i.test(m);
   const msg=viewOnly?'Couldn’t save. You may have view-only access – ask the owner to make you a Contributor or Editor.':'Save failed: '+m;
   if(/permission|denied|forbidden|not.?allowed|not.?granted|not.?writer|unauthor/i.test(m)){canWrite=false;document.body.classList.add('ro');$('save').disabled=false;$('dlg').close();toast('You have view-only access');render();return}
@@ -882,54 +896,17 @@ function dupCheck(){
  const b=$('dupEdit');if(b)b.onclick=()=>{queue.unshift({data:i,note:'Edit existing offer'});$('dlg').close()};
 }
 
-/* ---------- screenshot import ---------- */
-const PROMPT=`You are reading a screenshot of a bank-app card offer from a Pakistani bank. Extract the offer as JSON with exactly these keys. Use "" for any text field not visible in the screenshot; use null for days if the screenshot does not show which days the offer is valid.
-- name: merchant/restaurant name (from the title, logo or text; "" if unreadable)
-- category: e.g. Restaurant, Fuel, Spa, Sports, Retail, Other (best guess from the merchant)
-- disc: discount, e.g. "50%"
-- days: array of day numbers, Monday=0 .. Sunday=6; [] if valid every day; null if not shown
-- cap: max discount cap like "PKR 6,000"
-- until: expiry as YYYY-MM-DD only if an exact date is shown, else ""
-- mode: "Dine-in", "Takeaway" or "Delivery" only if explicitly stated; otherwise ""
-- city: all branches visible, each with name and address, separated by "; "
-- notes: concise key terms (card/BIN restriction, per-day and per-month limits, no split payments, not combinable with other offers), plus "Offer expires in ~1 year" style text if shown
-Return only the JSON object.`;
-function prep(r){
- r=r&&typeof r==='object'?r:{};
- const rd=Array.isArray(r.days)?dk(r.days):null;
- const cc=curCard();
- const ex=r.name?items.find(i=>i.card===cc&&nk(i.name)===nk(r.name)&&(rd===null||dk(i.days)===rd)):null;
- const q=!ex&&r.name?queue.find(q=>nk(q.data.name)===nk(r.name)&&(rd===null||dk(q.data.days)===rd)):null;
- const d=ex?Object.assign({},ex):q?q.data:{days:[],card:cc};
- ['name','category','disc','cap','until','mode'].forEach(f=>{if(r[f])d[f]=String(r[f])});
- ['city','notes'].forEach(f=>{const v=r[f]?String(r[f]):'';if(v){d[f]=(ex&&ex[f]&&!ex[f].includes(v))?ex[f]+'; '+v:v}});
- if(Array.isArray(r.days))d.days=r.days.filter(n=>Number.isInteger(n)&&n>=0&&n<=6);
- return q||{data:d,note:ex?'Update existing: '+ex.name+' (review)':'Review scanned discount'};
-}
-async function scan(files){
- if(!canWrite){toast('You have view-only access');return}
- const imgs=[...files].filter(f=>f.type&&f.type.startsWith('image/'));if(!imgs.length)return;
- let sample=null;try{sample=await claude.use('sample')}catch(e){}
- if(!sample){toast('Screenshot import is not available here');return}
- try{if(sample.limits){const l=await sample.limits();if(l&&l.images===false){toast('Screenshot import is not available here');return}}}catch(e){}
- for(let k=0;k<imgs.length;k++){
-  $('status').textContent='Reading screenshot '+(k+1)+' of '+imgs.length+'…';
-  try{const p=prep(await sample.json(PROMPT,{images:[imgs[k]],cache:false}));if(!queue.includes(p))queue.push(p)}
-  catch(e){toast('Could not read screenshot: '+(e.message||e.code||'error'));break}
- }
- $('status').textContent=items.length+' offers · review each scanned entry, then Save';
- if(queue.length&&!$('dlg').open){const n=queue.shift();openForm(n.data,n.note)}
-}
-$('scanBtn').onclick=()=>$('file').click();
-$('file').onchange=e=>{scan(e.target.files);e.target.value=''};
-document.addEventListener('paste',e=>{const f=[...((e.clipboardData&&e.clipboardData.files)||[])];if(f.length&&!$('dlg').open)scan(f)});
-document.addEventListener('dragover',e=>e.preventDefault());
-document.addEventListener('drop',e=>{e.preventDefault();if(!$('dlg').open)scan(e.dataTransfer.files)});
-
 /* ---------- sticky offset + startup ---------- */
 function setTb(){document.documentElement.style.setProperty('--tb',$('bar').offsetHeight+'px')}
 if(window.ResizeObserver)new ResizeObserver(setTb).observe($('bar'));setTb();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+let rq=0,lastDay=todayIdx();
+function renderSoon(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;render()})}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&todayIdx()!==lastDay){lastDay=todayIdx();render()}});
+addEventListener('online',render);addEventListener('offline',render);
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
+ if(/[?&]nosw\b/.test(location.search)){navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister()));if(window.caches)caches.keys().then(ks=>ks.forEach(k=>caches.delete(k)))}
+ else addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
 async function detectWrite(db){
  try{if(userApi&&userApi.can){const c=await userApi.can('data.write');if(c===true||c===false)return c}}catch(e){}
  // platform didn't say: try one tiny harmless write to a private access-check document
@@ -943,7 +920,7 @@ async function detectWrite(db){
 async function resolveNames(){
  const ids=[...new Set(items.map(i=>i.by).filter(Boolean))].filter(id=>!names[id]);
  if(!userApi||!ids.length)return;
- try{const ps=await userApi.profiles(ids);ids.forEach(id=>{names[id]=(ps&&ps[id]&&ps[id].name)||'Someone'});render()}catch(e){}
+ try{const ps=await userApi.profiles(ids);ids.forEach(id=>{names[id]=(ps&&ps[id]&&ps[id].name)||'Someone'});renderSoon()}catch(e){}
 }
 (async()=>{
  render();
@@ -955,7 +932,7 @@ async function resolveNames(){
  try{userApi=await claude.use('user');if(userApi)myId=await userApi.id()}catch(e){}
  const t=setTimeout(()=>{if(!loaded)$('status').textContent='Taking long to load…'},10000);
  col.onSnapshot(s=>{clearTimeout(t);loaded=true;loadErr='';
-  items=s.docs.map(d=>clean(d.id,d.data()));render();resolveNames()},
+  items=s.docs.map(d=>clean(d.id,d.data()));renderSoon();resolveNames()},
   e=>{clearTimeout(t);loadErr=(e&&e.message)||'Unknown error';$('status').textContent='Error: '+loadErr;render()});
  canWrite=await detectWrite(db);
  document.body.classList.toggle('ro',!canWrite);render();
@@ -964,7 +941,7 @@ async function resolveNames(){
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithRedirect,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,updateDoc,deleteDoc,onSnapshot,getDoc,writeBatch} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,updateDoc,deleteDoc,onSnapshot,getDoc} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 const cfg={
   apiKey: "AIzaSyAljF-AnBrBfMuMzvzyR3RBI_NK4uNV5n4",
   authDomain: "cardperks-18004.firebaseapp.com",
@@ -997,20 +974,21 @@ $g('gBtn').onclick=async()=>{
  }
 };
 function renderAcct(){
- const a=$g('acct');if(!me){a.textContent='';return}
- a.innerHTML='Signed in as '+(me.displayName||me.email||'you').replace(/[<>&]/g,'')+(editor?' · can edit':' · view only')+' · <button type="button" id="outBtn">Sign out</button>';
- $g('outBtn').onclick=async()=>{await signOut(auth);location.reload()};
+ const a=$g('acct');a.textContent='';if(!me)return;
+ a.append('Signed in as '+(me.displayName||me.email||'you')+(editor?' · can edit':' · view only')+' · ');
+ const b=document.createElement('button');b.type='button';b.id='outBtn';b.textContent='Sign out';
+ b.onclick=async()=>{await signOut(auth);location.reload()};a.append(b);
 }
 let ready;const readyP=new Promise(r=>{ready=r});
 let editorP=Promise.resolve(false);
 onAuthStateChanged(auth,u=>{
  if(!u){me=null;editor=false;editorP=Promise.resolve(false);renderAcct();showGate('');return}
  me=u;$g('gate').hidden=true;ready();
- editorP=Promise.race([loadEditor(u),new Promise(r=>setTimeout(()=>r(false),20000))]).then(v=>{editor=v;renderAcct();if(v&&/[?&]import\b/.test(location.search))importPanel();return v});
+ editorP=Promise.race([loadEditor(u),new Promise(r=>setTimeout(()=>r(false),20000))]).then(v=>{editor=v;renderAcct();return v});
  renderAcct();
 });
 const wrap=cn=>({
- doc:id=>({set:d=>setDoc(doc(fs,cn,id),d),update:d=>updateDoc(doc(fs,cn,id),d),delete:()=>deleteDoc(doc(fs,cn,id))}),
+ doc:id=>({set:(d,o)=>setDoc(doc(fs,cn,id),d,o),update:d=>updateDoc(doc(fs,cn,id),d),delete:()=>deleteDoc(doc(fs,cn,id))}),
  onSnapshot:(ok,err)=>onSnapshot(collection(fs,cn),s=>{if(s.metadata.fromCache&&s.empty)return;ok({docs:s.docs.map(d=>({id:d.id,data:()=>d.data()}))})},err||function(){})
 });
 window.__fbInit(async function(n){
@@ -1019,23 +997,5 @@ window.__fbInit(async function(n){
  if(n==='user')return {id:async()=>me.displayName||me.email||me.uid,profiles:async ids=>{const o={};(ids||[]).forEach(i=>{o[i]={name:i}});return o},can:async()=>await editorP};
  return null;
 });
-function importPanel(){
- const d=document.createElement('div');d.id='imp';
- d.innerHTML='<b>One-time data import</b><div id="impMsg">Loads the offers, cards and wallets from seed.json into your database. Run this once.</div><button type="button" id="impGo">Import now</button>';
- document.body.appendChild(d);
- $g('impGo').onclick=async()=>{
-  const m=$g('impMsg'),btn=$g('impGo');btn.disabled=true;
-  try{
-   m.textContent='Reading seed.json…';
-   const seed=await (await fetch('seed.json',{cache:'no-store'})).json();
-   const jobs=[];for(const cn of ['cards','wallets','discounts'])for(const id of Object.keys(seed[cn]||{}))jobs.push([cn,id,seed[cn][id]]);
-   let done=0;
-   for(let i=0;i<jobs.length;i+=400){
-    const b=writeBatch(fs);jobs.slice(i,i+400).forEach(j=>b.set(doc(fs,j[0],j[1]),j[2]));await b.commit();done+=Math.min(400,jobs.length-i);m.textContent='Imported '+done+' of '+jobs.length+'…';
-   }
-   m.textContent='Done: '+jobs.length+' documents imported. You can delete seed.json from your GitHub repository now.';btn.remove();
-  }catch(e){m.textContent='Import failed: '+((e&&e.message)||e);btn.disabled=false}
- };
-}
 </script>
 </body></html>
