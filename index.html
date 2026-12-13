@@ -166,10 +166,7 @@ body.lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .orow .obody{padding:2px 2px 12px}.orow .obody .by{font-size:12.5px;color:var(--mute);margin:4px 0}
 .orow .ctag{flex:none;width:112px;margin:0;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 6px}
 .ctag.n{background:transparent;color:var(--mute);border:1px solid var(--line)}
-.nearbar{display:flex;align-items:center;gap:10px;margin:0 0 10px;flex-wrap:wrap}
-.nearbar[hidden]{display:none}
-#nearBtn{border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:700;font-size:14px;padding:9px 16px;border-radius:999px;cursor:pointer;min-height:40px}
-#nearBtn.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.pctbar .nearinfo{flex:none;border:0;background:none;color:var(--mute);font-size:13px;font-weight:400;text-decoration:underline;min-height:0;padding:6px;margin-left:auto}
 .nearinfo{border:0;background:none;color:var(--mute);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:6px}
 .dist{font-size:13px;font-weight:700;color:var(--acc);margin-top:3px}
 .bd{color:var(--acc);font-weight:700;margin-left:6px}
@@ -232,7 +229,7 @@ body.lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 </div>
 <div class="tools"><input id="q" type="search" placeholder="Search offers…" aria-label="Search offers"><select id="cat" aria-label="Category"><option value="">Category</option></select></div>
 <div class="pctbar" id="pctBar" role="group" aria-label="Minimum discount"><span>Min</span><button type="button" data-p="0" class="on" aria-pressed="true">Any</button><button type="button" data-p="20" aria-pressed="false">20%+</button><button type="button" data-p="30" aria-pressed="false">30%+</button><button type="button" data-p="40" aria-pressed="false">40%+</button><button type="button" data-p="50" aria-pressed="false">50%+</button></div>
-<div class="nearbar" id="nearBar" hidden><button type="button" id="nearBtn" aria-pressed="false">📍 Nearest first</button><button type="button" id="nearInfo" class="nearinfo" hidden></button></div>
+<div class="pctbar" id="sortBar" role="group" aria-label="Sort by"><span>Sort</span><button type="button" data-s="best" class="on" aria-pressed="true">Best %</button><button type="button" data-s="near" id="sNear" aria-pressed="false">📍 Nearest</button><button type="button" data-s="az" aria-pressed="false">A–Z</button><button type="button" id="nearInfo" class="nearinfo" hidden></button></div>
 <div id="list"></div>
 <div id="mapWrap" hidden><div id="map" role="application" aria-label="Map of offers"></div><button type="button" id="mapLoc" aria-label="Show my location" title="My location" hidden>📍</button>
 <div id="mapSheet" hidden><div class="msh"><button type="button" id="msBack" aria-label="Back to the list of places" hidden>‹</button><div><b id="msT"></b><small id="msS"></small></div><a id="msDir" target="_blank" rel="noopener">Directions</a><button type="button" id="msX" aria-label="Close">✕</button></div><div id="msBody"></div></div>
@@ -345,6 +342,8 @@ const tier=i=>{const p=pct(i);return p<0?0:p>=50?5:p>=40?4:p>=30?3:p>=20?2:1};
 const isFood=c=>/restaurant|caf[eé]|bakery|sweet|dessert|food|coffee|buffet/i.test(c||'');
 const byAll=(a,b)=>{const t=todayIdx();return (onDay(b,t)-onDay(a,t))||pct(b)-pct(a)||a.name.localeCompare(b.name)};
 const byPct=(a,b)=>(isFood(b.category)-isFood(a.category))||pct(b)-pct(a)||a.name.localeCompare(b.name);
+const azCmp=(a,b)=>a.name.localeCompare(b.name)||pct(b)-pct(a);
+const SORT_LABEL={near:'Nearest first',az:'A–Z'};
 const bullets=t=>String(t||'').split(/\.\s+|;\s+/).map(s=>s.trim().replace(/\.$/,'')).filter(Boolean);
 const DROP=/not shown|not captured|approximate|exact date|expires? in|offer expires|bin\s*523819|world credit card|valid days|cut off|street address|refuse or cancel|may withdraw|withdraw or change|covid|t&cs|cash transaction|available at \d+/i;
 function terms(t){
@@ -395,7 +394,7 @@ const isFiltering=()=>!!($('q').value||$('cat').value);
 const everyIsShown=()=>everyPref===null?isFiltering():everyPref;
 const PAGE=60;let allLimit=PAGE,allSig='',allRest=[];
 function group(arr){
- if(nearOn&&userPos){const fl=groupItems(arr.slice().sort(nearCmp)).map(i=>({i}));const pt=e=>renderGroup(e.i);allRest=fl.slice(allLimit);allRest.part=pt;const lf=allRest.length;return '<div class="cathd">Nearest first <em>'+fl.length+'</em></div>'+fl.slice(0,allLimit).map(pt).join('')+(lf?`<button type="button" class="more" id="more">Show more offers <em>${lf} left</em></button>`:'')}
+ if(flatSort()){const fl=groupItems(arr.slice().sort(sortCmp())).map(i=>({i}));const pt=e=>renderGroup(e.i);allRest=fl.slice(allLimit);allRest.part=pt;const lf=allRest.length;return '<div class="cathd">'+SORT_LABEL[sortMode]+' <em>'+fl.length+'</em></div>'+fl.slice(0,allLimit).map(pt).join('')+(lf?`<button type="button" class="more" id="more">Show more offers <em>${lf} left</em></button>`:'')}
  const g={};arr.forEach(i=>{const k=i.category||'Other';(g[k]=g[k]||[]).push(i)});
  const mx=k=>Math.max.apply(null,g[k].map(pct));
  const flat=[];Object.keys(g).sort((a,b)=>(isFood(b)-isFood(a))||mx(b)-mx(a)||a.localeCompare(b))
@@ -411,7 +410,7 @@ const io='IntersectionObserver' in window?new IntersectionObserver(es=>{if(es.so
 const safeCard=i=>{try{return card(i)}catch(e){return ''}};
 
 /* ---------- near me (hosted version only: needs location permission + geo.json) ---------- */
-const GEO={a:null,n:null,m:null,p:null};let userPos=null,nearOn=false,nearBusy=false;const dmC=new Map(),bgC=new Map();
+const GEO={a:null,n:null,m:null,p:null};let userPos=null,nearOn=false,nearBusy=false,sortMode='best',prevSort='best';const dmC=new Map(),bgC=new Map();
 const geoNorm=x=>String(x||'').toLowerCase().replace(/’/g,"'").replace(/[^a-z0-9]/g,'');
 function fnv(x){let h=0x811c9dc5;for(const c of new TextEncoder().encode(x)){h^=c;h=Math.imul(h,0x01000193)>>>0}return h.toString(16)}
 const geoParse=c=>String(c||'').replace(/^\s*(\d+\s+)?branches?:\s*/i,'').split(';').map(b=>b.trim()).filter(Boolean).map(b=>{const m=b.match(/^(.*?)\s+(?:Lahore\s+)?Branch\s*\((.*)\)$/);const m2=m||b.match(/^(.*?)\s*\((.*)\)$/);return m2?{n:m2[1].trim(),a:m2[2].trim()}:{n:b.replace(/\s*(Lahore\s+)?Branch$/i,''),a:''}});
@@ -432,17 +431,26 @@ const nearCmp=(a,b)=>{const x=nearest(a),y=nearest(b);return (x?x.d:1e9)-(y?y.d:
 const fmtD=(d,p)=>{const a=p&&p!=='street'?'~':'';return a+(d<1?Math.max(50,Math.round(d*10)*100)+' m':d<10?d.toFixed(1)+' km':Math.round(d)+' km')};
 const nearLine=i=>{if(!nearOn)return '';const n=nearest(i);return n?`<div class="dist">📍 ${esc(fmtD(n.d,n.p))} · ${esc(n.n)}</div>`:''};
 const brDist=(i,name)=>{if(!nearOn||!userPos||!GEO.a)return '';const k=geoNorm(name),b=branchGeo(i).find(x=>x.k===k);return b?` <small class="bd">${esc(fmtD(hav(userPos.lat,userPos.lng,b.lat,b.lng),b.p))}</small>`:''};
+const nearReady=()=>'geolocation' in navigator&&!!window.__fbInit;
+const sortCmp=()=>sortMode==='near'&&nearOn&&userPos?nearCmp:sortMode==='az'?azCmp:byPct;
+const flatSort=()=>sortMode==='near'?(nearOn&&!!userPos):sortMode!=='best';
 function nearUi(){
- const bar=$('nearBar');if(!('geolocation' in navigator)||!window.__fbInit){bar.hidden=true;return}
- bar.hidden=false;const b=$('nearBtn'),inf=$('nearInfo');
- b.classList.toggle('on',nearOn);b.setAttribute('aria-pressed',nearOn);b.textContent=nearBusy?'📍 Finding you…':nearOn?'📍 Nearest first · on':'📍 Nearest first';
- inf.hidden=!nearOn;inf.textContent='Update location';
+ const nb=$('sNear');nb.hidden=!nearReady();
+ document.querySelectorAll('#sortBar [data-s]').forEach(x=>{const on=x.dataset.s===sortMode;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
+ nb.textContent=nearBusy?'📍 Finding you…':'📍 Nearest';
+ const inf=$('nearInfo');inf.hidden=!(sortMode==='near'&&nearOn);inf.textContent='Update location';
 }
 function setNear(on){nearOn=on;dmC.clear();render()}
-$('nearBtn').addEventListener('click',()=>{
- if(nearBusy)return;if(nearOn){setNear(false);return}
- getPos(true);
-});
+function setSort(m){
+ if(m==='near'){
+  if(nearBusy||(sortMode==='near'&&nearOn))return;
+  prevSort=sortMode;sortMode='near';
+  if(userPos){setNear(true)}else getPos(true);
+  return;
+ }
+ sortMode=m;if(nearOn){setNear(false)}else render();
+}
+$('sortBar').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)setSort(b.dataset.s)});
 $('nearInfo').addEventListener('click',()=>{if(!nearBusy)getPos(false)});
 async function getPos(turnOn){
  nearBusy=true;nearUi();
@@ -453,6 +461,7 @@ async function getPos(turnOn){
   if(turnOn||nearOn){nearOn=true}
   dmC.clear();
  }catch(e){
+  if(turnOn&&!nearOn)sortMode=prevSort;
   const code=e&&e.code;
   toast(code===1?'Location is blocked. Allow it for this site in the browser settings, then try again.':code===3?'Could not get your location in time. Try again.':code===2?'Your location is not available right now.':'Near me is not ready yet. Please try again later.');
  }
@@ -498,7 +507,7 @@ const renderGroup=g=>g.length===1?safeCard(g[0]):(()=>{try{return gcard(g)}catch
 
 function render(){
  const today=todayIdx();
- $('dayBar').style.display='flex';$('list').hidden=view==='map';$('mapWrap').hidden=view!=='map';$('nearBar').style.display=view==='map'?'none':'';
+ $('dayBar').style.display='flex';$('list').hidden=view==='map';$('mapWrap').hidden=view!=='map';$('sortBar').style.display=view==='map'?'none':'';
  const mm=view==='map';
  $('dayBar').innerHTML=`<button class="day${dayAll?' on':''}" data-d="all" aria-pressed="${dayAll}"><b>All</b><small>${items.filter(i=>match(i)).length}</small></button>`+DAYS.map((d,n)=>{const on=!dayAll&&n===sel,c=mm?items.filter(i=>onDay(i,n)&&match(i)).length:items.filter(i=>!allDays(i)&&onDay(i,n)&&match(i)).length;return `<button class="day${on?' on':''}${n===today?' today':''}" data-d="${n}" aria-pressed="${on}"><b>${d}</b><small>${c}</small></button>`}).join('');
  const cats=[...new Set(items.map(i=>i.category).filter(Boolean))].sort();
@@ -511,11 +520,11 @@ function render(){
  if(!items.some(inSel)){const sl=selIds(),c=sl.length===1?cardOf(sl[0]).short:'these cards';$('list').innerHTML=`<div class="empty"><b>No offers for ${esc(c)} yet</b>Tap “+ Add” or “📷 Scan” to add the first one.</div>`;$('status').textContent='0 offers'+(canWrite?'':' · view only');return}
  if(view==='map'){renderMap()}else if(!dayAll){
   const arr=items.filter(i=>onDay(i,sel)&&match(i)),everyShown=everyIsShown();
-  const cmp=nearOn&&userPos?nearCmp:byPct;const only=groupItems(arr.filter(i=>!allDays(i)).sort(cmp)),every=groupItems(arr.filter(allDays).sort(cmp));
+  const cmp=sortCmp();const only=groupItems(arr.filter(i=>!allDays(i)).sort(cmp)),every=groupItems(arr.filter(allDays).sort(cmp));
   $('list').innerHTML=arr.length?(only.length?`<h2 class="sech od"><button type="button" class="sechbtn" data-toggle="only" aria-expanded="${onlyOpen}"><span>📌 Only on ${FULL[sel]}</span><span class="r"><em>${only.length}</em><i class="chev" aria-hidden="true">›</i></span></button></h2>`+(onlyOpen?only.map(renderGroup).join(''):''):'')+(every.length?`<h2 class="sech ev"><button type="button" class="sechbtn" data-toggle="every" aria-expanded="${everyShown}"><span>🔁 Every day offers</span><span class="r"><em>${every.length}</em><i class="chev" aria-hidden="true">›</i></span></button></h2>`+(everyShown?every.map(renderGroup).join(''):''):''):`<div class="empty"><b>${filtering?'No matches for '+FULL[sel]:'Nothing for '+FULL[sel]+' yet'}</b>${filtering?'Try another day or clear the search.':'Tap “+ Add” to add an offer.'}</div>`;
  }else{
   const arr=items.filter(match);
-  const sig=[$('q').value,$('cat').value,minPct,selCards.join()].join('|');if(sig!==allSig){allSig=sig;allLimit=PAGE}
+  const sig=[$('q').value,$('cat').value,minPct,selCards.join(),sortMode].join('|');if(sig!==allSig){allSig=sig;allLimit=PAGE}
   $('list').innerHTML=arr.length?group(arr):`<div class="empty"><b>${filtering?'No matches':'No discounts yet'}</b>${filtering?'Try a different search or category.':'Tap “+ Add” or “From screenshot”.'}</div>`;
  }
  $('status').textContent=(n=>n+(n===1?' offer':' offers'))(items.filter(inSel).length)+(selIds().length>1?' · '+selIds().length+' cards':'')+(canWrite?'':' · view only');
