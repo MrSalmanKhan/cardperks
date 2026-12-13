@@ -203,6 +203,13 @@ body.lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .mp i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 13px/1 system-ui,sans-serif;font-style:normal;flex:none;overflow:hidden}
 .mp i svg{width:16px;height:16px;fill:#fff}
 .mp.dim{opacity:.55}
+.mp.gm{position:relative;left:auto;top:auto;transform:none;margin-bottom:7px}
+#msBack{font-size:26px!important;padding:2px 10px!important}
+.grow{display:flex;align-items:center;gap:10px;width:100%;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:10px 12px;font:inherit;cursor:pointer;text-align:left}
+.grow i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 14px/1 system-ui,sans-serif;font-style:normal;flex:none}
+.grow i svg{width:18px;height:18px;fill:#fff}
+.grow b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grow span{font-weight:800;color:#d6204f}.grow em{font-style:normal;color:var(--mute);font-size:20px}
 .mcl{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--acc);color:var(--acc-ink);font:800 14px/1 system-ui,sans-serif;border:3px solid #fff;box-shadow:0 2px 8px #0006}
 .me{width:16px;height:16px;border-radius:50%;background:#2f7cf6;border:3px solid #fff;box-shadow:0 0 0 2px #2f7cf655}
 #mapSheet{position:absolute;left:0;right:0;bottom:0;z-index:600;max-height:62%;display:flex;flex-direction:column;background:var(--bg);border-radius:18px 18px var(--r) var(--r);box-shadow:0 -6px 24px #0004;border:1px solid var(--line)}
@@ -226,7 +233,7 @@ body.lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 <div class="nearbar" id="nearBar" hidden><button type="button" id="nearBtn" aria-pressed="false">📍 Nearest first</button><button type="button" id="nearInfo" class="nearinfo" hidden></button></div>
 <div id="list"></div>
 <div id="mapWrap" hidden><div id="map" role="application" aria-label="Map of offers"></div><button type="button" id="mapLoc" aria-label="Show my location">📍</button>
-<div id="mapSheet" hidden><div class="msh"><div><b id="msT"></b><small id="msS"></small></div><a id="msDir" target="_blank" rel="noopener">Directions</a><button type="button" id="msX" aria-label="Close">✕</button></div><div id="msBody"></div></div>
+<div id="mapSheet" hidden><div class="msh"><button type="button" id="msBack" aria-label="Back to the list of places" hidden>‹</button><div><b id="msT"></b><small id="msS"></small></div><a id="msDir" target="_blank" rel="noopener">Directions</a><button type="button" id="msX" aria-label="Close">✕</button></div><div id="msBody"></div></div>
 <p class="mapnote" id="mapNote"></p></div>
 </main>
 <div id="gate"><div class="gin"><div class="glogo" aria-hidden="true"><svg width="46" height="46" viewBox="0 0 32 32" fill="none"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cdeedd"/></linearGradient></defs><rect x="2" y="8" width="23" height="16" rx="4" fill="url(#lg)"/><rect x="2" y="12.500" width="23" height="3.200" fill="#0b6b3a"/><rect x="5" y="18.300" width="5.500" height="3.300" rx="1" fill="#f5b81c"/><rect x="12.500" y="19.300" width="7" height="1.600" rx=".8" fill="#0b6b3a" fill-opacity=".35"/><circle cx="24.500" cy="8.500" r="6.600" fill="#ffc83d" stroke="#fff" stroke-width="1.700"/><path d="M24.50,4.80 L25.44,7.21 L28.02,7.36 L26.02,8.99 L26.67,11.49 L24.50,10.10 L22.33,11.49 L22.98,8.99 L20.98,7.36 L23.56,7.21Z" fill="#fff" stroke="#b8730a" stroke-width=".7" stroke-linejoin="round"/></svg></div><h1>CardPerks</h1><p>Your bank-card discounts, by day and by place. Sign in with Google to continue.</p><button type="button" id="gBtn" disabled>Checking sign-in…</button><div class="gerr" id="gErr" role="alert"></div></div></div>
@@ -401,15 +408,16 @@ const io='IntersectionObserver' in window?new IntersectionObserver(es=>{if(es.so
 const safeCard=i=>{try{return card(i)}catch(e){return ''}};
 
 /* ---------- near me (hosted version only: needs location permission + geo.json) ---------- */
-const GEO={a:null,n:null,p:null};let userPos=null,nearOn=false,nearBusy=false;const dmC=new Map(),bgC=new Map();
+const GEO={a:null,n:null,m:null,p:null};let userPos=null,nearOn=false,nearBusy=false;const dmC=new Map(),bgC=new Map();
 const geoNorm=x=>String(x||'').toLowerCase().replace(/’/g,"'").replace(/[^a-z0-9]/g,'');
 function fnv(x){let h=0x811c9dc5;for(const c of new TextEncoder().encode(x)){h^=c;h=Math.imul(h,0x01000193)>>>0}return h.toString(16)}
-const geoParse=c=>String(c||'').replace(/^\s*(\d+\s+)?branches?:\s*/i,'').split(';').map(b=>b.trim()).filter(Boolean).map(b=>{const m=b.match(/^(.*?)\s+(?:Lahore\s+)?Branch\s*\((.*)\)$/);return m?{n:m[1].trim(),a:m[2].trim()}:{n:b.replace(/\s*(Lahore\s+)?Branch$/i,''),a:''}});
-function loadGeo(){return GEO.p||(GEO.p=fetch('geo.json').then(r=>{if(!r.ok)throw new Error('geo');return r.json()}).then(j=>{GEO.a=j.a||{};GEO.n=j.n||{}}).catch(e=>{GEO.p=null;throw e}))}
+const geoParse=c=>String(c||'').replace(/^\s*(\d+\s+)?branches?:\s*/i,'').split(';').map(b=>b.trim()).filter(Boolean).map(b=>{const m=b.match(/^(.*?)\s+(?:Lahore\s+)?Branch\s*\((.*)\)$/);const m2=m||b.match(/^(.*?)\s*\((.*)\)$/);return m2?{n:m2[1].trim(),a:m2[2].trim()}:{n:b.replace(/\s*(Lahore\s+)?Branch$/i,''),a:''}});
+function loadGeo(){return GEO.p||(GEO.p=fetch('geo.json').then(r=>{if(!r.ok)throw new Error('geo');return r.json()}).then(j=>{GEO.a=j.a||{};GEO.n=j.n||{};GEO.m=j.m||{}}).catch(e=>{GEO.p=null;throw e}))}
 const hav=(a,b,c,d)=>{const R=6371,t=x=>x*Math.PI/180,dl=t(c-a),dg=t(d-b),q=Math.sin(dl/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.min(1,Math.sqrt(q)))};
 function branchGeo(i){
  const k=i.id+'|'+i.city;let v=bgC.get(k);if(v)return v;
- v=geoParse(i.city).map(b=>{let g=b.a&&GEO.a[fnv(geoNorm(b.a))];if(!g)g=GEO.n[fnv(geoNorm(b.n))];return g?{n:b.n,k:geoNorm(b.n),lat:g[0],lng:g[1],p:g[2]||'area'}:null}).filter(Boolean);
+ const mk=geoNorm(String(i.name||'').replace(/\s*\(campaign\)\s*$/i,'').replace(/\s*[-–]\s*Lahore\s*$/i,''));
+ v=geoParse(i.city).map(b=>{let g=GEO.m[fnv(mk+'|'+geoNorm(b.a||b.n))];if(!g&&b.a)g=GEO.a[fnv(geoNorm(b.a))];if(!g)g=GEO.n[fnv(geoNorm(b.n))];return g?{n:b.n,k:geoNorm(b.n),lat:g[0],lng:g[1],p:g[2]||'area'}:null}).filter(Boolean);
  if(bgC.size>5000)bgC.clear();bgC.set(k,v);return v;
 }
 function nearest(i){
@@ -543,16 +551,21 @@ const listClick=async e=>{
 };
 $('list').addEventListener('click',listClick);
 
-/* ---------- map view (Leaflet + OpenStreetMap, self-hosted libs) ---------- */
+/* ---------- map view: Google Maps when a key is set below, otherwise OpenStreetMap (Leaflet). Libraries are loaded only when the Map tab opens ---------- */
+const GMAPS={key:'',mapId:''};               /* paste the browser API key (and optionally a Map ID) here to use Google Maps; leave blank for OpenStreetMap */
 const MAP_PREC=new Set(['street']);          /* only pinpoint venues are drawn; area/road-level guesses stay hidden */
-let mapObj=null,mapCl=null,meDot=null,mapLibP=null,mapFitted=false,mapPins=new Map(),mapOpen=null,LOGOS=null,logoP=null;
-function loadMapLib(){
- if(mapLibP)return mapLibP;
- const add=(t,a)=>new Promise((res,rej)=>{const e=document.createElement(t);Object.assign(e,a);e.onload=res;e.onerror=()=>rej(new Error('lib'));document.head.appendChild(e)});
- mapLibP=add('link',{rel:'stylesheet',href:'vendor/leaflet/leaflet.css'}).then(()=>add('link',{rel:'stylesheet',href:'vendor/markercluster/MarkerCluster.css'})).then(()=>add('script',{src:'vendor/leaflet/leaflet.js'})).then(()=>add('script',{src:'vendor/markercluster/leaflet.markercluster.js'}))
-  .then(()=>{logoP=fetch('logos.json').then(r=>r.ok?r.json():{}).then(j=>{LOGOS=j}).catch(()=>{LOGOS={}})}).catch(e=>{mapLibP=null;throw e});
- return mapLibP;
-}
+let MB=null,mapLibP={},mapFitted=false,mapPins=new Map(),mapOpen=null,mapGroup=null,LOGOS=null,logoP=null,gmFail=false;
+const addTag=(t,a)=>new Promise((res,rej)=>{const e=document.createElement(t);Object.assign(e,a);e.onload=res;e.onerror=()=>rej(new Error('lib'));document.head.appendChild(e)});
+const loadOnce=(k,f)=>mapLibP[k]||(mapLibP[k]=f().catch(e=>{delete mapLibP[k];throw e}));
+const loadLogos=()=>logoP||(logoP=fetch('logos.json').then(r=>r.ok?r.json():{}).then(j=>{LOGOS=j}).catch(()=>{LOGOS={}}));
+const loadLeaflet=()=>loadOnce('l',()=>addTag('link',{rel:'stylesheet',href:'vendor/leaflet/leaflet.css'}).then(()=>addTag('link',{rel:'stylesheet',href:'vendor/markercluster/MarkerCluster.css'})).then(()=>addTag('script',{src:'vendor/leaflet/leaflet.js'})).then(()=>addTag('script',{src:'vendor/markercluster/leaflet.markercluster.js'})));
+const loadGoogle=()=>loadOnce('g',()=>new Promise((res,rej)=>{
+ window.gm_authFailure=()=>{gmFail=true;window.dispatchEvent(new Event('gmfail'))};
+ window.__gmReady=res;
+ const s=document.createElement('script');s.async=true;s.onerror=()=>rej(new Error('g'));
+ s.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(GMAPS.key)+'&v=weekly&loading=async&callback=__gmReady';document.head.appendChild(s);
+ setTimeout(()=>rej(new Error('g timeout')),15000);
+}).then(()=>Promise.all([google.maps.importLibrary('maps'),google.maps.importLibrary('marker')])).then(()=>addTag('script',{src:'vendor/markerclusterer/index.min.js'})));
 const mName=n=>String(n||'').replace(/\s*\(campaign\)\s*$/i,'').trim();
 function mapBadge(name){
  const k=geoNorm(mName(name)),lg=LOGOS&&LOGOS[k];
@@ -572,48 +585,96 @@ function buildPins(){
  return {pins,total:arr.length,hidden};
 }
 const pinDisc=p=>{let b=p.items[0];p.items.forEach(i=>{if(pct(i)>pct(b))b=i});return pct(b)>=0?pct(b)+'%':String(b.disc||'Offer').slice(0,9)};
-function pinIcon(p){return L.divIcon({className:'mpw',iconSize:[0,0],html:`<div class="mp">${mapBadge(p.name)}<span>${esc(pinDisc(p))}</span></div>`})}
-function ensureMap(){
- if(mapObj)return;
- mapObj=L.map('map',{zoomControl:true,attributionControl:true}).setView([31.5204,74.3587],12);
- L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(mapObj);
- mapCl=L.markerClusterGroup({maxClusterRadius:46,showCoverageOnHover:false,spiderfyOnMaxZoom:true,
+const pinInner=p=>`${mapBadge(p.name)}<span>${esc(pinDisc(p))}</span>`;
+const mapOn={pin:k=>openSheet(k),blank:()=>closeSheet(),group:ps=>openGroup(ps)};
+const kmBetween=(a,b)=>hav(a.lat,a.lng,b.lat,b.lng);
+/* ----- backend 1: Leaflet + OpenStreetMap ----- */
+function makeLeaflet(){
+ const map=L.map('map',{zoomControl:true,attributionControl:true}).setView([31.5204,74.3587],12);
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+ const cl=L.markerClusterGroup({maxClusterRadius:46,showCoverageOnHover:false,spiderfyOnMaxZoom:true,
   iconCreateFunction:c=>L.divIcon({className:'mpw',iconSize:[40,40],html:`<div class="mcl">${c.getChildCount()}</div>`})});
- mapObj.addLayer(mapCl);
- mapObj.on('click',()=>closeSheet());
+ map.addLayer(cl);map.on('click',()=>mapOn.blank());let me=null;
+ return {name:'leaflet',
+  setPins(pins){cl.clearLayers();const ms=[];pins.forEach(p=>{const m=L.marker([p.lat,p.lng],{icon:L.divIcon({className:'mpw',iconSize:[0,0],html:`<div class="mp">${pinInner(p)}</div>`}),keyboard:true,title:p.name});m.on('click',ev=>{L.DomEvent.stopPropagation(ev);mapOn.pin(p.key)});ms.push(m)});cl.addLayers(ms);return ms.length},
+  fit(pins){const a=[...pins.values()].map(p=>[p.lat,p.lng]);if(a.length)map.fitBounds(L.latLngBounds(a).pad(.15),{maxZoom:15})},
+  pan(p){map.panTo([p.lat,p.lng],{animate:true})},
+  center(lat,lng,z){map.setView([lat,lng],z)},
+  me(lat,lng){if(me)me.setLatLng([lat,lng]);else me=L.marker([lat,lng],{icon:L.divIcon({className:'mpw',iconSize:[16,16],html:'<div class="me"></div>'}),interactive:false}).addTo(map)},
+  resize(){setTimeout(()=>map.invalidateSize(),0)}};
 }
+/* ----- backend 2: Google Maps (Advanced Markers + marker clusterer) ----- */
+function makeGoogle(){
+ const dark=matchMedia('(prefers-color-scheme: dark)').matches,G=google.maps,AM=G.marker.AdvancedMarkerElement;
+ const map=new G.Map($('map'),{center:{lat:31.5204,lng:74.3587},zoom:12,mapId:GMAPS.mapId||'DEMO_MAP_ID',colorScheme:dark?'DARK':'LIGHT',
+  disableDefaultUI:true,zoomControl:true,gestureHandling:'greedy',clickableIcons:false});
+ map.addListener('click',()=>mapOn.blank());
+ const cl=new markerClusterer.MarkerClusterer({map,markers:[],
+  algorithm:new markerClusterer.SuperClusterAlgorithm({radius:60,maxZoom:18}),
+  renderer:{render:({count,position})=>{const d=document.createElement('div');d.className='mcl';d.textContent=count;return new AM({position,content:d,zIndex:1000+count})}},
+  onClusterClick:(ev,cluster,m)=>{
+   const ps=cluster.markers.map(x=>x.__pin).filter(Boolean);
+   const far=ps.some(a=>ps.some(b=>kmBetween(a,b)>0.04));
+   if(!far||m.getZoom()>=18)mapOn.group(ps);else m.fitBounds(cluster.bounds,60)}});
+ let me=null;
+ return {name:'google',
+  setPins(pins){cl.clearMarkers();const ms=[];pins.forEach(p=>{const d=document.createElement('div');d.className='mp gm';d.innerHTML=pinInner(p);
+   const m=new AM({position:{lat:p.lat,lng:p.lng},content:d,title:p.name});m.__pin=p;m.addListener('click',()=>mapOn.pin(p.key));ms.push(m)});cl.addMarkers(ms);return ms.length},
+  fit(pins){const b=new G.LatLngBounds();let n=0;pins.forEach(p=>{b.extend({lat:p.lat,lng:p.lng});n++});if(!n)return;map.fitBounds(b,50);G.event.addListenerOnce(map,'idle',()=>{if(map.getZoom()>15)map.setZoom(15)})},
+  pan(p){map.panTo({lat:p.lat,lng:p.lng})},
+  center(lat,lng,z){map.setCenter({lat,lng});map.setZoom(z)},
+  me(lat,lng){if(me)me.position={lat,lng};else{const d=document.createElement('div');d.className='me';d.style.transform='translateY(50%)';me=new AM({map,position:{lat,lng},content:d})}},
+  resize(){G.event.trigger(map,'resize')}};
+}
+async function ensureBackend(){
+ if(MB)return MB;
+ if(GMAPS.key&&!gmFail){
+  try{await loadGoogle();MB=makeGoogle();if(!gmFail)return MB}catch(e){gmFail=true}
+  MB=null;resetMapEl();
+ }
+ await loadLeaflet();MB=makeLeaflet();return MB;
+}
+function resetMapEl(){const o=$('map'),n=o.cloneNode(false);o.replaceWith(n)}
+window.addEventListener('gmfail',()=>{if(MB&&MB.name==='google'){MB=null;mapFitted=false;resetMapEl();toast('Google Maps is unavailable, showing the OpenStreetMap map instead.');if(view==='map')renderMap()}});
 async function renderMap(){
- try{await loadMapLib();if(logoP)await logoP;await loadGeo()}catch(e){$('mapNote').textContent='The map could not load. Check your connection and try again.';return}
- if(view!=='map')return;
- ensureMap();setTimeout(()=>mapObj.invalidateSize(),0);
+ try{await Promise.all([loadLogos(),loadGeo()]);await ensureBackend()}catch(e){$('mapNote').textContent='The map could not load. Check your connection and try again.';return}
+ if(view!=='map'||!MB)return;
+ MB.resize();
  const {pins,total,hidden}=buildPins();mapPins=pins;
- mapCl.clearLayers();
- const ms=[];pins.forEach(p=>{const m=L.marker([p.lat,p.lng],{icon:pinIcon(p),keyboard:true,title:p.name});m.on('click',ev=>{L.DomEvent.stopPropagation(ev);openSheet(p.key)});ms.push(m)});
- mapCl.addLayers(ms);
- if(!mapFitted&&ms.length){mapObj.fitBounds(L.latLngBounds(ms.map(m=>m.getLatLng())).pad(.15),{maxZoom:15});mapFitted=true}
+ MB.setPins(pins);
+ if(!mapFitted&&pins.size){MB.fit(pins);mapFitted=true}
  const n=pins.size;
  $('mapNote').textContent=n?`${n} ${n===1?'place':'places'} on the map`+(hidden?` · ${hidden} of ${total} offers aren’t shown because their exact location isn’t known yet`:''):(total?`None of the ${total} offers has an exact location yet.`:'No offers match these filters.');
- if(mapOpen)openSheet(mapOpen,true);
+ if(mapOpen&&mapPins.has(mapOpen))openSheet(mapOpen,true);else if(mapOpen)closeSheet();
 }
-function openSheet(key,keepView){
+function openSheet(key,keep){
  const p=mapPins.get(key);if(!p){closeSheet();return}
  mapOpen=key;
  $('msT').textContent=p.name;$('msS').textContent=p.branch+(p.items.length>1?' · '+p.items.length+' offers':'');
- $('msDir').href='https://www.google.com/maps/dir/?api=1&destination='+p.lat+','+p.lng;
+ $('msDir').hidden=false;$('msDir').href='https://www.google.com/maps/dir/?api=1&destination='+p.lat+','+p.lng;
+ $('msBack').hidden=!mapGroup;
  $('msBody').innerHTML=groupItems(p.items.slice().sort(byPct)).map(renderGroup).join('');
  $('mapSheet').hidden=false;
- if(!keepView)mapObj.panTo([p.lat,p.lng],{animate:true});
+ if(!keep&&MB)MB.pan(p);
 }
-function closeSheet(){mapOpen=null;$('mapSheet').hidden=true}
+function openGroup(ps){
+ const list=ps.filter(p=>mapPins.has(p.key)).sort((a,b)=>a.name.localeCompare(b.name));if(!list.length)return;
+ mapGroup=list;mapOpen=null;
+ $('msT').textContent=list.length+' places here';$('msS').textContent=list[0].branch;
+ $('msDir').hidden=true;$('msBack').hidden=true;
+ $('msBody').innerHTML=list.map(p=>`<button type="button" class="grow" data-pk="${esc(p.key)}">${mapBadge(p.name)}<b>${esc(p.name)}</b><span>${esc(pinDisc(p))}</span><em aria-hidden="true">›</em></button>`).join('');
+ $('mapSheet').hidden=false;
+}
+function closeSheet(){mapOpen=null;mapGroup=null;$('mapSheet').hidden=true}
 $('msX').onclick=closeSheet;
+$('msBack').onclick=()=>{if(mapGroup)openGroup(mapGroup)};
 $('msBody').addEventListener('toggle',listToggle,true);
-$('msBody').addEventListener('click',listClick);
+$('msBody').addEventListener('click',e=>{const g=e.target.closest('[data-pk]');if(g){openSheet(g.dataset.pk);return}listClick(e)});
 $('mapLoc').onclick=()=>{
  if(!navigator.geolocation){toast('Location is not available on this device.');return}
- navigator.geolocation.getCurrentPosition(pos=>{
-  userPos={lat:pos.coords.latitude,lng:pos.coords.longitude};dmC.clear();ensureMap();
-  if(meDot)meDot.setLatLng([userPos.lat,userPos.lng]);else meDot=L.marker([userPos.lat,userPos.lng],{icon:L.divIcon({className:'mpw',iconSize:[16,16],html:'<div class="me"></div>'}),interactive:false,keyboardkeys:false}).addTo(mapObj);
-  mapObj.setView([userPos.lat,userPos.lng],15);
+ navigator.geolocation.getCurrentPosition(async pos=>{
+  userPos={lat:pos.coords.latitude,lng:pos.coords.longitude};dmC.clear();
+  try{const b=await ensureBackend();b.me(userPos.lat,userPos.lng);b.center(userPos.lat,userPos.lng,15)}catch(e){}
  },e=>toast(e&&e.code===1?'Location is blocked. Allow it for this site in the browser settings, then try again.':'Could not get your location.'),{timeout:15000,maximumAge:60000});
 };
 
