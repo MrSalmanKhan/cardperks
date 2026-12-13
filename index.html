@@ -189,10 +189,33 @@ body.lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .noscan #scanBtn{display:none}
 #imp{position:fixed;left:12px;right:12px;bottom:12px;z-index:90;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 8px 30px #0004;max-width:560px;margin:0 auto;font-size:14px}
 #imp button{margin-top:8px;border:0;background:var(--acc);color:var(--acc-ink);font:inherit;font-weight:700;padding:12px 18px;border-radius:999px;cursor:pointer}
+
+/* ---- map view ---- */
+#mapWrap{position:relative;margin-top:6px}
+#mapWrap[hidden]{display:none}
+#map{height:calc(100vh - 330px);min-height:380px;border-radius:var(--r);border:1px solid var(--line);overflow:hidden;background:var(--surface);z-index:0}
+.mapnote{font-size:13px;color:var(--mute);margin:8px 2px 0}
+#mapLoc{position:absolute;right:10px;top:10px;z-index:500;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:20px;cursor:pointer;box-shadow:var(--shadow)}
+.mpw{background:none;border:0}
+.mp{position:absolute;left:0;top:0;transform:translate(-50%,calc(-100% - 7px));display:flex;align-items:center;gap:6px;background:#fff;color:#d6204f;border-radius:999px;padding:3px 10px 3px 3px;box-shadow:0 2px 8px #0005;font:800 14px/1 system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+.mp::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fff}
+.mp i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 13px/1 system-ui,sans-serif;font-style:normal;flex:none;overflow:hidden}
+.mp i svg{width:16px;height:16px;fill:#fff}
+.mp.dim{opacity:.55}
+.mcl{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--acc);color:var(--acc-ink);font:800 14px/1 system-ui,sans-serif;border:3px solid #fff;box-shadow:0 2px 8px #0006}
+.me{width:16px;height:16px;border-radius:50%;background:#2f7cf6;border:3px solid #fff;box-shadow:0 0 0 2px #2f7cf655}
+#mapSheet{position:absolute;left:0;right:0;bottom:0;z-index:600;max-height:62%;display:flex;flex-direction:column;background:var(--bg);border-radius:18px 18px var(--r) var(--r);box-shadow:0 -6px 24px #0004;border:1px solid var(--line)}
+#mapSheet[hidden]{display:none}
+.msh{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.msh div{flex:1;min-width:0}.msh b{display:block;font-size:16px}.msh small{color:var(--mute);font-size:13px}
+.msh a{font-weight:700;font-size:14px;color:var(--acc);text-decoration:none;padding:8px 6px}
+.msh button{border:0;background:none;font-size:20px;color:var(--mute);cursor:pointer;padding:6px 10px}
+#msBody{overflow:auto;padding:10px;display:flex;flex-direction:column;gap:12px}
+@media(prefers-color-scheme:dark){#map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.9)}#map .leaflet-control-attribution{background:#000a;color:#bbb}#map .leaflet-control-attribution a{color:#9cf}}
 </style></head><body class="ro">
 <header class="hero"><div class="hero-in"><div class="logo" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 32 32" fill="none"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cdeedd"/></linearGradient></defs><rect x="2" y="8" width="23" height="16" rx="4" fill="url(#lg)"/><rect x="2" y="12.500" width="23" height="3.200" fill="#0b6b3a"/><rect x="5" y="18.300" width="5.500" height="3.300" rx="1" fill="#f5b81c"/><rect x="12.500" y="19.300" width="7" height="1.600" rx=".8" fill="#0b6b3a" fill-opacity=".35"/><circle cx="24.500" cy="8.500" r="6.600" fill="#ffc83d" stroke="#fff" stroke-width="1.700"/><path d="M24.50,4.80 L25.44,7.21 L28.02,7.36 L26.02,8.99 L26.67,11.49 L24.50,10.10 L22.33,11.49 L22.98,8.99 L20.98,7.36 L23.56,7.21Z" fill="#fff" stroke="#b8730a" stroke-width=".7" stroke-linejoin="round"/></svg></div><div><h1 id="hTitle">CardPerks</h1><div class="sub" id="status" role="status" aria-live="polite">Loading…</div></div></div></header>
 <main>
- <div class="seg tabsrow" role="group" aria-label="View"><button id="tByDay" class="on" aria-pressed="true">By weekday</button><button id="tAll" aria-pressed="false">All discounts<span class="cnt" id="allCnt"></span></button></div>
+ <div class="seg tabsrow" role="group" aria-label="View"><button id="tByDay" class="on" aria-pressed="true">By weekday</button><button id="tAll" aria-pressed="false">All discounts<span class="cnt" id="allCnt"></span></button><button id="tMap" aria-pressed="false">🗺 Map</button></div>
 <div id="bar">
  <button type="button" class="cardpill" id="cardBtn" aria-haspopup="dialog" aria-label="Choose card"><i class="cdot" id="cardDot"></i><img class="cart sm" id="cardArt" alt="" hidden><span id="cardBtnTxt">Card</span><b aria-hidden="true">▾</b></button>
  <div id="dayBar" class="days" role="group" aria-label="Day of week"></div>
@@ -201,6 +224,9 @@ body.lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 <div class="pctbar" id="pctBar" role="group" aria-label="Minimum discount"><span>Min</span><button type="button" data-p="0" class="on" aria-pressed="true">Any</button><button type="button" data-p="20" aria-pressed="false">20%+</button><button type="button" data-p="30" aria-pressed="false">30%+</button><button type="button" data-p="40" aria-pressed="false">40%+</button><button type="button" data-p="50" aria-pressed="false">50%+</button></div>
 <div class="nearbar" id="nearBar" hidden><button type="button" id="nearBtn" aria-pressed="false">📍 Nearest first</button><button type="button" id="nearInfo" class="nearinfo" hidden></button></div>
 <div id="list"></div>
+<div id="mapWrap" hidden><div id="map" role="application" aria-label="Map of offers"></div><button type="button" id="mapLoc" aria-label="Show my location">📍</button>
+<div id="mapSheet" hidden><div class="msh"><div><b id="msT"></b><small id="msS"></small></div><a id="msDir" target="_blank" rel="noopener">Directions</a><button type="button" id="msX" aria-label="Close">✕</button></div><div id="msBody"></div></div>
+<p class="mapnote" id="mapNote"></p></div>
 </main>
 <div id="gate"><div class="gin"><div class="glogo" aria-hidden="true"><svg width="46" height="46" viewBox="0 0 32 32" fill="none"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cdeedd"/></linearGradient></defs><rect x="2" y="8" width="23" height="16" rx="4" fill="url(#lg)"/><rect x="2" y="12.500" width="23" height="3.200" fill="#0b6b3a"/><rect x="5" y="18.300" width="5.500" height="3.300" rx="1" fill="#f5b81c"/><rect x="12.500" y="19.300" width="7" height="1.600" rx=".8" fill="#0b6b3a" fill-opacity=".35"/><circle cx="24.500" cy="8.500" r="6.600" fill="#ffc83d" stroke="#fff" stroke-width="1.700"/><path d="M24.50,4.80 L25.44,7.21 L28.02,7.36 L26.02,8.99 L26.67,11.49 L24.50,10.10 L22.33,11.49 L22.98,8.99 L20.98,7.36 L23.56,7.21Z" fill="#fff" stroke="#b8730a" stroke-width=".7" stroke-linejoin="round"/></svg></div><h1>CardPerks</h1><p>Your bank-card discounts, by day and by place. Sign in with Google to continue.</p><button type="button" id="gBtn" disabled>Checking sign-in…</button><div class="gerr" id="gErr" role="alert"></div></div></div>
 <div id="acct"></div>
@@ -460,7 +486,7 @@ const renderGroup=g=>g.length===1?safeCard(g[0]):(()=>{try{return gcard(g)}catch
 
 function render(){
  const today=todayIdx();
- $('dayBar').style.display=view==='day'?'flex':'none';
+ $('dayBar').style.display=(view==='day'||view==='map')?'flex':'none';$('list').hidden=view==='map';$('mapWrap').hidden=view!=='map';$('nearBar').style.display=view==='map'?'none':'';
  $('dayBar').innerHTML=DAYS.map((d,n)=>`<button class="day${n===sel?' on':''}${n===today?' today':''}" data-d="${n}" aria-pressed="${n===sel}"><b>${d}</b><small>${items.filter(i=>!allDays(i)&&onDay(i,n)&&match(i)).length}</small></button>`).join('');
  setAllCount();
  const cats=[...new Set(items.map(i=>i.category).filter(Boolean))].sort();
@@ -471,7 +497,7 @@ function render(){
  const filtering=$('q').value||$('cat').value||minPct;
  if(!selIds().length){$('list').innerHTML='<div class="empty"><b>No card selected</b>Tap the card button above and tick the cards you want to see.</div>';$('status').textContent='0 offers'+(canWrite?'':' · view only');return}
  if(!items.some(inSel)){const sl=selIds(),c=sl.length===1?cardOf(sl[0]).short:'these cards';$('list').innerHTML=`<div class="empty"><b>No offers for ${esc(c)} yet</b>Tap “+ Add” or “📷 Scan” to add the first one.</div>`;$('status').textContent='0 offers'+(canWrite?'':' · view only');return}
- if(view==='day'){
+ if(view==='map'){renderMap()}else if(view==='day'){
   const arr=items.filter(i=>onDay(i,sel)&&match(i)),everyShown=everyIsShown();
   const cmp=nearOn&&userPos?nearCmp:byPct;const only=groupItems(arr.filter(i=>!allDays(i)).sort(cmp)),every=groupItems(arr.filter(allDays).sort(cmp));
   $('list').innerHTML=arr.length?(only.length?`<h2 class="sech od"><button type="button" class="sechbtn" data-toggle="only" aria-expanded="${onlyOpen}"><span>📌 Only on ${FULL[sel]}</span><span class="r"><em>${only.length}</em><i class="chev" aria-hidden="true">›</i></span></button></h2>`+(onlyOpen?only.map(renderGroup).join(''):''):'')+(every.length?`<h2 class="sech ev"><button type="button" class="sechbtn" data-toggle="every" aria-expanded="${everyShown}"><span>🔁 Every day offers</span><span class="r"><em>${every.length}</em><i class="chev" aria-hidden="true">›</i></span></button></h2>`+(everyShown?every.map(renderGroup).join(''):''):''):`<div class="empty"><b>${filtering?'No matches for '+FULL[sel]:'Nothing for '+FULL[sel]+' yet'}</b>${filtering?'Try another day or clear the search.':'Tap “+ Add” to add an offer.'}</div>`;
@@ -497,13 +523,14 @@ function toast(m){document.querySelectorAll('.toast').forEach(x=>x.remove());con
 /* ---------- list interactions ---------- */
 $('dayBar').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;sel=+b.dataset.d;render();
  const nb=$('dayBar').querySelector('.day.on');if(nb&&nb.scrollIntoView)nb.scrollIntoView({inline:'center',block:'nearest'})});
-function setView(v){view=v;$('tByDay').classList.toggle('on',v==='day');$('tAll').classList.toggle('on',v==='all');$('tByDay').setAttribute('aria-pressed',v==='day');$('tAll').setAttribute('aria-pressed',v==='all');render()}
-$('tByDay').onclick=()=>setView('day');$('tAll').onclick=()=>setView('all');
+function setView(v){view=v;[['tByDay','day'],['tAll','all'],['tMap','map']].forEach(([id,k])=>{$(id).classList.toggle('on',v===k);$(id).setAttribute('aria-pressed',v===k)});render()}
+$('tByDay').onclick=()=>setView('day');$('tAll').onclick=()=>setView('all');$('tMap').onclick=()=>setView('map');
 $('pctBar').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;minPct=+b.dataset.p;
  document.querySelectorAll('#pctBar button').forEach(x=>{const on=+x.dataset.p===minPct;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});render()});
 let qt;$('q').addEventListener('input',()=>{everyPref=null;onlyOpen=true;clearTimeout(qt);qt=setTimeout(render,120)});$('cat').addEventListener('change',()=>{everyPref=null;onlyOpen=true;render()});
-$('list').addEventListener('toggle',e=>{const d=e.target;if(d.tagName==='DETAILS'&&d.dataset.id){d.open?openIds.add(d.dataset.id):openIds.delete(d.dataset.id)}},true);
-$('list').addEventListener('click',async e=>{
+const listToggle=e=>{const d=e.target;if(d.tagName==='DETAILS'&&d.dataset.id){d.open?openIds.add(d.dataset.id):openIds.delete(d.dataset.id)}};
+$('list').addEventListener('toggle',listToggle,true);
+const listClick=async e=>{
  if(e.target.closest('#more')){showMore();return}
  const tg=e.target.closest('[data-toggle]');if(tg){if(tg.dataset.toggle==='only')onlyOpen=!onlyOpen;else everyPref=!everyIsShown();render();return}
  const b=e.target.closest('[data-act]');if(!b)return;const id=b.dataset.id,it=items.find(x=>x.id===id);if(!it)return;
@@ -512,7 +539,82 @@ $('list').addEventListener('click',async e=>{
  if(armedId===id){clearTimeout(armTimer);armedId=null;
   try{await col.doc(id).delete();toast('Deleted “'+it.name+'”')}catch(err){toast('Delete failed: '+(err.message||err));render()}
  }else{armedId=id;clearTimeout(armTimer);armTimer=setTimeout(()=>{armedId=null;render()},3500);render()}
-});
+};
+$('list').addEventListener('click',listClick);
+
+/* ---------- map view (Leaflet + OpenStreetMap, self-hosted libs) ---------- */
+const MAP_PREC=new Set(['street']);          /* only pinpoint venues are drawn; area/road-level guesses stay hidden */
+let mapObj=null,mapCl=null,meDot=null,mapLibP=null,mapFitted=false,mapPins=new Map(),mapOpen=null,LOGOS=null,logoP=null;
+function loadMapLib(){
+ if(mapLibP)return mapLibP;
+ const add=(t,a)=>new Promise((res,rej)=>{const e=document.createElement(t);Object.assign(e,a);e.onload=res;e.onerror=()=>rej(new Error('lib'));document.head.appendChild(e)});
+ mapLibP=add('link',{rel:'stylesheet',href:'vendor/leaflet/leaflet.css'}).then(()=>add('link',{rel:'stylesheet',href:'vendor/markercluster/MarkerCluster.css'})).then(()=>add('script',{src:'vendor/leaflet/leaflet.js'})).then(()=>add('script',{src:'vendor/markercluster/leaflet.markercluster.js'}))
+  .then(()=>{logoP=fetch('logos.json').then(r=>r.ok?r.json():{}).then(j=>{LOGOS=j}).catch(()=>{LOGOS={}})}).catch(e=>{mapLibP=null;throw e});
+ return mapLibP;
+}
+const mName=n=>String(n||'').replace(/\s*\(campaign\)\s*$/i,'').trim();
+function mapBadge(name){
+ const k=geoNorm(mName(name)),lg=LOGOS&&LOGOS[k];
+ if(lg)return `<i style="background:#${esc(lg.c)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${esc(lg.p)}"/></svg></i>`;
+ let h=7;for(const ch of k)h=(h*31+ch.charCodeAt(0))%360;
+ return `<i style="background:hsl(${h} 52% 38%)">${esc((mName(name).match(/[A-Za-z0-9]/)||['•'])[0].toUpperCase())}</i>`;
+}
+function buildPins(){
+ const arr=items.filter(i=>inSel(i)&&onDay(i,sel)&&match(i)),pins=new Map();let hidden=0;
+ arr.forEach(i=>{
+  const bs=branchGeo(i).filter(b=>MAP_PREC.has(b.p));
+  if(!bs.length){hidden++;return}
+  const seen=new Set();
+  bs.forEach(b=>{const k=placeKey(mName(i.name))+'@'+b.lat.toFixed(4)+','+b.lng.toFixed(4);if(seen.has(k))return;seen.add(k);
+   let p=pins.get(k);if(!p){p={key:k,lat:b.lat,lng:b.lng,name:mName(i.name),branch:b.n,items:[]};pins.set(k,p)}p.items.push(i)});
+ });
+ return {pins,total:arr.length,hidden};
+}
+const pinDisc=p=>{let b=p.items[0];p.items.forEach(i=>{if(pct(i)>pct(b))b=i});return pct(b)>=0?pct(b)+'%':String(b.disc||'Offer').slice(0,9)};
+function pinIcon(p){return L.divIcon({className:'mpw',iconSize:[0,0],html:`<div class="mp">${mapBadge(p.name)}<span>${esc(pinDisc(p))}</span></div>`})}
+function ensureMap(){
+ if(mapObj)return;
+ mapObj=L.map('map',{zoomControl:true,attributionControl:true}).setView([31.5204,74.3587],12);
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(mapObj);
+ mapCl=L.markerClusterGroup({maxClusterRadius:46,showCoverageOnHover:false,spiderfyOnMaxZoom:true,
+  iconCreateFunction:c=>L.divIcon({className:'mpw',iconSize:[40,40],html:`<div class="mcl">${c.getChildCount()}</div>`})});
+ mapObj.addLayer(mapCl);
+ mapObj.on('click',()=>closeSheet());
+}
+async function renderMap(){
+ try{await loadMapLib();if(logoP)await logoP;await loadGeo()}catch(e){$('mapNote').textContent='The map could not load. Check your connection and try again.';return}
+ if(view!=='map')return;
+ ensureMap();setTimeout(()=>mapObj.invalidateSize(),0);
+ const {pins,total,hidden}=buildPins();mapPins=pins;
+ mapCl.clearLayers();
+ const ms=[];pins.forEach(p=>{const m=L.marker([p.lat,p.lng],{icon:pinIcon(p),keyboard:true,title:p.name});m.on('click',ev=>{L.DomEvent.stopPropagation(ev);openSheet(p.key)});ms.push(m)});
+ mapCl.addLayers(ms);
+ if(!mapFitted&&ms.length){mapObj.fitBounds(L.latLngBounds(ms.map(m=>m.getLatLng())).pad(.15),{maxZoom:15});mapFitted=true}
+ const n=pins.size;
+ $('mapNote').textContent=n?`${n} ${n===1?'place':'places'} on the map`+(hidden?` · ${hidden} of ${total} offers aren’t shown because their exact location isn’t known yet`:''):(total?`None of the ${total} offers has an exact location yet.`:'No offers match these filters.');
+ if(mapOpen)openSheet(mapOpen,true);
+}
+function openSheet(key,keepView){
+ const p=mapPins.get(key);if(!p){closeSheet();return}
+ mapOpen=key;
+ $('msT').textContent=p.name;$('msS').textContent=p.branch+(p.items.length>1?' · '+p.items.length+' offers':'');
+ $('msDir').href='https://www.google.com/maps/dir/?api=1&destination='+p.lat+','+p.lng;
+ $('msBody').innerHTML=groupItems(p.items.slice().sort(byPct)).map(renderGroup).join('');
+ $('mapSheet').hidden=false;
+ if(!keepView)mapObj.panTo([p.lat,p.lng],{animate:true});
+}
+function closeSheet(){mapOpen=null;$('mapSheet').hidden=true}
+$('msX').onclick=closeSheet;
+$('msBody').addEventListener('toggle',listToggle,true);
+$('msBody').addEventListener('click',listClick);
+$('mapLoc').onclick=()=>{
+ if(!navigator.geolocation){toast('Location is not available on this device.');return}
+ navigator.geolocation.getCurrentPosition(pos=>{
+  userPos={lat:pos.coords.latitude,lng:pos.coords.longitude};dmC.clear();ensureMap();
+  if(meDot)meDot.setLatLng([userPos.lat,userPos.lng]);else meDot=L.marker([userPos.lat,userPos.lng],{icon:L.divIcon({className:'mpw',iconSize:[16,16],html:'<div class="me"></div>'}),interactive:false,keyboardkeys:false}).addTo(mapObj);
+  mapObj.setView([userPos.lat,userPos.lng],15);
+ },e=>toast(e&&e.code===1?'Location is blocked. Allow it for this site in the browser settings, then try again.':'Could not get your location.'),{timeout:15000,maximumAge:60000});
+};
 
 /* ---------- card picker ---------- */
 function drawCardSheet(){
