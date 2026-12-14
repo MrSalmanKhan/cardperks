@@ -304,7 +304,7 @@ body.mapmode #mapListBtn{display:inline-flex;align-items:center;gap:6px;position
 <div id="mapWrap" hidden><div class="mapbox" id="mapBox"><div id="map" role="application" aria-label="Map of offers"></div><button type="button" id="mapLoc" aria-label="Show my location" title="My location" hidden>📍</button>
 <div id="mapSheet" hidden><div class="msh"><button type="button" id="msBack" aria-label="Back to the list of places" hidden>‹</button><div><b id="msT"></b><small id="msS"></small></div><a id="msDir" target="_blank" rel="noopener">Directions</a><button type="button" id="msX" aria-label="Close">✕</button></div><div id="msBody"></div></div>
 <button type="button" id="mapListBtn" aria-expanded="false" aria-controls="mapList">☰ List</button>
-<div id="mapList" role="region" aria-label="Places in view" hidden><div class="msh"><div><b id="mlT"></b><small>Highest discount first</small></div><button type="button" id="mlX" aria-label="Close list">✕</button></div><div id="mlBody"></div></div>
+<div id="mapList" role="region" aria-label="Places in view" hidden><div class="msh"><div><b id="mlT"></b><small id="mlS">Highest discount first</small></div><button type="button" id="mlX" aria-label="Close list">✕</button></div><div id="mlBody"></div></div>
 </div>
 <p class="mapnote" id="mapNote"></p></div>
 </main>
@@ -769,10 +769,12 @@ function visibleRect(){   /* the map area that is really visible: not under the 
 function renderList(){
  if(!listOpen||view!=='map'||!MB)return;
  const r=visibleRect();if(!r)return;
- const vis=[...mapPins.values()].filter(p=>p.lat<=r.n&&p.lat>=r.s&&p.lng>=r.w&&p.lng<=r.e).map(p=>({p,b:bestOf(p)}));
- vis.sort((x,y)=>pct(y.b)-pct(x.b)||x.p.name.localeCompare(y.p.name));
+ const up=userPos;   /* distance from the user breaks ties between equal discounts */
+ const vis=[...mapPins.values()].filter(p=>p.lat<=r.n&&p.lat>=r.s&&p.lng>=r.w&&p.lng<=r.e).map(p=>({p,b:bestOf(p),d:up?hav(up.lat,up.lng,p.lat,p.lng):null}));
+ vis.sort((x,y)=>pct(y.b)-pct(x.b)||(x.d!==null&&y.d!==null?x.d-y.d:0)||x.p.name.localeCompare(y.p.name));
+ $('mlS').textContent=up?'Highest discount first, then nearest':'Highest discount first';
  $('mlT').textContent=vis.length+(vis.length===1?' place in view':' places in view');
- $('mlBody').innerHTML=vis.length?vis.slice(0,LIST_MAX).map(({p,b})=>`<button type="button" class="lrow t${tier(b)}" data-lk="${esc(p.key)}">${mapBadge(p.name)}<span class="lr-main"><b>${esc(p.name)}</b><small>${esc(p.branch)}${p.items.length>1?' · '+p.items.length+' offers':''}</small></span><span class="lr-pct">${esc(pinDisc(p))}</span></button>`).join('')+(vis.length>LIST_MAX?`<div class="lmore">Showing the top ${LIST_MAX} of ${vis.length}. Zoom in to see the rest.</div>`:''):'<div class="lempty">No places in this part of the map. Move or zoom the map.</div>';
+ $('mlBody').innerHTML=vis.length?vis.slice(0,LIST_MAX).map(({p,b,d})=>`<button type="button" class="lrow t${tier(b)}" data-lk="${esc(p.key)}">${mapBadge(p.name)}<span class="lr-main"><b>${esc(p.name)}</b><small>${esc(p.branch)}${p.items.length>1?' · '+p.items.length+' offers':''}${d!==null?' · '+esc(fmtD(d,'street')):''}</small></span><span class="lr-pct">${esc(pinDisc(p))}</span></button>`).join('')+(vis.length>LIST_MAX?`<div class="lmore">Showing the top ${LIST_MAX} of ${vis.length}. Zoom in to see the rest.</div>`:''):'<div class="lempty">No places in this part of the map. Move or zoom the map.</div>';
 }
 const listSoon=()=>{if(!listOpen||listTimer)return;listTimer=setTimeout(()=>{listTimer=0;renderList()},140)};
 function toggleList(on){
@@ -815,7 +817,7 @@ async function locateMe(auto){
   const pos=await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{enableHighAccuracy:!auto,timeout:auto?10000:15000,maximumAge:60000}));
   userPos={lat:pos.coords.latitude,lng:pos.coords.longitude};dmC.clear();
   const b=await ensureBackend();                 /* the map may have switched to the fallback while we waited for the position */
-  b.me(userPos.lat,userPos.lng);
+  b.me(userPos.lat,userPos.lng);renderList();
   const nearby=kmBetween(userPos,{lat:31.5204,lng:74.3587})<60;   /* automatic centring only when you are in the Lahore area */
   if(!auto||nearby){b.center(userPos.lat,userPos.lng,auto?14:15);mapFitted=true}
   if(!auto&&!nearby)toast('You appear to be outside Lahore. Showing your location anyway.');
