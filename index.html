@@ -147,7 +147,7 @@ label{font-size:13px;color:var(--mute);display:block;margin:12px 0 4px}
 .crow>span:nth-child(2){min-width:0;flex:1}.crow .cnt{margin-left:0}
 .ctag{display:inline-block;padding:0 8px;border-radius:999px;background:hsl(var(--h,150) 55% 90%);color:hsl(var(--h,150) 55% 24%);font-size:10.5px;letter-spacing:.03em;margin-left:6px;vertical-align:1px}
 body.lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
-.ro .fabs,.ro .acts{display:none}
+.ro .fabs{display:none}
 .rohint{background:#ffffff26;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;margin-left:6px;white-space:nowrap}
 @media(min-width:700px){.hero h1{font-size:25px}.hero{padding:28px 0 30px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -268,12 +268,8 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;background-ima
 /* ---- features: best card today, date filters, checks, share, install ---- */
 .bestnow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 2px;padding:8px 12px;border-radius:12px;background:var(--accbg,#e4f3ea);color:var(--acc);font-size:13.5px;font-weight:700}
 .bestnow .ctag{font-size:12px}
-#expBar[hidden]{display:none}#expBar button em{font-style:normal;opacity:.7;margin-left:3px}
-body.mapmode #expBar{display:none}
-.vfy{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0 0;font-size:12.5px;color:var(--mute)}
-.vfy.old span{color:var(--warn)}
-.vbtns{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
-.vfy button{border:1px solid var(--line);background:var(--surface);color:var(--acc);border-radius:999px;min-height:34px;padding:0 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.acts .shr{margin-left:auto}
+.ro .acts{display:flex}.ro .acts [data-act=edit],.ro .acts [data-act=del]{display:none}
 .gsh{display:flex;justify-content:flex-end;margin:8px 0 0}
 .gsh button{border:0;background:none;color:var(--acc);font:inherit;font-size:13px;font-weight:700;text-decoration:underline;cursor:pointer;padding:6px 2px}
 #offBanner{margin:8px 0;padding:8px 12px;border-radius:12px;background:var(--warnbg);color:var(--warn);font-size:13px;font-weight:600;text-align:center}
@@ -332,7 +328,6 @@ i.lg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;dis
 <div id="filters"><div class="tools"><input id="q" type="search" placeholder="Search offers…" aria-label="Search offers"><select id="cat" aria-label="Category"><option value="">Category</option></select></div>
 <div class="pctbar" id="pctBar" role="group" aria-label="Minimum discount"><span>Min</span><button type="button" data-p="0" class="on" aria-pressed="true">Any</button><button type="button" data-p="20" aria-pressed="false">20%+</button><button type="button" data-p="30" aria-pressed="false">30%+</button><button type="button" data-p="40" aria-pressed="false">40%+</button><button type="button" data-p="50" aria-pressed="false">50%+</button></div></div>
 <div class="pctbar" id="sortBar" role="group" aria-label="Sort by"><span>Sort</span><button type="button" data-s="best" class="on" aria-pressed="true">Best %</button><span class="nearwrap" id="nearWrap"><button type="button" data-s="near" id="sNear" aria-pressed="false">📍 Nearest</button><button type="button" id="nearInfo" class="nearinfo" aria-label="Update my location" title="Update my location" hidden><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span><button type="button" data-s="az" aria-pressed="false">A–Z</button></div>
-<div class="pctbar" id="expBar" role="group" aria-label="Offer dates" hidden><span>Dates</span><button type="button" data-e="" class="on" aria-pressed="true">All</button><button type="button" data-e="soon" aria-pressed="false">⏳ Ending soon<em id="expN1"></em></button><button type="button" data-e="expired" aria-pressed="false">⚠️ Expired<em id="expN2"></em></button></div>
 <div id="offBanner" role="status" hidden>📴 You’re offline – showing the offers saved on this phone</div>
 <div id="list"></div>
 <div id="mapWrap" hidden><div class="mapbox" id="mapBox"><div id="map" role="application" aria-label="Map of offers"></div><button type="button" id="mapLoc" aria-label="Show my location" title="My location" hidden>📍</button>
@@ -439,7 +434,7 @@ function clean(id,d){
  d=d||{};const u=S(d.until);
  return {id:id,name:S(d.name),category:S(d.category),disc:S(d.disc),
   days:Array.isArray(d.days)?[...new Set(d.days.filter(n=>Number.isInteger(n)&&n>=0&&n<=6))].sort():[],
-  cap:S(d.cap),until:/^\d{4}-\d{2}-\d{2}$/.test(u)?u:'',mode:S(d.mode),city:S(d.city),notes:S(d.notes),by:S(d.by),card:S(d.card)||'bop-world',campaign:!!d.campaign,vAt:/^\d{4}-\d{2}-\d{2}$/.test(S(d.vAt))?S(d.vAt):'',vBy:S(d.vBy).slice(0,40)};
+  cap:S(d.cap),until:/^\d{4}-\d{2}-\d{2}$/.test(u)?u:'',mode:S(d.mode),city:S(d.city),notes:S(d.notes),by:S(d.by),card:S(d.card)||'bop-world',campaign:!!d.campaign};
 }
 const allDays=i=>!i.days.length||i.days.length===7;
 const onDay=(i,d)=>allDays(i)||i.days.includes(d);
@@ -469,13 +464,6 @@ const bestNow=rows=>{const v=rows.filter(validToday);return v.length?v.slice().s
 function bestLine(rows){
  if(rows.length<2)return '';const b=bestNow(rows);if(!b)return '';
  return `<div class="bestnow"><span>✅ Best today</span><b class="ctag" style="--h:${cardHue(b.card)}">${esc(cardOf(b.card).short)}</b><span>${esc(b.disc)}${b.cap?' · '+esc(capShort(b.cap)):''}</span></div>`}
-const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-function vfyHtml(i){
- const d=i.vAt?new Date(i.vAt+'T00:00:00'):null,ok=d&&!isNaN(d),age=ok?Math.round((new Date(new Date().toDateString())-d)/864e5):null;
- const when=ok?(age===0?'today':age===1?'yesterday':d.toLocaleDateString('en-GB',{day:'numeric',month:'short'}+(d.getFullYear()!==new Date().getFullYear()?{year:'numeric'}:{}))):'';
- const old=!ok||age>90;
- return `<div class="vfy${old?' old':''}"><span>${ok?'✔ Checked '+esc(when)+(i.vBy?' by '+esc(i.vBy):''):'Not checked yet'}</span><span class="vbtns">${canWrite?`<button type="button" data-act="verify" data-id="${esc(i.id)}">Still works ✓</button>`:''}<button type="button" data-act="share" data-id="${esc(i.id)}" aria-label="Share ${esc(i.name)}">↗ Share</button></span></div>`}
-const shortName=()=>String(myId||'').replace(/@.*/,'').split(/\s+/)[0].slice(0,40);
 async function shareRows(rows){
  const r=rows.slice().sort((a,b)=>pct(b)-pct(a)),nm=r[0].name;
  const lines=r.map(i=>'• '+cardOf(i.card).short+': '+i.disc+(allDays(i)?' every day':' on '+i.days.map(d=>DAYS[d]).join(' & '))+(i.cap?' ('+capShort(i.cap)+')':''));
@@ -483,15 +471,6 @@ async function shareRows(rows){
  try{if(navigator.share){await navigator.share({title:nm,text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(text+'\n'+url);toast('Copied – paste it in WhatsApp or a message')}
  catch(e){window.open('https://wa.me/?text='+encodeURIComponent(text+'\n'+url),'_blank','noopener')}
-}
-let expF='';
-const expOk=i=>{if(!expF)return true;const dl=daysLeft(i);return expF==='soon'?(dl!==null&&dl>=0&&dl<=7):(dl!==null&&dl<0)};
-function updateExpBar(){
- const base=items.filter(inSel);let a=0,b=0;base.forEach(i=>{const dl=daysLeft(i);if(dl===null)return;if(dl<0)b++;else if(dl<=7)a++});
- if(expF==='soon'&&!a)expF='';if(expF==='expired'&&!b)expF='';
- const bar=$('expBar');bar.hidden=!(a||b);if(bar.hidden)return;
- $('expN1').textContent=a?' '+a:'';$('expN2').textContent=b?' '+b:'';
- bar.querySelectorAll('[data-e]').forEach(x=>{const on=x.dataset.e===expF;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);if(x.dataset.e==='soon')x.hidden=!a;if(x.dataset.e==='expired')x.hidden=!b});
 }
 function mapUrl(name,branch){
  const n=String(name||'').replace(/\(.*?\)/g,'').trim();
@@ -509,7 +488,7 @@ const syncFilters=()=>{FQ=$('q').value.toLowerCase().trim();FC=$('cat').value};
 const nameHit=(i,q)=>(i.name+' '+i.category).toLowerCase().includes(q);
 const match=i=>{const q=FQ,c=FC;
  if(q){const k=q+'|'+selCards.join()+'|'+c+'|'+items.length;if(k!==qk){qk=k;qWide=!items.some(x=>inSel(x)&&(!c||x.category===c)&&nameHit(x,q))}}
- return inSel(i)&&expOk(i)&&(!c||i.category===c)&&(!minPct||pct(i)>=minPct)&&(!q||(qWide?[i.name,i.category,i.notes,i.city].join(' ').toLowerCase().includes(q):nameHit(i,q)))};
+ return inSel(i)&&(!c||i.category===c)&&(!minPct||pct(i)>=minPct)&&(!q||(qWide?[i.name,i.category,i.notes,i.city].join(' ').toLowerCase().includes(q):nameHit(i,q)))};
 
 /* ---------- rendering ---------- */
 function card(i){
@@ -526,8 +505,8 @@ function card(i){
  <div class="top"><div><div class="cat">${esc(i.category||'Offer')}${selIds().length>1?`<b class="ctag" style="--h:${cardHue(i.card)}">${esc(cardOf(i.card).short)}</b>`:''}</div><div class="name">${cardLogo(i.name)}<span>${esc(i.name)}</span></div>${nearLine(i)}</div><div class="big${t?'':' txt'}">${esc(i.disc)}${t?'<small>off</small>':''}</div></div>
  <div class="dots ${all?'all':''}" role="img" aria-label="${all?'Valid every day':'Valid on '+esc(dayTxt)}">${dots}</div><div class="meta">${all?'Valid every day':'Valid on '+esc(dayTxt)}</div>
  <div class="info">${row('💰',i.cap?'Max discount '+i.cap:'')}${row('🍽️',i.mode)}${i.by?row('👤','Added by '+(names[i.by]||'…')):''}</div>
- ${badge}${det}${vfyHtml(i)}
- <div class="acts"><button data-act="edit" data-id="${esc(i.id)}">Edit</button><button data-act="del" data-id="${esc(i.id)}" class="${armed?'danger':''}">${armed?'Tap again to delete':'Delete'}</button></div></article>`;
+ ${badge}${det}
+ <div class="acts"><button data-act="edit" data-id="${esc(i.id)}">Edit</button><button data-act="del" data-id="${esc(i.id)}" class="${armed?'danger':''}">${armed?'Tap again to delete':'Delete'}</button><button type="button" class="shr" data-act="share" data-id="${esc(i.id)}" aria-label="Share ${esc(i.name)}">↗ Share</button></div></article>`;
 }
 const isFiltering=()=>!!($('q').value||$('cat').value);
 const everyIsShown=()=>everyPref===null?isFiltering():everyPref;
@@ -626,7 +605,7 @@ function offerBody(i){
  return badge+(i.by?`<div class="by">👤 Added by ${esc(names[i.by]||'…')}</div>`:'')
   +(bl.length?`<div class="bsec">Branches</div><ul class="blist">${bl.map(b=>`<li><a href="${esc(mapUrl(i.name,b.n))}" target="_blank" rel="noopener">📍 ${esc(b.n)}</a>${brDist(i,b.n)}${b.addr?`<small>${esc(b.addr)}</small>`:''}</li>`).join('')}</ul>`:'')
   +(tl.length?`<div class="bsec">Terms</div><ul class="tlist">${tl.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'')
-  +vfyHtml(i)+`<div class="acts"><button data-act="edit" data-id="${esc(i.id)}">Edit</button><button data-act="del" data-id="${esc(i.id)}" class="${armed?'danger':''}">${armed?'Tap again to delete':'Delete'}</button></div>`;
+  +`<div class="acts"><button data-act="edit" data-id="${esc(i.id)}">Edit</button><button data-act="del" data-id="${esc(i.id)}" class="${armed?'danger':''}">${armed?'Tap again to delete':'Delete'}</button><button type="button" class="shr" data-act="share" data-id="${esc(i.id)}" aria-label="Share ${esc(i.name)}">↗ Share</button></div>`;
 }
 function gcard(arr){
  const rows=arr.slice().sort((a,b)=>pct(b)-pct(a)),best=rows[0],t=tier(best);
@@ -646,7 +625,7 @@ const nearLineG=rows=>{if(!nearOn)return '';let b=null;rows.forEach(i=>{const n=
 const renderGroup=g=>g.length===1?safeCard(g[0]):(()=>{try{return gcard(g)}catch(e){return g.map(safeCard).join('')}})();
 
 function render(){
- const today=todayIdx();syncFilters();updateExpBar();$('offBanner').hidden=navigator.onLine!==false;
+ const today=todayIdx();syncFilters();$('offBanner').hidden=navigator.onLine!==false;
  document.body.classList.toggle('mapmode',view==='map');document.documentElement.classList.toggle('mapmode',view==='map');if(view!=='map')document.body.classList.remove('mapfilters');
  $('dayBar').style.display='flex';$('list').hidden=view==='map';$('mapWrap').hidden=view!=='map';$('sortBar').style.display=view==='map'?'none':'';
  const mm=view==='map',mt=items.filter(match),cnt=[0,0,0,0,0,0,0];
@@ -692,7 +671,6 @@ function setView(v){view=v;if(v!=='map'&&listOpen)toggleList(false);[['tList','l
 $('tList').onclick=()=>setView('list');$('tMap').onclick=()=>setView('map');
 $('pctBar').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;minPct=+b.dataset.p;
  document.querySelectorAll('#pctBar button').forEach(x=>{const on=+x.dataset.p===minPct;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});render()});
-$('expBar').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;expF=b.dataset.e;everyPref=null;onlyOpen=true;render()});
 let qt;$('q').addEventListener('input',()=>{everyPref=null;onlyOpen=true;clearTimeout(qt);qt=setTimeout(render,120)});$('cat').addEventListener('change',()=>{everyPref=null;onlyOpen=true;render()});
 const listToggle=e=>{const d=e.target;if(d.tagName==='DETAILS'&&d.dataset.id){d.open?openIds.add(d.dataset.id):openIds.delete(d.dataset.id)}};
 $('list').addEventListener('toggle',listToggle,true);
@@ -703,12 +681,6 @@ const listClick=async e=>{
  if(b.dataset.act==='shareg'){const k=placeKey(b.dataset.name),r=items.filter(x=>inSel(x)&&placeKey(x.name)===k);if(r.length)shareRows(r);return}
  const id=b.dataset.id,it=items.find(x=>x.id===id);if(!it)return;
  if(b.dataset.act==='share'){shareRows([it]);return}
- if(b.dataset.act==='verify'){
-  if(!col){toast('Sign in first');return}
-  b.disabled=true;
-  try{await col.doc(id).update({vAt:ymd(new Date()),vBy:shortName()});toast('Marked as checked today')}
-  catch(err){b.disabled=false;toast(/permission|denied|insufficient/i.test(String(err&&(err.code||err.message)))?'Saving checks needs the updated Firestore rules – ask the owner to publish them':'Could not save the check: '+((err&&err.message)||err))}
-  return}
  if(b.dataset.act==='edit'){openForm(it);return}
  if(!col){toast('Sign in to delete');return}
  if(armedId===id){clearTimeout(armTimer);armedId=null;
