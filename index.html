@@ -656,7 +656,7 @@ const MAP_PREC=new Set(['street']);          /* only pinpoint venues are drawn; 
 let autoLoc=false,locBusy=false,MB=null,mapLibP={},mapFitted=false,mapPins=new Map(),mapOpen=null,mapGroup=null,LOGOS=null,logoP=null,gmFail=false;
 const addTag=(t,a)=>new Promise((res,rej)=>{const e=document.createElement(t);Object.assign(e,a);e.onload=res;e.onerror=()=>rej(new Error('lib'));document.head.appendChild(e)});
 const loadOnce=(k,f)=>mapLibP[k]||(mapLibP[k]=f().catch(e=>{delete mapLibP[k];throw e}));
-const loadLogos=()=>logoP||(logoP=fetch('logos.json?v=4').then(r=>r.ok?r.json():{}).then(j=>{LOGOS=j}).catch(()=>{LOGOS={}}));
+const loadLogos=()=>logoP||(logoP=fetch('logos.json?v=5').then(r=>r.ok?r.json():{}).then(j=>{LOGOS=j}).catch(()=>{LOGOS={}}));
 const loadLeaflet=()=>loadOnce('l',()=>addTag('link',{rel:'stylesheet',href:'vendor/leaflet/leaflet.css'}).then(()=>addTag('link',{rel:'stylesheet',href:'vendor/markercluster/MarkerCluster.css'})).then(()=>addTag('script',{src:'vendor/leaflet/leaflet.js'})).then(()=>addTag('script',{src:'vendor/markercluster/leaflet.markercluster.js'})));
 const loadGoogle=()=>loadOnce('g',()=>new Promise((res,rej)=>{
  window.gm_authFailure=()=>{gmFail=true;window.dispatchEvent(new Event('gmfail'))};
