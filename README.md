@@ -7,7 +7,7 @@ Bank-card discounts for Lahore, by weekday, place and card. A single static page
 |---|---|
 | `index.html` | The whole app (HTML, CSS, JS). No build step. |
 | `geo.json` | Pre-computed coordinates. `m` = merchant + address (Google Places), `a` = address, `n` = branch name (older OpenStreetMap results, used as fallback). |
-| `logos.json` | A few brand icons for map pins. |
+| `logos.json`, `logos/` | Merchant logos shown on offer cards and map pins. `logos.json` maps a merchant name (letters and digits only) to a file in `logos/` (`w` = wide logo) or to a small brand icon. Logos come from each place's own website or Wikimedia; places without one show a coloured initial. |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Offline support and "Add to Home screen". |
 | `vendor/` | Leaflet, Leaflet.markercluster, @googlemaps/markerclusterer (self-hosted). |
 

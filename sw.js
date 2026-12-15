@@ -4,7 +4,7 @@
    - geo.json / logos.json are served from cache and refreshed in the background.
    Firestore, sign-in and Google Maps traffic is never touched (Firestore has its own offline storage).
    Bump V when files under vendor/ or icons/ change. Add ?nosw to the page URL to switch this off. */
-const V='cp-v6';
+const V='cp-v7';
 const PRECACHE=['./','manifest.webmanifest','logos.json','geo.json','icons/icon-192.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>Promise.all(PRECACHE.map(u=>c.add(u).catch(()=>{})))))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
@@ -27,6 +27,6 @@ self.addEventListener('fetch',e=>{
  if(r.mode==='navigate'&&u.origin===location.origin){e.respondWith(pageFirst(r));return}
  if(u.hostname==='www.gstatic.com'&&u.pathname.startsWith('/firebasejs/')){e.respondWith(cacheFirst(r));return}
  if(u.origin!==location.origin)return;
- if(/\/(vendor|icons)\//.test(u.pathname)||u.pathname.endsWith('manifest.webmanifest')){e.respondWith(cacheFirst(r));return}
+ if(/\/(vendor|icons|logos)\//.test(u.pathname)||u.pathname.endsWith('manifest.webmanifest')){e.respondWith(cacheFirst(r));return}
  if(/\/(geo|logos)\.json$/.test(u.pathname)){e.respondWith(swr(r))}
 });
