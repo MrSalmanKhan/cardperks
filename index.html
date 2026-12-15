@@ -609,7 +609,7 @@ function render(){
  if(!items.some(inSel)){const sl=selIds(),c=sl.length===1?cardOf(sl[0]).short:'these cards';$('list').innerHTML=`<div class="empty"><b>No offers for ${esc(c)} yet</b>Tap “+ Add” to add the first one.</div>`;$('status').textContent='0 offers'+(canWrite?'':' · view only');return}
  if(view==='map'){renderMap()}else if(!dayAll){
   const arr=mt.filter(i=>onDay(i,sel)),everyShown=everyIsShown();
-  const cmp=sortCmp();const only=groupItems(arr.filter(i=>!allDays(i)).sort(cmp)),every=groupItems(arr.filter(allDays).sort(cmp));
+  const cmp=sortCmp();const grp=groupItems(arr.slice().sort(cmp)),isOnly=g=>g.some(i=>!allDays(i)),only=grp.filter(isOnly),every=grp.filter(g=>!isOnly(g)); /* one card per place: a place goes under "Only on …" if any of its offers is day-specific */
   $('list').innerHTML=arr.length?(only.length?`<h2 class="sech od"><button type="button" class="sechbtn" data-toggle="only" aria-expanded="${onlyOpen}"><span>📌 Only on ${FULL[sel]}</span><span class="r"><em>${only.length}</em><i class="chev" aria-hidden="true">›</i></span></button></h2>`+(onlyOpen?only.map(renderGroup).join(''):''):'')+(every.length?`<h2 class="sech ev"><button type="button" class="sechbtn" data-toggle="every" aria-expanded="${everyShown}"><span>🔁 Every day offers</span><span class="r"><em>${every.length}</em><i class="chev" aria-hidden="true">›</i></span></button></h2>`+(everyShown?every.map(renderGroup).join(''):''):''):`<div class="empty"><b>${filtering?'No matches for '+FULL[sel]:'Nothing for '+FULL[sel]+' yet'}</b>${filtering?'Try another day or clear the search.':'Tap “+ Add” to add an offer.'}</div>`;
  }else{
   const arr=mt;
