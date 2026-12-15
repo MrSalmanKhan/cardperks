@@ -656,7 +656,7 @@ const MAP_PREC=new Set(['street']);          /* only pinpoint venues are drawn; 
 let autoLoc=false,locBusy=false,MB=null,mapLibP={},mapFitted=false,mapPins=new Map(),mapOpen=null,mapGroup=null,LOGOS=null,logoP=null,gmFail=false;
 const addTag=(t,a)=>new Promise((res,rej)=>{const e=document.createElement(t);Object.assign(e,a);e.onload=res;e.onerror=()=>rej(new Error('lib'));document.head.appendChild(e)});
 const loadOnce=(k,f)=>mapLibP[k]||(mapLibP[k]=f().catch(e=>{delete mapLibP[k];throw e}));
-const loadLogos=()=>logoP||(logoP=fetch('logos.json?v=2').then(r=>r.ok?r.json():{}).then(j=>{LOGOS=j}).catch(()=>{LOGOS={}}));
+const loadLogos=()=>logoP||(logoP=fetch('logos.json?v=3').then(r=>r.ok?r.json():{}).then(j=>{LOGOS=j}).catch(()=>{LOGOS={}}));
 const loadLeaflet=()=>loadOnce('l',()=>addTag('link',{rel:'stylesheet',href:'vendor/leaflet/leaflet.css'}).then(()=>addTag('link',{rel:'stylesheet',href:'vendor/markercluster/MarkerCluster.css'})).then(()=>addTag('script',{src:'vendor/leaflet/leaflet.js'})).then(()=>addTag('script',{src:'vendor/markercluster/leaflet.markercluster.js'})));
 const loadGoogle=()=>loadOnce('g',()=>new Promise((res,rej)=>{
  window.gm_authFailure=()=>{gmFail=true;window.dispatchEvent(new Event('gmfail'))};
@@ -675,6 +675,36 @@ function mapBadge(name){
  let h=7;for(const ch of k)h=(h*31+ch.charCodeAt(0))%360;
  return `<i style="background:hsl(${h} 52% 38%)">${esc((mName(name).match(/[A-Za-z0-9]/)||['•'])[0].toUpperCase())}</i>`;
 }
+/* Pins that share a spot (or nearly) are laid out in a small staggered grid around their centre, so their pills stay readable.
+   Only the drawn position (mlat/mlng) moves: lat/lng stay the true location, used for distances and directions. */
+function spreadPins(pins){
+ const L=[...pins.values()],M=111320,cl=Math.cos(31.47*Math.PI/180),DX=30,DY=12,BX=28,BY=11;
+ L.forEach(p=>{p.mlat=p.lat;p.mlng=p.lng});
+ const X=L.map(p=>p.lng*M*cl),Y=L.map(p=>p.lat*M);
+ /* 1. pins on (almost) the same spot: a compact staggered grid around their centre */
+ const par=L.map((_,i)=>i),find=i=>{while(par[i]!==i){par[i]=par[par[i]];i=par[i]}return i};
+ const tight=new Map();L.forEach((_,i)=>{const k=Math.round(X[i]/6)+','+Math.round(Y[i]/6);let a=tight.get(k);if(!a)tight.set(k,a=[]);a.push(i)});
+ tight.forEach(a=>{for(let k=1;k<a.length;k++)par[find(a[k])]=find(a[0])});
+ const groups=new Map();L.forEach((p,i)=>{const r=find(i);let a=groups.get(r);if(!a)groups.set(r,a=[]);a.push(i)});
+ groups.forEach(ix=>{if(ix.length<2)return;
+  ix.sort((i,j)=>L[i].name.localeCompare(L[j].name)||L[i].key.localeCompare(L[j].key));
+  const cx=ix.reduce((t,i)=>t+X[i],0)/ix.length,cy=ix.reduce((t,i)=>t+Y[i],0)/ix.length;
+  const n=ix.length,cols=Math.max(1,Math.ceil(Math.sqrt(n/2.5))),rows=Math.ceil(n/cols);
+  ix.forEach((i,k)=>{const r=Math.floor(k/cols),c=k%cols,sh=(r%2&&cols>1)?DX/2:0;
+   X[i]=cx+(c-(cols-1)/2)*DX+sh-(cols>1&&rows>1?DX/4:0);Y[i]=cy+((rows-1)/2-r)*DY})});
+ /* 2. any pills still touching are nudged apart by the smallest move */
+ for(let it=0;it<120;it++){
+  const cell=new Map();X.forEach((x,i)=>{const k=Math.floor(x/BX)+','+Math.floor(Y[i]/BY);let a=cell.get(k);if(!a)cell.set(k,a=[]);a.push(i)});
+  let moved=false;
+  X.forEach((x,i)=>{const cx=Math.floor(x/BX),cy=Math.floor(Y[i]/BY);
+   for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){const a=cell.get((cx+dx)+','+(cy+dy));if(!a)continue;
+    a.forEach(j=>{if(j<=i)return;const ddx=X[j]-X[i],ddy=Y[j]-Y[i],px=BX-Math.abs(ddx),py=BY-Math.abs(ddy);
+     if(px<=0||py<=0)return;moved=true;
+     if(px*BY<py*BX){const m=px/2+0.05,sg=ddx===0?(i<j?1:-1):Math.sign(ddx);X[i]-=sg*m;X[j]+=sg*m}
+     else{const m=py/2+0.05,sg=ddy===0?(i<j?1:-1):Math.sign(ddy);Y[i]-=sg*m;Y[j]+=sg*m}})}});
+  if(!moved)break}
+ L.forEach((p,i)=>{p.mlng=X[i]/(M*cl);p.mlat=Y[i]/M});
+}
 function buildPins(){
  const arr=items.filter(i=>inSel(i)&&(dayAll||onDay(i,sel))&&match(i)),pins=new Map();let hidden=0;
  arr.forEach(i=>{
@@ -684,6 +714,7 @@ function buildPins(){
   bs.forEach(b=>{const k=placeKey(mName(i.name))+'@'+b.lat.toFixed(4)+','+b.lng.toFixed(4);if(seen.has(k))return;seen.add(k);
    let p=pins.get(k);if(!p){p={key:k,lat:b.lat,lng:b.lng,name:mName(i.name),branch:b.n,items:[]};pins.set(k,p)}p.items.push(i)});
  });
+ spreadPins(pins);
  return {pins,total:arr.length,hidden};
 }
 const pinDisc=p=>{let b=p.items[0];p.items.forEach(i=>{if(pct(i)>pct(b))b=i});return pct(b)>=0?pct(b)+'%':String(b.disc||'Offer').slice(0,9)};
@@ -695,13 +726,13 @@ const kmBetween=(a,b)=>hav(a.lat,a.lng,b.lat,b.lng);
 function makeLeaflet(){
  const map=L.map('map',{zoomControl:true,attributionControl:true}).setView([31.5204,74.3587],12);
  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
- const cl=L.markerClusterGroup({maxClusterRadius:46,showCoverageOnHover:false,spiderfyOnMaxZoom:true,
+ const cl=L.markerClusterGroup({maxClusterRadius:60,disableClusteringAtZoom:19,showCoverageOnHover:false,spiderfyOnMaxZoom:true,
   iconCreateFunction:c=>L.divIcon({className:'mpw',iconSize:[40,40],html:`<div class="mcl">${c.getChildCount()}</div>`})});
  map.addLayer(cl);map.on('click',()=>mapOn.blank());let me=null;
  return {name:'leaflet',
-  setPins(pins){cl.clearLayers();const ms=[];pins.forEach(p=>{const m=L.marker([p.lat,p.lng],{icon:L.divIcon({className:'mpw',iconSize:[0,0],html:`<div class="mp">${pinInner(p)}</div>`}),keyboard:true,title:p.name});m.on('click',ev=>{L.DomEvent.stopPropagation(ev);mapOn.pin(p.key)});ms.push(m)});cl.addLayers(ms);return ms.length},
-  fit(pins){const a=[...pins.values()].map(p=>[p.lat,p.lng]);if(a.length)map.fitBounds(L.latLngBounds(a),{paddingTopLeft:[24,topPad()],paddingBottomRight:[24,40],maxZoom:15})},
-  focus(p,off){const z=Math.max(map.getZoom(),15);map.setView(map.unproject(map.project([p.lat,p.lng],z).add([0,off]),z),z,{animate:true})},
+  setPins(pins){cl.clearLayers();const ms=[];pins.forEach(p=>{const m=L.marker([p.mlat,p.mlng],{icon:L.divIcon({className:'mpw',iconSize:[0,0],html:`<div class="mp">${pinInner(p)}</div>`}),keyboard:true,title:p.name});m.on('click',ev=>{L.DomEvent.stopPropagation(ev);mapOn.pin(p.key)});ms.push(m)});cl.addLayers(ms);return ms.length},
+  fit(pins){const a=[...pins.values()].map(p=>[p.mlat,p.mlng]);if(a.length)map.fitBounds(L.latLngBounds(a),{paddingTopLeft:[24,topPad()],paddingBottomRight:[24,40],maxZoom:15})},
+  focus(p,off){const z=Math.max(map.getZoom(),15);map.setView(map.unproject(map.project([p.mlat,p.mlng],z).add([0,off]),z),z,{animate:true})},
   center(lat,lng,z){map.setView([lat,lng],z)},
   me(lat,lng){if(me)me.setLatLng([lat,lng]);else me=L.marker([lat,lng],{icon:L.divIcon({className:'mpw',iconSize:[16,16],html:'<div class="me"></div>'}),interactive:false}).addTo(map)},
   addLocate(el){const C=L.Control.extend({options:{position:'bottomright'},onAdd(){L.DomEvent.disableClickPropagation(el);return el}});new C().addTo(map);el.hidden=false},
@@ -725,9 +756,9 @@ function makeGoogle(){
  let me=null;
  return {name:'google',
   setPins(pins){cl.clearMarkers();const ms=[];pins.forEach(p=>{const d=document.createElement('div');d.className='mp gm';d.innerHTML=pinInner(p);
-   const m=new AM({position:{lat:p.lat,lng:p.lng},content:d,title:p.name});m.__pin=p;m.addListener('click',()=>mapOn.pin(p.key));ms.push(m)});cl.addMarkers(ms);return ms.length},
-  fit(pins){const b=new G.LatLngBounds();let n=0;pins.forEach(p=>{b.extend({lat:p.lat,lng:p.lng});n++});if(!n)return;map.fitBounds(b,{top:topPad(),left:24,right:24,bottom:40});G.event.addListenerOnce(map,'idle',()=>{if(map.getZoom()>15)map.setZoom(15)})},
-  focus(p,off){const z=Math.max(map.getZoom(),15),pr=map.getProjection();if(map.getZoom()<z)map.setZoom(z);if(!pr){map.panTo({lat:p.lat,lng:p.lng});return}const pt=pr.fromLatLngToPoint(new G.LatLng(p.lat,p.lng)),sc=Math.pow(2,z);map.panTo(pr.fromPointToLatLng(new G.Point(pt.x,pt.y+off/sc)))},
+   const m=new AM({position:{lat:p.mlat,lng:p.mlng},content:d,title:p.name});m.__pin=p;m.addListener('click',()=>mapOn.pin(p.key));ms.push(m)});cl.addMarkers(ms);return ms.length},
+  fit(pins){const b=new G.LatLngBounds();let n=0;pins.forEach(p=>{b.extend({lat:p.mlat,lng:p.mlng});n++});if(!n)return;map.fitBounds(b,{top:topPad(),left:24,right:24,bottom:40});G.event.addListenerOnce(map,'idle',()=>{if(map.getZoom()>15)map.setZoom(15)})},
+  focus(p,off){const z=Math.max(map.getZoom(),15),pr=map.getProjection();if(map.getZoom()<z)map.setZoom(z);if(!pr){map.panTo({lat:p.mlat,lng:p.mlng});return}const pt=pr.fromLatLngToPoint(new G.LatLng(p.mlat,p.mlng)),sc=Math.pow(2,z);map.panTo(pr.fromPointToLatLng(new G.Point(pt.x,pt.y+off/sc)))},
   center(lat,lng,z){map.setCenter({lat,lng});map.setZoom(z)},
   me(lat,lng){if(me)me.position={lat,lng};else{const d=document.createElement('div');d.className='me';d.style.transform='translateY(50%)';me=new AM({map,position:{lat,lng},content:d})}},
   addLocate(el){map.controls[G.ControlPosition.RIGHT_BOTTOM].push(el);el.hidden=false},
@@ -783,7 +814,7 @@ function renderList(){
  if(!listOpen||view!=='map'||!MB)return;
  const r=visibleRect();if(!r)return;
  const up=userPos;   /* distance from the user breaks ties between equal discounts */
- const vis=[...mapPins.values()].filter(p=>p.lat<=r.n&&p.lat>=r.s&&p.lng>=r.w&&p.lng<=r.e).map(p=>({p,b:bestOf(p),d:up?hav(up.lat,up.lng,p.lat,p.lng):null}));
+ const vis=[...mapPins.values()].filter(p=>p.mlat<=r.n&&p.mlat>=r.s&&p.mlng>=r.w&&p.mlng<=r.e).map(p=>({p,b:bestOf(p),d:up?hav(up.lat,up.lng,p.lat,p.lng):null}));
  vis.sort((x,y)=>pct(y.b)-pct(x.b)||(x.d!==null&&y.d!==null?x.d-y.d:0)||x.p.name.localeCompare(y.p.name));
  $('mlS').textContent=up?'Highest discount first, then nearest':'Highest discount first';
  $('mlT').textContent=vis.length+(vis.length===1?' place in view':' places in view');
