@@ -1,0 +1,47 @@
+rules_version = '2';
+// CardPerks – Firestore security rules. Deploy with:  firebase deploy --only firestore:rules --project cardperks-18004
+// Anyone signed in can read. Only editors (emails in meta/editors.emails, stored in lower case) can write.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function editorEmails() { return get(/databases/$(database)/documents/meta/editors).data.emails; }
+    function isEditor() {
+      return signedIn() && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in editorEmails();
+    }
+    function filled(d, k, max) { return (k in d) && d[k] is string && d[k].trim().size() > 0 && d[k].size() <= max; }
+
+    // offers: a name and a discount are required (spaces only is not enough)
+    match /discounts/{id} {
+      allow read: if signedIn();
+      allow create, update: if isEditor() && filled(request.resource.data, 'name', 200) && filled(request.resource.data, 'disc', 100);
+      allow delete: if isEditor();
+    }
+    match /cards/{id} {
+      allow read: if signedIn();
+      allow create, update: if isEditor() && filled(request.resource.data, 'name', 200);
+      allow delete: if isEditor();
+    }
+    // wallets: {name, cards, owner}. New wallets belong to their creator; only the owner changes or removes them.
+    // Older wallets with no owner can be changed by any editor, and nobody can take them over.
+    match /wallets/{id} {
+      allow read: if signedIn();
+      allow create: if isEditor() && request.resource.data.owner == request.auth.uid && filled(request.resource.data, 'name', 40);
+      allow update: if isEditor()
+        && resource.data.get('owner', '') in ['', request.auth.uid]
+        && request.resource.data.get('owner', '') == resource.data.get('owner', '');
+      allow delete: if isEditor() && resource.data.get('owner', '') == request.auth.uid;
+    }
+    // the name shown next to "Added by": each editor writes only their own, and only a name
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow write: if isEditor() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name']) && filled(request.resource.data, 'name', 80);
+    }
+    // the list of editors is changed in the Firebase console only
+    match /meta/{doc} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+  }
+}
