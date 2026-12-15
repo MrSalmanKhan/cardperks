@@ -165,8 +165,6 @@ body.lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .orow .obody{padding:2px 2px 12px}.orow .obody .by{font-size:12.5px;color:var(--mute);margin:4px 0}
 .orow .ctag{flex:none;width:112px;margin:0;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 6px}
 .ctag.n{background:transparent;color:var(--mute);border:1px solid var(--line)}
-.pctbar .nearinfo{flex:none;border:0;background:none;color:var(--mute);font-size:13px;font-weight:400;text-decoration:underline;min-height:0;padding:6px;margin-left:auto}
-.nearinfo{border:0;background:none;color:var(--mute);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:6px}
 .dist{font-size:13px;font-weight:700;color:var(--acc);margin-top:3px}
 .bd{color:var(--acc);font-weight:700;margin-left:6px}
 
@@ -265,12 +263,15 @@ body.mapmode .leaflet-top{top:calc(var(--mt,120px) + 6px)}
 @media(max-width:420px){.days{gap:4px}.day b{font-size:13px}.day small{font-size:10.5px}.day{border-radius:12px}}
 @media(max-width:340px){.days{gap:3px}.day{padding:7px 0}.day b{font-size:12px;letter-spacing:-.2px}.day small{font-size:10px}}
 /* ---- design review: alignment polish ---- */
-.pctbar span{flex:none;width:34px}
+.pctbar>span:first-child{flex:none;width:34px}
 select{appearance:none;-webkit-appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23566' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;background-size:12px 8px;text-overflow:ellipsis}
 /* ---- filter rows: no sideways overflow ---- */
 #pctBar button{flex:1 1 0;min-width:0;padding:0 4px}
 #sortBar{flex-wrap:wrap;overflow:visible}
-#sortBar .nearinfo{flex:1 0 100%;text-align:right;margin:0;padding:0 4px 2px}
+.pctbar .nearwrap{position:relative;flex:1 0 auto;display:flex;width:auto;margin:0;font-size:inherit;font-weight:inherit;color:inherit}.nearwrap #sNear{flex:1 1 auto}
+#nearInfo{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:30px;height:30px;min-height:0;padding:0;margin:0;border:0;border-radius:50%;display:grid;place-items:center;background:#ffffff2e;color:var(--acc-ink);text-decoration:none;cursor:pointer}
+#nearInfo[hidden]{display:none}#nearInfo svg{display:block}#nearInfo.spin svg{animation:nspin .9s linear infinite}@keyframes nspin{to{transform:rotate(360deg)}}
+#sNear.on{padding-right:36px}@media(prefers-reduced-motion:reduce){#nearInfo.spin svg{animation:none;opacity:.6}}
 @media(max-width:420px){.pctbar button{font-size:13px}.pctbar span{font-size:11.5px}}
 @media(max-width:340px){#pctBar button{font-size:12.5px;padding:0 2px}.pctbar{gap:4px}}
 body.mapmode #dayBar{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 20px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 20px),transparent)}
@@ -313,7 +314,7 @@ i.lg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;dis
 </div>
 <div id="filters"><div class="tools"><input id="q" type="search" placeholder="Search offers…" aria-label="Search offers"><select id="cat" aria-label="Category"><option value="">Category</option></select></div>
 <div class="pctbar" id="pctBar" role="group" aria-label="Minimum discount"><span>Min</span><button type="button" data-p="0" class="on" aria-pressed="true">Any</button><button type="button" data-p="20" aria-pressed="false">20%+</button><button type="button" data-p="30" aria-pressed="false">30%+</button><button type="button" data-p="40" aria-pressed="false">40%+</button><button type="button" data-p="50" aria-pressed="false">50%+</button></div></div>
-<div class="pctbar" id="sortBar" role="group" aria-label="Sort by"><span>Sort</span><button type="button" data-s="best" class="on" aria-pressed="true">Best %</button><button type="button" data-s="near" id="sNear" aria-pressed="false">📍 Nearest</button><button type="button" data-s="az" aria-pressed="false">A–Z</button><button type="button" id="nearInfo" class="nearinfo" hidden></button></div>
+<div class="pctbar" id="sortBar" role="group" aria-label="Sort by"><span>Sort</span><button type="button" data-s="best" class="on" aria-pressed="true">Best %</button><span class="nearwrap" id="nearWrap"><button type="button" data-s="near" id="sNear" aria-pressed="false">📍 Nearest</button><button type="button" id="nearInfo" class="nearinfo" aria-label="Update my location" title="Update my location" hidden><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span><button type="button" data-s="az" aria-pressed="false">A–Z</button></div>
 <div id="list"></div>
 <div id="mapWrap" hidden><div class="mapbox" id="mapBox"><div id="map" role="application" aria-label="Map of offers"></div><button type="button" id="mapLoc" aria-label="Show my location" title="My location" hidden>📍</button>
 <div id="mapSheet" hidden><div class="msh"><button type="button" id="msBack" aria-label="Back to the list of places" hidden>‹</button><div><b id="msT"></b><small id="msS"></small></div><a id="msDir" target="_blank" rel="noopener">Directions</a><button type="button" id="msX" aria-label="Close">✕</button></div><div id="msBody"></div></div>
@@ -500,7 +501,7 @@ const GEO={a:null,n:null,m:null,p:null};let userPos=null,nearOn=false,nearBusy=f
 const geoNorm=x=>String(x||'').toLowerCase().replace(/’/g,"'").replace(/[^a-z0-9]/g,'');
 function fnv(x){let h=0x811c9dc5;for(const c of new TextEncoder().encode(x)){h^=c;h=Math.imul(h,0x01000193)>>>0}return h.toString(16)}
 const geoParse=c=>String(c||'').replace(/^\s*(\d+\s+)?branches?:\s*/i,'').split(';').map(b=>b.trim()).filter(Boolean).map(b=>{const m=b.match(/^(.*?)\s+(?:Lahore\s+)?Branch\s*\((.*)\)$/);const m2=m||b.match(/^(.*?)\s*\((.*)\)$/);return m2?{n:m2[1].trim(),a:m2[2].trim()}:{n:b.replace(/\s*(Lahore\s+)?Branch$/i,''),a:''}});
-function loadGeo(){return GEO.p||(GEO.p=fetch('geo.json?v=6').then(r=>{if(!r.ok)throw new Error('geo');return r.json()}).then(j=>{GEO.a=j.a||{};GEO.n=j.n||{};GEO.m=j.m||{}}).catch(e=>{GEO.p=null;throw e}))}
+function loadGeo(){return GEO.p||(GEO.p=fetch('geo.json?v=7').then(r=>{if(!r.ok)throw new Error('geo');return r.json()}).then(j=>{GEO.a=j.a||{};GEO.n=j.n||{};GEO.m=j.m||{}}).catch(e=>{GEO.p=null;throw e}))}
 const hav=(a,b,c,d)=>{const R=6371,t=x=>x*Math.PI/180,dl=t(c-a),dg=t(d-b),q=Math.sin(dl/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.min(1,Math.sqrt(q)))};
 const inLahore=g=>g[0]>31.1&&g[0]<31.8&&g[1]>73.9&&g[1]<74.75;   /* safety net: never place a Lahore branch outside Lahore */
 function branchGeo(i){
@@ -522,10 +523,10 @@ const nearReady=()=>'geolocation' in navigator&&!!window.__fbInit;
 const sortCmp=()=>sortMode==='near'&&nearOn&&userPos?nearCmp:sortMode==='az'?azCmp:byPct;
 const flatSort=()=>sortMode==='near'?(nearOn&&!!userPos):sortMode!=='best';
 function nearUi(){
- const nb=$('sNear');nb.hidden=!nearReady();
+ const nb=$('sNear');nb.hidden=!nearReady();$('nearWrap').hidden=nb.hidden;
  document.querySelectorAll('#sortBar [data-s]').forEach(x=>{const on=x.dataset.s===sortMode;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
  nb.textContent=nearBusy?'📍 Finding you…':'📍 Nearest';
- const inf=$('nearInfo');inf.hidden=!(sortMode==='near'&&nearOn);inf.textContent='Update location';
+ const inf=$('nearInfo');inf.hidden=!(sortMode==='near'&&nearOn);inf.classList.toggle('spin',!!nearBusy);inf.disabled=!!nearBusy;
 }
 function setNear(on){nearOn=on;dmC.clear();render()}
 function setSort(m){
