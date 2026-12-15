@@ -140,7 +140,7 @@ label{font-size:13px;color:var(--mute);display:block;margin:12px 0 4px}
 .cardpill span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}.cardpill b{font-size:12px;opacity:.7}
 .cardpill .cdot{width:12px;height:12px}
 .cdot{flex:none;width:10px;height:10px;border-radius:50%;background:hsl(var(--h,150) 65% 42%)}
-.crow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border:1px solid var(--line);background:var(--surface);border-radius:14px;margin:0 0 8px;cursor:pointer;min-height:58px}
+.crow{color:var(--ink);font:inherit;display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border:1px solid var(--line);background:var(--surface);border-radius:14px;margin:0 0 8px;cursor:pointer;min-height:58px}
 .crow.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 .crow .cdot{width:14px;height:14px}.crow input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--acc);margin:0}
 .chint{font-size:13px;color:var(--mute);margin:2px 0 10px}.crow b{display:block;font-size:15px}.crow small{display:block;color:var(--mute);font-size:12.5px;line-height:1.3}
@@ -264,6 +264,9 @@ body.mapmode .leaflet-top{top:calc(var(--mt,120px) + 6px)}
 .day.on.today::after{background:var(--acc-ink)}
 @media(max-width:420px){.days{gap:4px}.day b{font-size:13px}.day small{font-size:10.5px}.day{border-radius:12px}}
 @media(max-width:340px){.days{gap:3px}.day{padding:7px 0}.day b{font-size:12px;letter-spacing:-.2px}.day small{font-size:10px}}
+/* ---- design review: alignment polish ---- */
+.pctbar span{flex:none;width:34px}
+select{appearance:none;-webkit-appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23566' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;background-size:12px 8px;text-overflow:ellipsis}
 /* ---- filter rows: no sideways overflow ---- */
 #pctBar button{flex:1 1 0;min-width:0;padding:0 4px}
 #sortBar{flex-wrap:wrap;overflow:visible}
