@@ -316,6 +316,10 @@ i.lg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;dis
 .clg{flex:none;width:34px;height:34px;border-radius:50%;background:#fff;border:1px solid var(--line);overflow:hidden;display:block;position:relative;box-sizing:border-box}
 .clg.lw{width:62px;border-radius:9px}
 .clg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+/* ---- wallets from data, undo toast ---- */
+.wtabs{flex-wrap:wrap;border-radius:22px}.wtabs button{flex:1 0 auto;white-space:nowrap;padding:8px 12px}.wtabs #wNew{flex:0 0 auto;font-size:16px;font-weight:800}   /* many wallets wrap onto a second line */
+.lnk{border:0;background:none;color:var(--bad);font:inherit;font-weight:700;text-decoration:underline;padding:0;cursor:pointer}
+.toast{display:flex;align-items:center;gap:14px}.toast button{border:0;background:none;color:#7ee2a8;font:inherit;font-weight:800;padding:4px 2px;cursor:pointer;text-transform:uppercase;letter-spacing:.04em;font-size:13px}
 </style></head><body class="ro">
 <header class="hero"><div class="hero-in"><div class="logo" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 32 32" fill="none"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cdeedd"/></linearGradient></defs><rect x="2" y="8" width="23" height="16" rx="4" fill="url(#lg)"/><rect x="2" y="12.500" width="23" height="3.200" fill="#0b6b3a"/><rect x="5" y="18.300" width="5.500" height="3.300" rx="1" fill="#f5b81c"/><rect x="12.500" y="19.300" width="7" height="1.600" rx=".8" fill="#0b6b3a" fill-opacity=".35"/><circle cx="24.500" cy="8.500" r="6.600" fill="#ffc83d" stroke="#fff" stroke-width="1.700"/><path d="M24.50,4.80 L25.44,7.21 L28.02,7.36 L26.02,8.99 L26.67,11.49 L24.50,10.10 L22.33,11.49 L22.98,8.99 L20.98,7.36 L23.56,7.21Z" fill="#fff" stroke="#b8730a" stroke-width=".7" stroke-linejoin="round"/></svg></div><div><h1 id="hTitle">CardPerks</h1><div class="sub" id="status" role="status" aria-live="polite">Loading…</div></div></div></header>
 <main>
@@ -389,7 +393,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const S=v=>typeof v==='string'?v:(v==null?'':String(v));
 const todayIdx=()=>(new Date().getDay()+6)%7;
 let cards=[],cardsCol=null,selCards=['bop-world'],cardMode='list',canWrite=true,minPct=0,everyPref=null,onlyOpen=true,items=[],sel=todayIdx(),view='list',editId=null,col=null,loaded=false,loadErr='',myId=null,userApi=null,names={},armedId=null,armTimer=null,dupOk=false,queue=[];
-const openIds=new Set(),picked=new Set();
+const openIds=new Set(),picked=new Set();let raw=new Map();   /* raw: offer documents as stored, so a delete can be undone */
 let dayAll=false; /* shared by List and Map: true = every day ("All"), false = the selected weekday */
 
 /* ---------- cards ---------- */
@@ -415,17 +419,18 @@ function setSel(ids){
 }
 const pickCard=id=>{wallet='';try{localStorage.setItem('wallet','')}catch(e){}setSel([id])};
 /* ---------- wallets ---------- */
-const WALLETS=[['ahmad','Ahmad'],['bk','BK'],['salman','Salman']];
-let wallet='',wData={},wLocal={},walletsCol=null;
+/* wallets live in the "wallets" collection: {name, cards, owner}. A wallet you own (or an older one with no owner) is saved for everyone; ticks on anyone else's wallet stay on this device. */
+let wallet='',wData={},wMeta={},wLocal={},walletsCol=null;
 try{wallet=localStorage.getItem('wallet')||'';wLocal=JSON.parse(localStorage.getItem('walletsLocal')||'{}')||{}}catch(e){}
-if(!WALLETS.some(w=>w[0]===wallet))wallet='';
-const wName=id=>(WALLETS.find(w=>w[0]===id)||[0,''])[1];
+const wName=id=>(wMeta[id]&&wMeta[id].name)||'';
+const wIds=()=>Object.keys(wMeta).sort((a,b)=>wName(a).localeCompare(wName(b)));
+const canEditWallet=id=>canWrite&&!!walletsCol&&!!wMeta[id]&&(!wMeta[id].owner||wMeta[id].owner===myId);
 const walletCards=id=>{const k=cards.map(c=>c.id),a=wLocal[id]||wData[id]||[];return a.filter(x=>k.includes(x))};
 function pickWallet(id){wallet=id;try{localStorage.setItem('wallet',id)}catch(e){}if(id)setSel(walletCards(id));else render()}
 async function saveWallet(id,ids){
  const keepLocal=()=>{wLocal[id]=ids;try{localStorage.setItem('walletsLocal',JSON.stringify(wLocal))}catch(e){}};
- if(!canWrite||!walletsCol){keepLocal();return}
- try{await Promise.race([walletsCol.doc(id).set({name:wName(id),cards:ids}),new Promise((_,r)=>setTimeout(()=>r(new Error('t')),12000))]);
+ if(!canEditWallet(id)){keepLocal();return}
+ try{await Promise.race([walletsCol.doc(id).set({cards:ids},{merge:true}),new Promise((_,r)=>setTimeout(()=>r(new Error('t')),12000))]);
   wData[id]=ids;delete wLocal[id];try{localStorage.setItem('walletsLocal',JSON.stringify(wLocal))}catch(e){}}
  catch(e){keepLocal()}}
 
@@ -438,11 +443,13 @@ function clean(id,d){
 }
 const allDays=i=>!i.days.length||i.days.length===7;
 const onDay=(i,d)=>allDays(i)||i.days.includes(d);
-const pct=i=>{const m=String(i.disc||'').match(/(\d+(?:\.\d+)?)\s*%/);return m?+m[1]:-1};
-const tier=i=>{const p=pct(i);return p<0?0:p>=50?5:p>=40?4:p>=30?3:p>=20?2:1};
+const pctRaw=i=>{const m=String(i.disc||'').match(/(\d+(?:\.\d+)?)\s*%/);return m?+m[1]:-1};   /* the % written in the offer, for display */
+const BOGO=/\b(buy\s*(1|one)\s*get\s*(1|one)(\s*free)?|b1g1|bogo|2\s*for\s*1)\b/i;
+const pct=i=>{const p=pctRaw(i);return p>=0?p:BOGO.test(i.disc||'')?50:-1};   /* for sorting and the Min filter: Buy 1 Get 1 counts as 50% */
+const tier=i=>{const p=pctRaw(i);return p<0?0:p>=50?5:p>=40?4:p>=30?3:p>=20?2:1};
 const isFood=c=>/restaurant|caf[eé]|bakery|sweet|dessert|food|coffee|buffet/i.test(c||'');
 const byAll=(a,b)=>{const t=todayIdx();return (onDay(b,t)-onDay(a,t))||pct(b)-pct(a)||a.name.localeCompare(b.name)};
-const byPct=(a,b)=>(isFood(b.category)-isFood(a.category))||pct(b)-pct(a)||a.name.localeCompare(b.name);
+const byPct=(a,b)=>pct(b)-pct(a)||capNum(b)-capNum(a)||a.name.localeCompare(b.name);
 const azCmp=(a,b)=>a.name.localeCompare(b.name)||pct(b)-pct(a);
 const SORT_LABEL={near:'Nearest first',az:'A–Z'};
 const bullets=t=>String(t||'').split(/\.\s+|;\s+/).map(s=>s.trim().replace(/\.$/,'')).filter(Boolean);
@@ -628,9 +635,10 @@ function render(){
  const today=todayIdx();syncFilters();$('offBanner').hidden=navigator.onLine!==false;
  document.body.classList.toggle('mapmode',view==='map');document.documentElement.classList.toggle('mapmode',view==='map');if(view!=='map')document.body.classList.remove('mapfilters');
  $('dayBar').style.display='flex';$('list').hidden=view==='map';$('mapWrap').hidden=view!=='map';$('sortBar').style.display=view==='map'?'none':'';
- const mm=view==='map',mt=items.filter(match),cnt=[0,0,0,0,0,0,0];
- mt.forEach(i=>{const ev=allDays(i);for(let n=0;n<7;n++)if(ev||i.days.includes(n)){if(mm||!ev)cnt[n]++}});
- $('dayBar').innerHTML=`<button class="day${dayAll?' on':''}" data-d="all" aria-pressed="${dayAll}"><b>All</b><small>${mt.length}</small></button>`+DAYS.map((d,n)=>{const on=!dayAll&&n===sel;return `<button class="day${on?' on':''}${n===today?' today':''}" data-d="${n}" aria-pressed="${on}"><b>${d}</b><small>${cnt[n]}</small></button>`}).join('');
+ const mm=view==='map',mt=items.filter(match);
+ /* each chip counts what that view shows: cards (one per place when several cards are picked); in List view a day counts its "Only on …" cards, as its heading does */
+ const cnt=DAYS.map((_,n)=>{const g=groupItems(mt.filter(i=>onDay(i,n)));return mm?g.length:g.filter(x=>x.some(i=>!allDays(i))).length}),allCnt=groupItems(mt).length;
+ $('dayBar').innerHTML=`<button class="day${dayAll?' on':''}" data-d="all" aria-pressed="${dayAll}"><b>All</b><small>${allCnt}</small></button>`+DAYS.map((d,n)=>{const on=!dayAll&&n===sel;return `<button class="day${on?' on':''}${n===today?' today':''}" data-d="${n}" aria-pressed="${on}"><b>${d}</b><small>${cnt[n]}</small></button>`}).join('');
  {const cats=[...new Set(items.map(i=>i.category).filter(Boolean))].sort(),ck=cats.join('\u0001');
   if(ck!==catKey){catKey=ck;const cv=$('cat').value;$('cats').innerHTML=cats.map(c=>`<option value="${esc(c)}">`).join('');
    $('cat').innerHTML='<option value="">Category</option>'+cats.map(c=>`<option value="${esc(c)}"${c===cv?' selected':''}>${esc(c)}</option>`).join('')}}
@@ -657,11 +665,16 @@ function render(){
 function updateCardUi(){
  const sl=selIds(),one=sl.length===1,c=one?cardOf(sl[0]):null;
 
- $('cardBtnTxt').textContent=wallet?wName(wallet)+' · '+sl.length+(sl.length===1?' card':' cards'):one?c.short:isAllSel()?'All cards':sl.length?sl.length+' cards':'Select cards';
+ $('cardBtnTxt').textContent=wallet?(wName(wallet)||'Wallet')+' · '+sl.length+(sl.length===1?' card':' cards'):one?c.short:isAllSel()?'All cards':sl.length?sl.length+' cards':'Select cards';
+ $('cardBtn').setAttribute('aria-label','Choose cards: '+$('cardBtnTxt').textContent);   /* screen readers hear the name shown on the button */
  {const A=$('cardArt'),one1=one&&!wallet&&CARDART[sl[0]];A.hidden=!one1;if(one1&&A.dataset.k!==sl[0]){A.src=CARDART[sl[0]];A.dataset.k=sl[0]}$('cardDot').hidden=!!one1}
  $('cardDot').parentNode.style.setProperty('--h',one&&!wallet?cardHue(sl[0]):150);
 }
-function toast(m){document.querySelectorAll('.toast').forEach(x=>x.remove());const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
+function toast(m,act){   /* act: optional {label, fn} – a button such as Undo; the message then stays longer */
+ document.querySelectorAll('.toast').forEach(x=>x.remove());const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');
+ const s=document.createElement('span');s.textContent=m;t.appendChild(s);
+ if(act){const b=document.createElement('button');b.type='button';b.textContent=act.label;b.onclick=()=>{t.remove();act.fn()};t.appendChild(b)}
+ document.body.appendChild(t);setTimeout(()=>t.remove(),act?7000:2600)}
 
 /* ---------- list interactions ---------- */
 $('dayBar').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;if(b.dataset.d==='all'){dayAll=true}else{sel=+b.dataset.d;dayAll=false}render();
@@ -684,7 +697,9 @@ const listClick=async e=>{
  if(b.dataset.act==='edit'){openForm(it);return}
  if(!col){toast('Sign in to delete');return}
  if(armedId===id){clearTimeout(armTimer);armedId=null;
-  try{await col.doc(id).delete();toast('Deleted “'+it.name+'”')}catch(err){toast('Delete failed: '+(err.message||err));render()}
+  const keep=raw.get(id);
+  try{await col.doc(id).delete();toast('Deleted “'+it.name+'”',keep&&{label:'Undo',fn:async()=>{try{await col.doc(id).set(keep);toast('Restored “'+it.name+'”')}catch(e){toast('Couldn’t restore it: '+(e.message||e))}}})}
+  catch(err){toast('Delete failed: '+(err.message||err));render()}
  }else{armedId=id;clearTimeout(armTimer);armTimer=setTimeout(()=>{armedId=null;render()},3500);render()}
 };
 $('list').addEventListener('click',listClick);
@@ -756,7 +771,7 @@ function buildPins(){
  spreadPins(pins);
  return {pins,total:arr.length,hidden};
 }
-const pinDisc=p=>{let b=p.items[0];p.items.forEach(i=>{if(pct(i)>pct(b))b=i});return pct(b)>=0?pct(b)+'%':String(b.disc||'Offer').slice(0,9)};
+const pinDisc=p=>{let b=p.items[0];p.items.forEach(i=>{if(pct(i)>pct(b))b=i});return pctRaw(b)>=0?pctRaw(b)+'%':String(b.disc||'Offer').slice(0,9)};
 const pinInner=p=>`${mapBadge(p.name)}<span>${esc(pinDisc(p))}</span>`;
 const mapOn={pin:k=>openSheet(k),blank:()=>closeSheet(),group:ps=>openGroup(ps)};
 const topPad=()=>(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mt'))||0)+16;
@@ -832,7 +847,7 @@ function mapRow(i){
  const dl=daysLeft(i),soon=dl!==null&&dl>=0&&dl<=10;
  const meta=[i.category,selIds().length>1?cardOf(i.card).short:''].filter(Boolean).map(esc).join(' · ');
  const sub=[daysShort(i),i.cap?'Max '+i.cap:'',soon?(dl===0?'Ends today':'Ends in '+dl+'d'):''].filter(Boolean).map(esc).join(' · ');
- return `<div class="mrow t${tier(i)}"><button type="button" class="mrow-h" aria-expanded="false" data-mr="${esc(i.id)}"><span class="mr-pct">${esc(pct(i)>=0?pct(i)+'%':String(i.disc||'Offer').slice(0,9))}</span><span class="mr-main"><b>${esc(i.name)}</b><small>${meta}</small><small>${sub}</small></span><i class="mr-chev" aria-hidden="true">›</i></button><div class="mr-full" hidden></div></div>`;
+ return `<div class="mrow t${tier(i)}"><button type="button" class="mrow-h" aria-expanded="false" data-mr="${esc(i.id)}"><span class="mr-pct">${esc(pctRaw(i)>=0?pctRaw(i)+'%':String(i.disc||'Offer').slice(0,9))}</span><span class="mr-main"><b>${esc(i.name)}</b><small>${meta}</small><small>${sub}</small></span><i class="mr-chev" aria-hidden="true">›</i></button><div class="mr-full" hidden></div></div>`;
 }
 function toggleRow(btn){
  const open=btn.getAttribute('aria-expanded')!=='true',box=btn.nextElementSibling;
@@ -918,12 +933,16 @@ function drawCardSheet(){
   $('cardTitle').textContent='Add a card';
   body.innerHTML='<label for="ncName">Card name</label><input id="ncName" placeholder="e.g. Visa Platinum Debit Card" enterkeyhint="next"><label for="ncBank">Bank</label><input id="ncBank" placeholder="e.g. MCB Islamic Bank" enterkeyhint="next"><label for="ncShort">Short name (shown on the button)</label><input id="ncShort" placeholder="e.g. MCB Platinum" enterkeyhint="done"><label for="ncKind">Type</label><select id="ncKind"><option>Debit</option><option>Credit</option></select><div id="ncErr" role="alert"></div>';
   foot.innerHTML='<button type="button" class="btn g" id="ncBack">Back</button><button type="button" class="btn" id="ncSave">Add card</button>';return}
+ if(cardMode==='wallet'){
+  $('cardTitle').textContent='New wallet';
+  body.innerHTML='<label for="nwName">Wallet name</label><input id="nwName" placeholder="e.g. Family" maxlength="40" enterkeyhint="done"><div class="chint" style="margin-top:10px">It starts with the '+selIds().length+' card'+(selIds().length===1?'':'s')+' ticked now. Everyone can see and use it; only you can change it.</div><div id="nwErr" role="alert"></div>';
+  foot.innerHTML='<button type="button" class="btn g" id="ncBack">Back</button><button type="button" class="btn" id="nwSave">Create wallet</button>';return}
  $('cardTitle').textContent=wallet?wName(wallet)+'’s wallet':'Your cards';
  const counts={};items.forEach(i=>{counts[i.card]=(counts[i.card]||0)+1});
  const on=new Set(selIds()),allOn=cards.length>0&&cards.every(c=>on.has(c.id));
  const row=(id,title,sub,n,hue,checked)=>`<label class="crow${checked?' on':''}" style="--h:${hue}"><input type="checkbox" ${id==='*'?'data-all':'data-c'}="${esc(id)}"${checked?' checked':''} aria-label="${esc(title)}">${art(id)||'<i class="cdot"></i>'}<span><b>${esc(title)}</b><small>${esc(sub)}</small></span><span class="cnt">${n}</span></label>`;
  const keep=body.scrollTop;
- body.innerHTML='<div class="wtabs" role="group" aria-label="Wallet"><button type="button" data-w=""'+(wallet?'':' class="on"')+'>Custom</button>'+WALLETS.map(w=>`<button type="button" data-w="${w[0]}"${wallet===w[0]?' class="on"':''}>${w[1]}</button>`).join('')+'</div><div class="chint">'+(wallet?'Tick the cards in '+esc(wName(wallet))+'’s wallet. Changes are saved automatically.':'Tick the cards you want to see together, or pick a wallet above.')+'</div>'+row('*','All cards','Offers from every card',items.length,150,allOn)+cards.map(c=>row(c.id,c.name,[c.bank,c.kind].filter(Boolean).join(' · '),counts[c.id]||0,cardHue(c.id),on.has(c.id))).join('');
+ body.innerHTML='<div class="wtabs" role="group" aria-label="Wallet"><button type="button" data-w=""'+(wallet?'':' class="on"')+'>Custom</button>'+wIds().map(w=>`<button type="button" data-w="${esc(w)}"${wallet===w?' class="on"':''}>${esc(wName(w))}</button>`).join('')+(canWrite&&walletsCol?'<button type="button" id="wNew" aria-label="New wallet" title="New wallet">＋</button>':'')+'</div><div class="chint">'+(wallet?'Tick the cards in '+esc(wName(wallet))+'’s wallet. '+(canEditWallet(wallet)?'Changes are saved automatically.':'Changes stay on this device.')+(canWrite&&wMeta[wallet]&&wMeta[wallet].owner===myId?' <button type="button" class="lnk" id="wDel">Remove this wallet</button>':''):'Tick the cards you want to see together, or pick a wallet above.')+'</div>'+row('*','All cards','Offers from every card',items.length,150,allOn)+cards.map(c=>row(c.id,c.name,[c.bank,c.kind].filter(Boolean).join(' · '),counts[c.id]||0,cardHue(c.id),on.has(c.id))).join('');
  const allBox=body.querySelector('[data-all]');if(allBox)allBox.indeterminate=!allOn&&on.size>0;
  body.scrollTop=keep;
  foot.innerHTML=(canWrite?'<button type="button" class="btn g" id="ncOpen">+ Add a card</button>':'')+'<button type="button" class="btn" id="cardDone">Done</button>';
@@ -937,6 +956,21 @@ $('cardDlg').addEventListener('click',async e=>{
  if(id==='cardDone'){$('cardDlg').close();return}
  if(id==='ncOpen'){cardMode='add';drawCardSheet();return}
  if(id==='ncBack'){cardMode='list';drawCardSheet();return}
+ if(id==='wNew'){cardMode='wallet';drawCardSheet();setTimeout(()=>{const x=$('nwName');if(x)x.focus()},50);return}
+ if(id==='nwSave'){
+  const nm=$('nwName').value.trim();if(!nm){$('nwErr').innerHTML='<div class="dup exact">Enter a name for the wallet.</div>';return}
+  if(!walletsCol||!myId){toast('Sign in to create a wallet');return}
+  const wid=(nm.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30)||'wallet')+'-'+Date.now().toString(36).slice(-4),cs=selIds();
+  $('nwSave').disabled=true;
+  try{await Promise.race([walletsCol.doc(wid).set({name:nm,cards:cs,owner:myId}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),12000))]);
+   wMeta[wid]={name:nm,owner:myId};wData[wid]=cs;cardMode='list';pickWallet(wid);drawCardSheet();toast('Wallet “'+nm+'” created');
+  }catch(err){$('nwErr').innerHTML='<div class="dup exact">Couldn’t create the wallet. You may have view-only access.</div>';$('nwSave').disabled=false}
+  return}
+ if(id==='wDel'){
+  const w=wallet,nm=wName(w);if(!w||!walletsCol)return;
+  if(!confirm('Remove the wallet “'+nm+'” for everyone?'))return;
+  try{await walletsCol.doc(w).delete();delete wMeta[w];delete wData[w];pickWallet('');drawCardSheet();toast('Wallet “'+nm+'” removed')}catch(err){toast('Couldn’t remove the wallet')}
+  return}
  if(id==='ncSave'){
   const name=$('ncName').value.trim(),bank=$('ncBank').value.trim(),short=$('ncShort').value.trim(),kind=$('ncKind').value;
   if(!name){$('ncErr').innerHTML='<div class="dup exact">Enter the card name.</div>';return}
@@ -1009,7 +1043,7 @@ function fitSheet(){
 if(window.visualViewport){visualViewport.addEventListener('resize',fitSheet);visualViewport.addEventListener('scroll',fitSheet)}
 function openForm(i,note){
  if(!canWrite){toast('You have view-only access');return}
- editId=i&&i.id?i.id:null;draftId=editId||newId();$('dTitle').textContent=note||(editId?'Edit discount':'Add discount');
+ editId=i&&i.id?i.id:null;draftId=editId||newId();$('saveErr').innerHTML='';$('dTitle').textContent=note||(editId?'Edit discount':'Add discount');
  {const want=(i&&i.card)||curCard();const list=cards.some(c=>c.id===want)?cards:cards.concat([cardOf(want)]);
   $('fCard').innerHTML=list.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');$('fCard').value=want}
  $('fName').value=i?i.name||'':'';$('fCat').value=i?i.category||'':'';$('fDisc').value=i?i.disc||'':'';$('fCap').value=i?i.cap||'':'';$('fUntil').value=i?i.until||'':'';
@@ -1022,7 +1056,10 @@ $('add').onclick=()=>openForm();
 $('f').addEventListener('submit',async e=>{
  e.preventDefault();
  if(!col){toast('Sign in to save changes');return}
- const h=findDup(),sb=$('dlg').querySelector('.sb');
+ const sb=$('dlg').querySelector('.sb');
+ {const miss=[['fName','the merchant name'],['fDisc','the discount']].filter(([id])=>!$(id).value.trim());   /* "required" lets spaces-only text through */
+  if(miss.length){$('saveErr').innerHTML='<div class="dup exact">Enter '+miss.map(m=>m[1]).join(' and ')+'.</div>';sb.scrollTop=0;$(miss[0][0]).value='';$(miss[0][0]).focus();return}}
+ const h=findDup();
  if(h&&h.level==='exact'){dupCheck();sb.scrollTop=0;toast('This offer is already saved');return}
  if(h&&h.level!=='name'&&!dupOk){dupOk=true;$('save').textContent='Save anyway';sb.scrollTop=0;toast('Merchant already has an offer – tap Save anyway to add a separate one');return}
  const id=draftId||(draftId=newId());
@@ -1076,7 +1113,8 @@ addEventListener('resize',setMt);addEventListener('orientationchange',()=>setTim
 if(window.ResizeObserver)new ResizeObserver(setTb).observe($('bar'));setTb();
 let rq=0,lastDay=todayIdx();
 function renderSoon(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;render()})}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&todayIdx()!==lastDay){lastDay=todayIdx();render()}});
+function dayCheck(){const t=todayIdx();if(t===lastDay)return;if(!dayAll&&sel===lastDay)sel=t;lastDay=t;render()}   /* a day you picked yourself is kept */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayCheck()});setInterval(()=>{if(!document.hidden)dayCheck()},60000);
 addEventListener('online',render);addEventListener('offline',render);
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  if(/[?&]nosw\b/.test(location.search)){const wipe=()=>{navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister()));if(window.caches)caches.keys().then(ks=>ks.forEach(k=>caches.delete(k)))};wipe();addEventListener('load',()=>setTimeout(wipe,1200))}
@@ -1091,6 +1129,11 @@ async function detectWrite(db){
    new Promise(res=>setTimeout(()=>res('timeout'),8000))]);
   return r!=='denied';
  }catch(e){return false}
+}
+let legacyMe=null,migrated=false;
+function migrateBy(){
+ if(migrated||!loaded||!canWrite||!col||!myId||!legacyMe||!legacyMe.length)return;migrated=true;
+ items.filter(i=>i.by&&i.by!==myId&&legacyMe.includes(i.by)).forEach(i=>col.doc(i.id).set({by:myId},{merge:true}).catch(()=>{}));
 }
 async function resolveNames(){
  const ids=[...new Set(items.map(i=>i.by).filter(Boolean))].filter(id=>!names[id]);
@@ -1114,14 +1157,18 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;renderIns
  if(!db){loadErr='Sign in to view and edit your offers.';$('status').textContent=loadErr;render();return}
  col=db.collection('discounts');
  try{cardsCol=db.collection('cards');cardsCol.onSnapshot(sn=>{const l=sn.docs.map(d=>cleanCard(d.id,d.data())).filter(c=>c.name).sort((a,b)=>a.order-b.order||a.name.localeCompare(b.name));cards=l.length?l:DEFAULT_CARDS.slice();selCards=selCards.filter(x=>x==='*'||cards.some(c=>c.id===x));render();if($('cardDlg').open&&cardMode==='list')drawCardSheet()},()=>{})}catch(e){}
- try{walletsCol=db.collection('wallets');walletsCol.onSnapshot(sn=>{sn.docs.forEach(d=>{const x=d.data()||{};wData[d.id]=Array.isArray(x.cards)?x.cards.map(String):[]});if(wallet&&!wLocal[wallet]){const a=walletCards(wallet);if(a.join()!==selIds().join())setSel(a)}if($('cardDlg').open&&cardMode==='list')drawCardSheet()},()=>{})}catch(e){}
- try{userApi=await claude.use('user');if(userApi)myId=await userApi.id()}catch(e){}
+ try{walletsCol=db.collection('wallets');walletsCol.onSnapshot(sn=>{wMeta={};wData={};
+  sn.docs.forEach(d=>{const x=d.data()||{};wMeta[d.id]={name:S(x.name)||d.id,owner:S(x.owner)};wData[d.id]=Array.isArray(x.cards)?x.cards.map(String):[]});
+  if(wallet&&!wMeta[wallet]){wallet='';try{localStorage.setItem('wallet','')}catch(e){}}   /* the saved wallet was removed */
+  if(wallet&&!wLocal[wallet]){const a=walletCards(wallet);if(a.join()!==selIds().join())setSel(a)}
+  renderSoon();if($('cardDlg').open&&cardMode==='list')drawCardSheet()},()=>{})}catch(e){}
+ try{userApi=await claude.use('user');if(userApi){myId=await userApi.id();if(userApi.legacyIds)legacyMe=await userApi.legacyIds()}}catch(e){}
  const t=setTimeout(()=>{if(!loaded)$('status').textContent='Taking long to load…'},10000);
  col.onSnapshot(s=>{clearTimeout(t);loaded=true;loadErr='';
-  items=s.docs.map(d=>clean(d.id,d.data()));renderSoon();resolveNames()},
+  raw=new Map(s.docs.map(d=>[d.id,d.data()]));items=s.docs.map(d=>clean(d.id,d.data()));renderSoon();resolveNames();migrateBy()},
   e=>{clearTimeout(t);loadErr=(e&&e.message)||'Unknown error';$('status').textContent='Error: '+loadErr;render()});
  canWrite=await detectWrite(db);
- document.body.classList.toggle('ro',!canWrite);render();
+ document.body.classList.toggle('ro',!canWrite);render();migrateBy();
 })();
 </script>
 <script type="module">
@@ -1170,7 +1217,9 @@ let editorP=Promise.resolve(false);
 onAuthStateChanged(auth,u=>{
  if(!u){me=null;editor=false;editorP=Promise.resolve(false);renderAcct();showGate('');return}
  me=u;$g('gate').hidden=true;ready();
- editorP=Promise.race([loadEditor(u),new Promise(r=>setTimeout(()=>r(false),20000))]).then(v=>{editor=v;renderAcct();return v});
+ editorP=Promise.race([loadEditor(u),new Promise(r=>setTimeout(()=>r(false),20000))]).then(v=>{editor=v;renderAcct();
+  if(v)setDoc(doc(fs,'users',u.uid),{name:String(u.displayName||'Editor').slice(0,80)}).catch(()=>{});   /* the name other people see next to "Added by" */
+  return v});
  renderAcct();
 });
 const wrap=cn=>({
@@ -1180,7 +1229,13 @@ const wrap=cn=>({
 window.__fbInit(async function(n){
  await readyP;
  if(n==='db')return {collection:wrap};
- if(n==='user')return {id:async()=>me.displayName||me.email||me.uid,profiles:async ids=>{const o={};(ids||[]).forEach(i=>{o[i]={name:i}});return o},can:async()=>await editorP};
+ if(n==='user')return {id:async()=>me.uid,
+  legacyIds:async()=>[me.displayName,me.email].filter(Boolean),   /* what older offers stored in "by" */
+  profiles:async ids=>{const o={};await Promise.all((ids||[]).map(async i=>{let nm='';
+   if(/^[A-Za-z0-9]{20,}$/.test(i)){try{const s=await getDoc(doc(fs,'users',i));if(s.exists())nm=String(s.data().name||'')}catch(e){}}
+   else if(!String(i).includes('@'))nm=String(i);   /* an older offer that stored a display name; an email is never shown */
+   o[i]={name:nm||'An editor'}}));return o},
+  can:async()=>await editorP};
  return null;
 });
 </script>
