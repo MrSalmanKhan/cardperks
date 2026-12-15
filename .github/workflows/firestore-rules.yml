@@ -1,0 +1,45 @@
+# Tests firestore.rules on the Firestore emulator, and publishes them to the live database
+# whenever they change on main (or when run by hand from the Actions tab).
+name: Firestore rules
+
+on:
+  push:
+    branches: [main]
+    paths: [firestore.rules, firebase.json, 'tests/**', .github/workflows/firestore-rules.yml]
+  pull_request:
+    paths: [firestore.rules, firebase.json, 'tests/**', .github/workflows/firestore-rules.yml]
+  workflow_dispatch:
+
+concurrency:
+  group: firestore-rules-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: tests } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+
+  publish:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: tests } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: npm install --no-audit --no-fund
+      - run: npm run publish-rules
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}

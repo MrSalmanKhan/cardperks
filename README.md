@@ -11,7 +11,8 @@ Bank-card discounts for Lahore, by weekday, place and card. A single static page
 | `sw.js`, `manifest.webmanifest`, `icons/` | Offline support and "Add to Home screen". |
 | `vendor/` | Leaflet, Leaflet.markercluster, @googlemaps/markerclusterer (self-hosted). |
 | `firestore.rules`, `firebase.json` | Firestore security rules (see below). |
-| `tests/` | Tests for the security rules, run against the Firestore emulator. |
+| `tests/` | Tests for the security rules (Firestore emulator) and the script that publishes them. |
+| `.github/workflows/` | Tests and publishes the security rules automatically (see below). |
 
 ## Data (Firestore)
 | Collection | Contents |
@@ -24,17 +25,16 @@ Bank-card discounts for Lahore, by weekday, place and card. A single static page
 
 Writes are checked by the security rules in `firestore.rules`, not by the page: anyone signed in can read, and only editors can write. The rules also refuse an offer without a name or discount.
 
-Deploy the rules after changing them (compare with the rules shown in the Firebase console first):
+### Publishing the rules
+You don't publish the rules by hand. When `firestore.rules` changes on `main`, the **Firestore rules** GitHub Action (`.github/workflows/firestore-rules.yml`) tests them on the Firestore emulator and, if the tests pass, publishes them to the live database. Pull requests that change the rules run the tests only. To publish again without a change, open **Actions → Firestore rules → Run workflow**.
 
-```
-firebase deploy --only firestore:rules --project cardperks-18004
-```
+One-time setup: GitHub needs a key that is allowed to publish rules, and nothing else.
+1. In the [Google Cloud console](https://console.cloud.google.com/iam-admin/serviceaccounts?project=cardperks-18004) (project `cardperks-18004`): **Create service account**, name it `rules-publisher`, give it the role **Firebase Rules Admin**, then **Done**.
+2. Open the new account → **Keys** → **Add key** → **Create new key** → **JSON**. A key file downloads.
+3. In this repository on GitHub: **Settings → Secrets and variables → Actions → New repository secret**. Name: `FIREBASE_SERVICE_ACCOUNT`; value: the whole contents of the key file.
+4. Delete the downloaded key file.
 
-Test them locally (needs Node and Java):
-
-```
-cd tests && npm install && npm test
-```
+To run the rule tests on your own computer (needs Node and Java): `cd tests && npm install && npm test`.
 
 ## Maps
 `GMAPS` near the top of the map code holds the Google Maps browser key and Map ID (restricted to this site's address and to the Maps JavaScript API). If the key is empty, rejected or Google fails to load, the page falls back to OpenStreetMap automatically.
