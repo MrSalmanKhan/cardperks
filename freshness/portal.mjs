@@ -14,12 +14,17 @@ export async function openPortals({city = 'Lahore', timeoutMs = 30000} = {}) {
     userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36 freshness-check/1.0'});
   await ctx.route(BLOCK, r => r.abort());
   const slug = city.toLowerCase().replace(/[^a-z]+/g, '-');
-  async function once(host, id, name) {
+  async function once(host, id, name, withBranches) {
     const url = `https://${host}.peekaboo.guru/${slug}/detail/${id}/${name}`, p = await ctx.newPage();
-    let result = null;
+    let result = null, branches = [];
     p.on('response', async r => {
-      if (result || !SDK.test(r.url())) return;
+      if (!SDK.test(r.url())) return;
       const req = r.request().postData() || ''; let j; try { j = JSON.parse(await r.text()) } catch (e) { return }
+      /* the place's branches (names, addresses, coordinates): a list of their own, or inside the place's record */
+      const bl = Array.isArray(j) ? j : j && Array.isArray(j.branches) ? j.branches : null;
+      if (bl && bl[0] && typeof bl[0] === 'object' && 'address' in bl[0] && 'latitude' in bl[0] && 'name' in bl[0] && !branches.length)
+        branches = bl.filter(b => !b.city || b.city === city).map(b => ({id: String(b.id), name: String(b.name || ''), address: String(b.address || ''), lat: +b.latitude, lng: +b.longitude}));
+      if (result) return;
       const forPlace = req.includes(`"hgoeni":${id}`) || req.includes(`"cotuia":${id}`);
       if (Array.isArray(j) && forPlace && (!j.length || 'dealId' in j[0])) {
         if (!req.includes(`"fksyd":"${city}"`)) { result = {status: 'error', why: 'deals were not for ' + city}; return }
@@ -31,8 +36,34 @@ export async function openPortals({city = 'Lahore', timeoutMs = 30000} = {}) {
       await p.goto(url, {waitUntil: 'domcontentloaded', timeout: timeoutMs});
       const t0 = Date.now(); while (!result && Date.now() - t0 < timeoutMs) await p.waitForTimeout(250);
     } catch (e) { result = result || {status: 'error', why: e.message.slice(0, 120)} }
-    finally { await p.close().catch(() => {}) }
-    return {url, ...(result || {status: 'error', why: 'no deals data within ' + timeoutMs / 1000 + ' s'})};
+    if (withBranches && result && result.status === 'deals') {   /* the branch list (names, addresses, coordinates) arrives a few seconds after the deals */
+      const t0 = Date.now(); while (!branches.length && Date.now() - t0 < 8000) await new Promise(r => setTimeout(r, 250));
+    }
+    await p.close().catch(() => {});
+    return {url, branches, ...(result || {status: 'error', why: 'no deals data within ' + timeoutMs / 1000 + ' s'})};
+  }
+  /* every place on one list page (a category, or a card's list): "See More" tapped until the list ends -> Map id -> {name, slug, tags} */
+  async function collect(listUrl) {
+    const p = await ctx.newPage(), seen = new Map(), t0 = Date.now(); let ok = true;
+    p.on('response', async r => {
+      if (!SDK.test(r.url())) return; const req = r.request().postData() || '';
+      let j; try { j = JSON.parse(await r.text()) } catch (e) { return }
+      if (Array.isArray(j) && j[0] && 'entityId' in j[0] && 'slug' in j[0] && req.includes(`"fksyd":"${city}"`))
+        j.forEach(e => seen.set(String(e.entityId), {name: String(e.name || ''), slug: String(e.slug || ''), tags: (e.tags || []).map(t => t && t.tag).filter(Boolean)}));
+    });
+    try {
+      await p.goto(listUrl, {waitUntil: 'domcontentloaded', timeout: timeoutMs});
+      await p.waitForTimeout(3500);
+      let still = 0;
+      while (still < 3 && Date.now() - t0 < 5 * 60000) {
+        const n = seen.size, more = p.getByText('See More', {exact: true}).last();
+        if (!(await more.count())) { await p.waitForTimeout(1500); if (!(await more.count())) break; continue }
+        await more.scrollIntoViewIfNeeded().catch(() => {}); await more.click({timeout: 5000}).catch(() => {});
+        const w0 = Date.now(); while (seen.size === n && Date.now() - w0 < 4000) await p.waitForTimeout(250);   /* a slow answer is not the end of the list */
+        still = seen.size === n ? still + 1 : 0;
+      }
+    } catch (e) { ok = false } finally { await p.close().catch(() => {}) }
+    return ok ? seen : 'error';
   }
   /* every place with deals in this city on a bank's portal: its categories (Food, Lifestyle, …, and the day lists), each
      opened and "See More" tapped until the list ends. -> {places: Map id -> {name, slug}, categories, failed} */
@@ -44,25 +75,8 @@ export async function openPortals({city = 'Lahore', timeoutMs = 30000} = {}) {
     catch (e) { } finally { await home.close().catch(() => {}) }
     if (!cats) return {places, categories: 0, failed: 1};
     for (const c of cats) {
-      const p = await ctx.newPage(), seen = new Map(), t0 = Date.now();
-      p.on('response', async r => {
-        if (!SDK.test(r.url())) return; const req = r.request().postData() || '';
-        let j; try { j = JSON.parse(await r.text()) } catch (e) { return }
-        if (Array.isArray(j) && j[0] && 'entityId' in j[0] && 'slug' in j[0] && req.includes(`"fksyd":"${city}"`)) j.forEach(e => seen.set(String(e.entityId), {name: String(e.name || ''), slug: String(e.slug || '')}));
-      });
-      try {
-        await p.goto(`https://${host}.peekaboo.guru/${slug}/places/${c.id}/${String(c.name).toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, {waitUntil: 'domcontentloaded', timeout: timeoutMs});
-        await p.waitForTimeout(3500);
-        let still = 0;
-        while (still < 3 && Date.now() - t0 < 5 * 60000) {
-          const n = seen.size, more = p.getByText('See More', {exact: true}).last();
-          if (!(await more.count())) { await p.waitForTimeout(1500); if (!(await more.count())) break; continue }
-          await more.scrollIntoViewIfNeeded().catch(() => {}); await more.click({timeout: 5000}).catch(() => {});
-          const w0 = Date.now(); while (seen.size === n && Date.now() - w0 < 4000) await p.waitForTimeout(250);   /* a slow answer is not the end of the list */
-          still = seen.size === n ? still + 1 : 0;
-        }
-      } catch (e) { failed++ } finally { await p.close().catch(() => {}) }
-      for (const [id, v] of seen) places.set(id, v);
+      const r = await collect(`https://${host}.peekaboo.guru/${slug}/places/${c.id}/${String(c.name).toLowerCase().replace(/[^a-z0-9]+/g, '-')}`);
+      if (r === 'error') failed++; else for (const [id, v] of r) places.set(id, v);
       await new Promise(r => setTimeout(r, 1500));
     }
     return {places, categories: cats.length, failed};
@@ -85,8 +99,8 @@ export async function openPortals({city = 'Lahore', timeoutMs = 30000} = {}) {
     return answered ? found : 'error';
   }
   return {
-    list, search,
-    async deals(host, id, name) { let r = await once(host, id, name); if (r.status === 'error') { await new Promise(s => setTimeout(s, 5000)); r = await once(host, id, name) } return r },
+    list, search, collect,
+    async deals(host, id, name, {branches = false} = {}) { let r = await once(host, id, name, branches); if (r.status === 'error') { await new Promise(s => setTimeout(s, 5000)); r = await once(host, id, name, branches) } return r },
     close: () => browser.close(),
   };
 }
