@@ -1,0 +1,9 @@
+{
+  "_comment": "App card id -> the card's full name on Takhfif (the title of its page at takhfif.app/card/...). Cards not listed here are matched automatically when their bank and name are spelled the same way; the report lists any that are not matched.",
+  "bop-world": "Bank of Punjab Mastercard World Credit Card",
+  "hbl-platinum-credit": "HBL HBL Platinum CreditCard",
+  "hbl-gold-debit": "HBL HBL Gold DebitCard",
+  "hbl-debit": "HBL HBL DebitCard",
+  "mcb-islamic-visa-platinum-debit": "MCB Islamic Visa Platinum Debit Card",
+  "askari-visa-signature-debit": "Askari Bank Askari Visa Signature Debit Card"
+}

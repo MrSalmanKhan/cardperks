@@ -44,3 +44,22 @@ To run the rule tests on your own computer (needs Node and Java): `cd tests && n
 
 ## Updating coordinates
 Re-run the geocoding for new or changed branch addresses and rebuild `geo.json`. Google's terms limit how long geocoding results may be stored, so refresh them periodically.
+
+## Freshness watcher
+Every night (02:23 Lahore time) the **Freshness watcher** GitHub Action (`.github/workflows/freshness.yml`, code in `freshness/`) compares the app's offers with [Takhfif](https://takhfif.app), which is updated daily from the banks' sites. Editors see a "🔔 N offers to check" bar above the list, and a review sheet with:
+- **Discount changed** / **Days changed**: *Update* opens the offer with Takhfif's values filled in.
+- **No longer listed for this card**: Takhfif lists the place, but not for this card. *Edit* opens the offer.
+- **New on your cards**: a place in the app has an offer on one of your cards that the app doesn't have. *Add* opens a new offer, filled in.
+- *Dismiss* hides a finding for all editors until Takhfif says something different. A finding also disappears once the offer matches.
+
+Expiry dates are shown but never flagged. Only pages allowed by Takhfif's robots.txt are read (its sitemap and `/place/…` pages), one every 1.5 seconds. If Takhfif can't be read or its layout changes, the job stops and keeps the previous report.
+
+Cards are matched to Takhfif in `freshness/cards.json` (app card id → the card's name on its `takhfif.app/card/…` page). Cards not listed are matched by name when possible; the review sheet lists any that aren't.
+
+One-time setup: GitHub needs a key that can read the offers and save the report.
+1. In the [Google Cloud console](https://console.cloud.google.com/iam-admin/serviceaccounts?project=cardperks-18004): **Create service account**, name it `freshness-watcher`, give it the role **Cloud Datastore User**, then **Done**.
+2. Open it → **Keys** → **Add key** → **Create new key** → **JSON**.
+3. In this repository: **Settings → Secrets and variables → Actions → New repository secret**. Name: `FRESHNESS_SERVICE_ACCOUNT`; value: the whole key file.
+4. Delete the downloaded key file. To run a check now: **Actions → Freshness watcher → Run workflow**.
+
+Unit tests: `cd freshness && npm test`.
