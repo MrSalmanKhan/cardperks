@@ -109,9 +109,9 @@ details[open] summary::after{transform:rotate(90deg)}
 /* form sheet */
 dialog{border:0;padding:0;background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:#000a}
-dialog#dlg,dialog#cardDlg{border-radius:22px;width:min(580px,100vw);max-height:92vh;max-height:92dvh;margin:auto;overflow:hidden;box-shadow:0 24px 70px #0007}
-dialog#dlg[open],dialog#cardDlg[open]{display:flex}
-@media(max-width:640px){dialog#dlg,dialog#cardDlg{margin:auto 0 0;width:100vw;max-width:100vw;border-radius:22px 22px 0 0;max-height:94vh;max-height:94dvh;animation:up .22s ease-out}}
+dialog#dlg,dialog#cardDlg,dialog#surDlg{border-radius:22px;width:min(580px,100vw);max-height:92vh;max-height:92dvh;margin:auto;overflow:hidden;box-shadow:0 24px 70px #0007}
+dialog#dlg[open],dialog#cardDlg[open],dialog#surDlg[open]{display:flex}
+@media(max-width:640px){dialog#dlg,dialog#cardDlg,dialog#surDlg{margin:auto 0 0;width:100vw;max-width:100vw;border-radius:22px 22px 0 0;max-height:94vh;max-height:94dvh;animation:up .22s ease-out}}
 @keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
 #f,.cwrap{display:flex;flex-direction:column;min-height:0;width:100%}
 .sh{display:flex;justify-content:space-between;align-items:center;padding:6px 6px 6px 20px;border-bottom:1px solid var(--line)}.sh b{font-size:18px}
@@ -316,6 +316,25 @@ i.lg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;dis
 .clg{flex:none;width:34px;height:34px;border-radius:50%;background:#fff;border:1px solid var(--line);overflow:hidden;display:block;position:relative;box-sizing:border-box}
 .clg.lw{width:62px;border-radius:9px}
 .clg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+/* ---- surprise me ---- */
+.toprow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:16px 0 2px}.toprow .tabsrow{margin:0}
+.surbtn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;min-height:44px;padding:0 16px;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer;box-shadow:var(--shadow);white-space:nowrap}
+.surbtn:disabled{opacity:.5;cursor:default}
+body.mapmode #surBtn{display:none}
+.seg button{white-space:nowrap}
+@media(max-width:370px){.surbtn{padding:0;width:44px;font-size:20px}.surbtn .sl{display:none}}   /* narrow phones: dice only, so List / Map keep one line */body.mapmode .toprow{margin:0}
+.sopt{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:12px 0 0}.sopt>span{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);width:60px}
+.sopt .chip{min-height:38px;padding:6px 12px}
+.sres{margin:16px 0 4px;background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--c,#999);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+.sres .top{align-items:center}.sres .name{font-size:21px}
+.sres .why{display:grid;gap:6px;margin-top:12px;font-size:14px}.sres .why div{display:flex;gap:8px;align-items:baseline}.sres .why i{font-style:normal;width:20px;text-align:center;flex:none}
+.sres .sacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.sres .sacts a,.sres .sacts button{display:inline-flex;align-items:center;min-height:42px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--acc);font:inherit;font-weight:700;font-size:14px;text-decoration:none;cursor:pointer}
+.sres .sacts a.go{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.sres.roll .name>span:last-child{opacity:.55}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.snote{font-size:13px;color:var(--mute);margin:8px 2px 0;text-align:center}
+.sempty{text-align:center;color:var(--mute);padding:28px 8px}.sempty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
 /* ---- wallets from data, undo toast ---- */
 .wtabs{flex-wrap:wrap;border-radius:22px}.wtabs button{flex:1 0 auto;white-space:nowrap;padding:8px 12px}.wtabs #wNew{flex:0 0 auto;font-size:16px;font-weight:800}   /* many wallets wrap onto a second line */
 .lnk{border:0;background:none;color:var(--bad);font:inherit;font-weight:700;text-decoration:underline;padding:0;cursor:pointer}
@@ -324,7 +343,7 @@ i.lg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;dis
 <header class="hero"><div class="hero-in"><div class="logo" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 32 32" fill="none"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cdeedd"/></linearGradient></defs><rect x="2" y="8" width="23" height="16" rx="4" fill="url(#lg)"/><rect x="2" y="12.500" width="23" height="3.200" fill="#0b6b3a"/><rect x="5" y="18.300" width="5.500" height="3.300" rx="1" fill="#f5b81c"/><rect x="12.500" y="19.300" width="7" height="1.600" rx=".8" fill="#0b6b3a" fill-opacity=".35"/><circle cx="24.500" cy="8.500" r="6.600" fill="#ffc83d" stroke="#fff" stroke-width="1.700"/><path d="M24.50,4.80 L25.44,7.21 L28.02,7.36 L26.02,8.99 L26.67,11.49 L24.50,10.10 L22.33,11.49 L22.98,8.99 L20.98,7.36 L23.56,7.21Z" fill="#fff" stroke="#b8730a" stroke-width=".7" stroke-linejoin="round"/></svg></div><div><h1 id="hTitle">CardPerks</h1><div class="sub" id="status" role="status" aria-live="polite">Loading…</div></div></div></header>
 <main>
  <button type="button" id="mapFilters" aria-expanded="false" aria-controls="filters">⚙ Filters<b id="mapFc"></b></button>
- <div class="seg tabsrow" role="group" aria-label="View"><button id="tList" class="on" aria-pressed="true">☰ List</button><button id="tMap" aria-pressed="false">🗺 Map</button></div>
+ <div class="toprow"><div class="seg tabsrow" role="group" aria-label="View"><button id="tList" class="on" aria-pressed="true">☰ List</button><button id="tMap" aria-pressed="false">🗺 Map</button></div><button type="button" id="surBtn" class="surbtn" aria-haspopup="dialog" aria-label="Surprise me" title="Surprise me" disabled><span aria-hidden="true">🎲</span><span class="sl" aria-hidden="true"> Surprise me</span></button></div>
 <div id="bar">
  <button type="button" class="cardpill" id="cardBtn" aria-haspopup="dialog" aria-label="Choose card"><i class="cdot" id="cardDot"></i><img class="cart sm" id="cardArt" alt="" hidden><span id="cardBtnTxt">Card</span><b aria-hidden="true">▾</b></button>
  <div id="dayBar" class="days" role="group" aria-label="Day of week"></div>
@@ -372,6 +391,12 @@ i.lg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;dis
 </div>
 <div class="sf"><button type="button" class="btn g" id="cancel">Cancel</button><button class="btn" id="save">Save</button></div>
 </form></dialog>
+
+<dialog id="surDlg" aria-labelledby="surTitle"><div class="cwrap">
+<div class="sh"><b id="surTitle">🎲 Surprise me</b><button type="button" class="x" id="surX" aria-label="Close">✕</button></div>
+<div class="sb" id="surBody"></div><div id="surSay" class="vh" role="status" aria-live="polite"></div>
+<div class="sf"><button type="button" class="btn g" id="surClose">Close</button><button type="button" class="btn" id="surNext">🎲 Another one</button></div>
+</div></dialog>
 
 <dialog id="cardDlg" aria-label="Choose card"><div class="cwrap">
 <div class="sh"><b id="cardTitle">Your cards</b><button type="button" class="x" id="cardX" aria-label="Close">✕</button></div>
@@ -644,6 +669,7 @@ function render(){
    $('cat').innerHTML='<option value="">Category</option>'+cats.map(c=>`<option value="${esc(c)}"${c===cv?' selected':''}>${esc(c)}</option>`).join('')}}
  updateCardUi();
  if(!loaded){$('list').innerHTML=loadErr?`<div class="empty"><b>Couldn’t load offers</b>${esc(loadErr)}</div>`:'<div class="skel"></div><div class="skel"></div><div class="skel"></div>';return}
+ $('surBtn').disabled=false;
  const filtering=$('q').value||$('cat').value||minPct;
  if(!selIds().length){$('list').innerHTML='<div class="empty"><b>No card selected</b>Tap the card button above and tick the cards you want to see.</div>';$('status').textContent='0 offers'+(canWrite?'':' · view only');return}
  if(!items.some(inSel)){const sl=selIds(),c=sl.length===1?cardOf(sl[0]).short:'these cards';$('list').innerHTML=`<div class="empty"><b>No offers for ${esc(c)} yet</b>Tap “+ Add” to add the first one.</div>`;$('status').textContent='0 offers'+(canWrite?'':' · view only');return}
@@ -996,6 +1022,71 @@ $('cardDlg').addEventListener('change',e=>{
   setSel([...cur]);walletSave();drawCardSheet()}
 });
 $('cardDlg').addEventListener('close',unlockScroll);
+
+/* ---------- surprise me: a random place with an offer today, favouring bigger discounts and closer places ---------- */
+let surWhat='food',surKm=5,surCur=null,surRolling=0;const surSeen=new Set();
+try{surWhat=localStorage.getItem('surWhat')||'food';const k=localStorage.getItem('surKm');if(k!==null)surKm=+k}catch(e){}
+const SUR_KM=[2,5,10,0];   /* 0 = any distance */
+function surNear(rows){   /* nearest branch with exact coordinates among a place's offers */
+ if(!userPos||!GEO.a)return null;let b=null;
+ rows.forEach(i=>branchGeo(i).forEach(g=>{const d=hav(userPos.lat,userPos.lng,g.lat,g.lng);if(!b||d<b.d)b={d,n:g.n,p:g.p,lat:g.lat,lng:g.lng}}));return b}
+function surPool(){
+ const t=todayIdx(),m=new Map();
+ items.forEach(i=>{if(!inSel(i)||!onDay(i,t)||(surWhat==='food'&&!isFood(i.category)))return;const k=placeKey(mName(i.name));let a=m.get(k);if(!a)m.set(k,a=[]);a.push(i)});
+ let ps=[...m.entries()].map(([k,rows])=>({k,rows,best:rows.slice().sort(byPct)[0],near:surNear(rows)}));
+ if(userPos&&GEO.a&&surKm)ps=ps.filter(p=>p.near&&p.near.d<=surKm);
+ return ps}
+function surPick(ps){
+ let left=ps.filter(p=>!surSeen.has(p.k));if(!left.length){surSeen.clear();left=ps.filter(p=>!surCur||p.k!==surCur.k||ps.length===1)}
+ const w=p=>Math.pow(Math.max(pct(p.best),5)/10,2)*(p.near&&userPos?1/(1+p.near.d/3):1);
+ let r=Math.random()*left.reduce((t,p)=>t+w(p),0);for(const p of left){r-=w(p);if(r<=0)return p}return left[left.length-1]}
+function surOpts(){
+ const chip=(attr,v,on,label)=>`<button type="button" class="chip${on?' on':''}" ${attr}="${v}" aria-pressed="${on}">${label}</button>`;
+ const dist=!('geolocation' in navigator)?'':userPos?SUR_KM.map(k=>chip('data-sk',k,surKm===k,k?k+' km':'Any')).join(''):'<button type="button" class="chip" id="surLoc">📍 Use my location</button>';
+ return `<div class="sopt" role="group" aria-label="What"><span>What</span>${chip('data-sw','food',surWhat==='food','🍽️ Food &amp; drinks')}${chip('data-sw','any',surWhat==='any','✨ Anything')}</div>`+(dist?`<div class="sopt" role="group" aria-label="Within"><span>Within</span>${dist}</div>`:'')}
+function surCard(p,rolling){
+ const b=p.best,t=tier(b),sl=selIds().length>1,near=p.near,brs=branchObjs(b).length;
+ const today=rolling?'':`<div><i aria-hidden="true">📅</i><span>${allDays(b)?'Every day, including today':'Today only on '+esc(daysShort(b))}</span></div>`;
+ const where=near?`<div><i aria-hidden="true">📍</i><span>${esc(fmtD(near.d,near.p))} · ${esc(near.n)}</span></div>`:brs?`<div><i aria-hidden="true">📍</i><span>${brs} branch${brs>1?'es':''}</span></div>`:'';
+ const dir=near?'https://www.google.com/maps/dir/?api=1&destination='+near.lat+','+near.lng:mapUrl(b.name,(branchObjs(b)[0]||{}).n);
+ return `<div class="sres card t${t}${rolling?' roll':''}"${rolling?' aria-hidden="true"':''}><div class="top"><div><div class="cat">${esc(b.category||'Offer')}${sl?`<b class="ctag" style="--h:${cardHue(b.card)}">${esc(cardOf(b.card).short)}</b>`:''}</div><div class="name">${cardLogo(b.name)}<span>${esc(mName(b.name))}</span></div></div><div class="big${t?'':' txt'}">${esc(b.disc)}${t?'<small>off</small>':''}</div></div>`
+  +(rolling?'':`<div class="why">${today}${where}${b.cap?`<div><i aria-hidden="true">💰</i><span>Max discount ${esc(b.cap)}</span></div>`:''}${p.rows.length>1?`<div><i aria-hidden="true">💳</i><span>${p.rows.length} offers here today – best one shown</span></div>`:''}</div>`
+  +`<div class="sacts"><a class="go" href="${esc(dir)}" target="_blank" rel="noopener">🧭 Directions</a><button type="button" id="surSee">See all offers</button><button type="button" id="surShare">↗ Share</button></div>`)+'</div>'}
+function surDraw(roll){
+ const ps=surPool(),body=$('surBody');let html=surOpts();
+ if(!ps.length){surCur=null;$('surNext').disabled=true;
+  $('surSay').textContent='Nothing matches today';
+  html+=`<div class="sempty"><b>Nothing matches today</b>${surWhat==='food'||(userPos&&surKm)?'Try “Anything”'+(userPos&&surKm?' or a bigger distance':'')+'.':'Pick more cards with the card button.'}</div>`;body.innerHTML=html;return}
+ $('surNext').disabled=false;
+ const pick=surPick(ps);surSeen.add(pick.k);surCur=pick;
+ const note=`<div class="snote">Picked from ${ps.length} place${ps.length>1?'s':''} with an offer today${userPos&&surKm?' within '+surKm+' km':''}</div>`;
+ const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const say=()=>{$('surSay').textContent='Picked '+mName(pick.best.name)+', '+pick.best.disc+(pick.near?', '+fmtD(pick.near.d,pick.near.p)+' away':'')};
+ if(!roll||reduce||ps.length<3){body.innerHTML=html+surCard(pick)+note;say();return}
+ const id=++surRolling;let n=0;   /* a short "dice roll" through a few names before landing */
+ const step=()=>{if(id!==surRolling||!$('surDlg').open)return;
+  if(n++<7){body.innerHTML=html+surCard(ps[Math.floor(Math.random()*ps.length)],true)+note;setTimeout(step,55+n*18)}else{body.innerHTML=html+surCard(pick)+note;say()}};step()}
+async function openSurprise(){
+ surSeen.clear();surCur=null;$('surBody').innerHTML='<div class="skel" style="height:160px;margin-top:16px"></div>';lockScroll();$('surDlg').showModal();
+ try{await loadGeo()}catch(e){}
+ if(!userPos&&navigator.permissions&&navigator.geolocation){try{const st=await navigator.permissions.query({name:'geolocation'});if(st.state==='granted')await surLocate(true)}catch(e){}}
+ surDraw(true)}
+async function surLocate(quiet){
+ try{const pos=await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{enableHighAccuracy:false,timeout:12000,maximumAge:120000}));userPos={lat:pos.coords.latitude,lng:pos.coords.longitude};dmC.clear()}
+ catch(e){if(!quiet)toast(e&&e.code===1?'Location is blocked. Allow it for this site in the browser settings, then try again.':'Could not get your location.')}}
+$('surBtn').onclick=openSurprise;
+$('surX').onclick=$('surClose').onclick=()=>$('surDlg').close();
+$('surNext').onclick=()=>surDraw(true);
+$('surDlg').addEventListener('close',()=>{surRolling++;unlockScroll()});
+$('surDlg').addEventListener('click',async e=>{
+ if(e.target===$('surDlg')){$('surDlg').close();return}
+ const w=e.target.closest('[data-sw]'),k=e.target.closest('[data-sk]');
+ if(w||k){if(w)surWhat=w.dataset.sw;if(k)surKm=+k.dataset.sk;try{localStorage.setItem('surWhat',surWhat);localStorage.setItem('surKm',surKm)}catch(err){}surSeen.clear();surDraw(true);return}
+ if(e.target.id==='surLoc'){e.target.textContent='📍 Finding you…';e.target.disabled=true;await surLocate(false);surDraw(true);return}
+ if(e.target.id==='surShare'&&surCur){shareRows(surCur.rows);return}
+ if(e.target.id==='surSee'&&surCur){const nm=mName(surCur.best.name);$('surDlg').close();if(view!=='list')setView('list');
+  $('q').value=nm;$('cat').value='';dayAll=false;sel=todayIdx();everyPref=true;onlyOpen=true;render();window.scrollTo({top:0})}
+});
 
 /* ---------- form ---------- */
 const same=a=>picked.size===a.length&&a.every(n=>picked.has(n));
