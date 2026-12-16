@@ -867,12 +867,12 @@ function visibleRect(){   /* the map area that is really visible: not under the 
 function renderList(){
  if(!listOpen||view!=='map'||!MB)return;
  const r=visibleRect();if(!r)return;
- const up=userPos;   /* distance from the user breaks ties between equal discounts */
+ const up=userPos;   /* with your location: nearest first (higher discount breaks ties); without it: highest discount first */
  const vis=[...mapPins.values()].filter(p=>p.mlat<=r.n&&p.mlat>=r.s&&p.mlng>=r.w&&p.mlng<=r.e).map(p=>({p,b:bestOf(p),d:up?hav(up.lat,up.lng,p.lat,p.lng):null}));
- vis.sort((x,y)=>pct(y.b)-pct(x.b)||(x.d!==null&&y.d!==null?x.d-y.d:0)||x.p.name.localeCompare(y.p.name));
- $('mlS').textContent=up?'Highest discount first, then nearest':'Highest discount first';
+ vis.sort((x,y)=>(up?x.d-y.d:0)||pct(y.b)-pct(x.b)||x.p.name.localeCompare(y.p.name));
+ $('mlS').textContent=up?'Nearest first':'Highest discount first · tap 📍 to sort by distance';
  $('mlT').textContent=vis.length+(vis.length===1?' place in view':' places in view');
- $('mlBody').innerHTML=vis.length?vis.slice(0,LIST_MAX).map(({p,b,d})=>`<button type="button" class="lrow t${tier(b)}" data-lk="${esc(p.key)}">${mapBadge(p.name)}<span class="lr-main"><b>${esc(p.name)}</b><small>${esc(p.branch)}${p.items.length>1?' · '+p.items.length+' offers':''}${d!==null?' · '+esc(fmtD(d,'street')):''}</small></span><span class="lr-pct">${esc(pinDisc(p))}</span></button>`).join('')+(vis.length>LIST_MAX?`<div class="lmore">Showing the top ${LIST_MAX} of ${vis.length}. Zoom in to see the rest.</div>`:''):'<div class="lempty">No places in this part of the map. Move or zoom the map.</div>';
+ $('mlBody').innerHTML=vis.length?vis.slice(0,LIST_MAX).map(({p,b,d})=>`<button type="button" class="lrow t${tier(b)}" data-lk="${esc(p.key)}">${mapBadge(p.name)}<span class="lr-main"><b>${esc(p.name)}</b><small>${esc(p.branch)}${p.items.length>1?' · '+p.items.length+' offers':''}${d!==null?' · '+esc(fmtD(d,'street')):''}</small></span><span class="lr-pct">${esc(pinDisc(p))}</span></button>`).join('')+(vis.length>LIST_MAX?`<div class="lmore">Showing the ${up?'nearest':'top'} ${LIST_MAX} of ${vis.length}. Zoom in to see the rest.</div>`:''):'<div class="lempty">No places in this part of the map. Move or zoom the map.</div>';
 }
 const listSoon=()=>{if(!listOpen||listTimer)return;listTimer=setTimeout(()=>{listTimer=0;renderList()},140)};
 function toggleList(on){
