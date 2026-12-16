@@ -1,7 +1,7 @@
 // Unit tests for the freshness watcher helpers:  node --test   (in this folder)
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {norm,robotsRules,robotsAllows,sitemapSlugs,slugIndex,findSlug,parseDays,daysKey,appDisc,parsePlace,compare,fkey} from './lib.mjs';
+import {sourceCity,norm,robotsRules,robotsAllows,sitemapSlugs,slugIndex,findSlug,parseDays,daysKey,appDisc,parsePlace,compare,fkey} from './lib.mjs';
 
 test('robots.txt rules are respected',()=>{
  const r=robotsRules('User-Agent: *\nAllow: /\nDisallow: /api/\nDisallow: /place/*?\nDisallow: /places\n\nUser-agent: other\nDisallow: /');
@@ -25,11 +25,12 @@ test('days are read from offer titles',()=>{
 });
 test('app discounts',()=>{assert.equal(appDisc('50%'),50);assert.equal(appDisc('Up to 30 %'),30);assert.equal(appDisc('Buy 1 Get 1'),'bogo');assert.equal(appDisc('PKR 500 off'),null)});
 
-const page=(offers,rows=[])=>`<html><script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@graph':[{'@type':'LocalBusiness',name:'Pizza Hut Pakistan',address:{addressLocality:'Lahore'},offers:offers.map(([bank,card,d,until])=>({'@type':'Offer',description:`${d}% off with ${bank} ${card}`,discount:d,validThrough:until,offeredBy:{name:bank}}))}]})}</script>`
+const page=(offers,rows=[],city='Lahore')=>`<html><title>Place: Up to 50% Off with 3 Bank Cards in ${city} | Takhfif</title><script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@graph':[{'@type':'LocalBusiness',name:'Pizza Hut Pakistan',address:{addressLocality:'Lahore'},offers:offers.map(([bank,card,d,until])=>({'@type':'Offer',description:`${d}% off with ${bank} ${card}`,discount:d,validThrough:until,offeredBy:{name:bank}}))}]})}</script>`
  +`<script>self.__next_f.push([1,${JSON.stringify(JSON.stringify({sections:[...new Set(rows.map(r=>r[4]||'Bank of Punjab'))].map(bank=>({bankName:bank,bankTop:50,bankSourceUrl:'https://bank.example/'+norm(bank),sharedTcLines:['x'],cards:rows.filter(r=>(r[4]||'Bank of Punjab')===bank).map(([card,d,title,cap])=>({id:'x',card_name:card,discount_percent:d,offer_title:title,cap_amount_pkr:cap,min_spend_pkr:null}))}))}))}])</script></html>`;
 test('place pages: offers, days and caps',()=>{
  const p=parsePlace(page([['Bank of Punjab','Mastercard World Credit Card',50,'2026-12-31'],['Askari Bank','Askari World Credit Card',30,'2027-03-31']],[['Mastercard World Credit Card',50,'50% off on Every Monday, Tuesday & Wednesday',3000]]));
- assert.equal(p.locality,'Lahore');assert.equal(p.offers.length,2);
+ assert.equal(p.locality,'Lahore');assert.equal(p.city,'Lahore');assert.equal(p.offers.length,2);
+ assert.equal(parsePlace(page([],[],'Rawalpindi')).city,'Rawalpindi');assert.equal(parsePlace(page([],[],'Dera Ghazi Khan')).city,'Dera Ghazi Khan');assert.equal(parsePlace('<title>x</title>').city,'');
  assert.deepEqual(p.offers[0],{bank:'Bank of Punjab',product:'Bank of Punjab Mastercard World Credit Card',disc:50,until:'2026-12-31',title:'50% off on Every Monday, Tuesday & Wednesday',cap:3000,days:[0,1,2],source:'https://bank.example/bankofpunjab'});
  assert.equal(p.offers[1].days,null);assert.equal(parsePlace('<html>nothing</html>').offers.length,0);
 });
@@ -62,6 +63,17 @@ test('no longer listed: shows which cards of the same bank Takhfif lists',()=>{
  const m=Object.fromEntries(f.filter(x=>x.type==='missing').map(x=>[x.card,x]));
  assert.equal(m['bop-world'].bank,'Bank of Punjab');assert.deepEqual(m['bop-world'].sameBank,[{card:'PayPak Debit Card',disc:15}]);
  assert.equal(m['hbl-debit'].bank,'','HBL Islamic is not HBL');assert.deepEqual(m['hbl-debit'].sameBank,[]);
+});
+test('offers whose bank link is for another city give no findings',()=>{
+ assert.equal(sourceCity('https://bop-web.peekaboo.guru/islamabad/detail/11566/asian-wok'),'islamabad');assert.equal(sourceCity('https://soneri.vouch365.xyz/Lahore/28%2C%2045/carddeal/527/-off'),'lahore');assert.equal(sourceCity('https://bank.example/deals'),'');assert.equal(sourceCity('not a url'),'');
+ const map={'bop-world':'Bank of Punjab Mastercard World Credit Card','askari-sig':'Askari Bank Askari Visa Signature Debit Card'};
+ const pages=new Map([['asianwok',{slug:'asian-wok',url:'u',offers:[
+  {bank:'Bank of Punjab',product:'Bank of Punjab Mastercard World Credit Card',disc:50,title:'',days:null,source:'https://bop-web.peekaboo.guru/islamabad/detail/1/x'},
+  {bank:'Askari Bank',product:'Askari Bank Askari World Credit Card',disc:30,title:'',days:null,source:'https://askari-web.peekaboo.guru/islamabad/detail/1/x'},
+  {bank:'Askari Bank',product:'Askari Bank Askari Visa Signature Debit Card',disc:30,title:'',days:null,source:'https://askari-web.peekaboo.guru/islamabad/detail/1/x'}]}]]);
+ assert.equal(compare([{id:'a',name:'Asian Wok',card:'bop-world',disc:'20%',days:[]}],map,pages).length,0,'no "changed", no "new" from Islamabad');
+ const lahore=new Map([['asianwok',{...pages.get('asianwok'),offers:pages.get('asianwok').offers.map(o=>({...o,source:o.source.replace('islamabad','lahore')}))}]]);
+ assert.deepEqual(compare([{id:'a',name:'Asian Wok',card:'bop-world',disc:'20%',days:[]}],map,lahore).map(f=>f.type).sort(),['changed','new']);
 });
 test('Buy 1 Get 1 counts as matching a 50% or B1G1 offer',()=>{
  const pages=new Map([['pizzamax',{slug:'pizza-max',url:'u',offers:[{product:'Bank of Punjab Mastercard World Credit Card',disc:50,title:'Buy 1 Get 1 Free',days:null}]}]]);

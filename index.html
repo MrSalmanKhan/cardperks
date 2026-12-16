@@ -330,6 +330,7 @@ body.mapmode #frBar{display:none}
 .frow .fa{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .frow .fa a,.frow .fa button{display:inline-flex;align-items:center;min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--acc);font:inherit;font-weight:700;font-size:13.5px;text-decoration:none;cursor:pointer}
 .frow .fa .pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}.frow .fa .dis{margin-left:auto;color:var(--mute)}
+.frskip{margin:8px 2px 0;border-top:0;padding-top:0;font-size:13px;color:var(--mute)}.frskip summary{font-size:13px;min-height:30px}.frskip div{line-height:1.5;margin-top:4px}.frskip i{font-style:normal;opacity:.8}.frskip small{display:block;margin-top:6px}
 .frnone{text-align:center;color:var(--mute);padding:30px 10px}.frnone b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
 /* ---- surprise me ---- */
 .toprow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:16px 0 2px}.toprow .tabsrow{margin:0}
@@ -1079,7 +1080,9 @@ function frDraw(){
  const body=$('frBody'),keep=body.scrollTop,r=frReport,L=frList();$('frAll').hidden=!L.length;
  if(!r){body.innerHTML='<div class="frnone"><b>No check has run yet</b>The freshness watcher runs every morning at 7 am.</div>';return}
  const age=(Date.now()-new Date(r.checkedAt))/864e5;
- let html=`<div class="frsum${age>3?' old':''}">${age>3?'⚠️ The last check was '+Math.floor(age)+' days ago – the daily job may be failing (GitHub → Actions → Freshness watcher). ':''}Checked ${esc(frDate(r.checkedAt))} · ${Number(r.placesChecked)||0} places compared with <a href="${esc(r.source||'https://takhfif.app')}" target="_blank" rel="noopener">Takhfif</a>, which is updated daily from bank sites. Check the bank's page before changing an offer.</div>`;
+ let html=`<div class="frsum${age>3?' old':''}">${age>3?'⚠️ The last check was '+Math.floor(age)+' days ago – the daily job may be failing (GitHub → Actions → Freshness watcher). ':''}Checked ${esc(frDate(r.checkedAt))} · ${Number(r.placesChecked)||0} ${r.city?esc(r.city)+' ':''}places compared with <a href="${esc(r.source||'https://takhfif.app')}" target="_blank" rel="noopener">Takhfif</a>, which is updated daily from bank sites. Check the bank's page before changing an offer.</div>`
+  +(!r.city?'<div class="frsum old">⚠️ This report was made before the city check was added, so some findings may be for other cities. The next check will replace it.</div>':'')
+  +(r.otherCity&&r.otherCity.length?`<details class="frskip"><summary>${r.otherCity.length} places not checked: Takhfif shows them for another city</summary><div>${r.otherCity.map(x=>esc(x.name)+' <i>('+esc(x.city)+')</i>').join(', ')}</div><small>Takhfif doesn't allow automated reading of its pages for a chosen city.</small></details>`:'');
  const G=[['Discount changed',f=>f.type==='changed'&&f.field!=='days'],['Days changed',f=>f.type==='changed'&&f.field==='days'],['No longer listed for this card',f=>f.type==='missing'],['New on your cards',f=>f.type==='new']];
  G.forEach(([h,fn])=>{const a=L.filter(fn).sort((x,y)=>((y.sameBank||[]).length>0)-((x.sameBank||[]).length>0));if(a.length)html+=`<div class="frsec">${h} <em>${a.length}</em></div>`+a.map(frRow).join('')});
  if(!L.length)html+='<div class="frnone"><b>All caught up ✅</b>Nothing to check right now.</div>';

@@ -7,6 +7,7 @@ import {db as openDb, fail} from './firebase.mjs';
 import {norm, placeKey, merchantName, robotsRules, robotsAllows, sitemapSlugs, slugIndex, findSlug, parsePlace, compare} from './lib.mjs';
 
 const SITE = 'https://takhfif.app', UA = 'Mozilla/5.0 (compatible; freshness-check/1.0)';
+const CITY = process.env.CITY || 'Lahore';   /* the app's city: only Takhfif pages shown for this city are compared */
 const DELAY = +(process.env.DELAY_MS || 1500), MAX_PAGES = +(process.env.MAX_PAGES || 800);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const summary = s => { console.log(s); if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, s + '\n') };
@@ -44,7 +45,7 @@ const cardMap = {}, unmatchedCards = [], seenProducts = new Set();
 for (const c of cards) if (mapping[c.id]) cardMap[c.id] = mapping[c.id];
 const places = new Map();
 for (const o of offers) { const k = placeKey(merchantName(o.name)); if (!places.has(k)) places.set(k, o.name) }
-const pages = new Map(), notOnTakhfif = [], errors = [];
+const pages = new Map(), notOnTakhfif = [], otherCity = [], errors = [];
 let fetched = 0;
 for (const [k, name] of places) {
   if (fetched >= MAX_PAGES) break;
@@ -52,7 +53,9 @@ for (const [k, name] of places) {
   const path = '/place/' + slug; if (!robotsAllows(robots, path)) continue;
   await sleep(DELAY); fetched++;
   try { const html = await get(path); if (!html) { notOnTakhfif.push(merchantName(name)); continue }
-    const p = parsePlace(html); p.offers.forEach(o => seenProducts.add(o.product)); pages.set(k, {slug, url: SITE + path, offers: p.offers}) }
+    const p = parsePlace(html); p.offers.forEach(o => seenProducts.add(o.product));
+    if (norm(p.city) !== norm(CITY)) { otherCity.push({name: merchantName(name), city: p.city || '?'}); continue }   /* another city's offers: not comparable */
+    pages.set(k, {slug, url: SITE + path, offers: p.offers}) }
   catch (e) { errors.push(slug) }
 }
 /* cards without an entry in cards.json: match "<bank> <name>" spelled the same way as a Takhfif card seen tonight */
@@ -66,16 +69,16 @@ for (const c of cards) {
 
 /* ---- sanity checks: never replace a good report with a broken one ---- */
 const parsed = [...pages.values()];
-if (!parsed.length) fail('No places could be read from Takhfif. Nothing was saved.');
+if (!parsed.length) fail(`No ${CITY} places could be read from Takhfif (${otherCity.length} were shown for other cities). Nothing was saved.`);
 if (errors.length > Math.max(5, fetched * 0.2)) fail(`${errors.length} of ${fetched} Takhfif pages failed to load. Nothing was saved.`);
 const empty = parsed.filter(p => !p.offers.length).length;
 if (empty > parsed.length * 0.5) fail(`${empty} of ${parsed.length} Takhfif pages had no offers – its layout may have changed. Nothing was saved.`);
 
 /* ---- compare and save ---- */
-const findings = compare(offers, cardMap, pages);
+const findings = compare(offers, cardMap, pages, CITY);
 const count = t => findings.filter(f => f.type === t).length;
-const report = {checkedAt: new Date().toISOString(), source: SITE, placesChecked: pages.size, placesTotal: places.size, notOnTakhfif: notOnTakhfif.slice(0, 300), failed: errors,
+const report = {checkedAt: new Date().toISOString(), source: SITE, city: CITY, placesChecked: pages.size, placesTotal: places.size, notOnTakhfif: notOnTakhfif.slice(0, 300), otherCity: otherCity.slice(0, 400), failed: errors,
   cardsChecked: Object.keys(cardMap), cardsUnmatched: unmatchedCards, findings: JSON.parse(JSON.stringify(findings))};
 await db.doc('freshness/report').set(report);
-summary(`### Freshness check against Takhfif\n- Places checked: ${pages.size} of ${places.size} (not on Takhfif: ${notOnTakhfif.length}, failed: ${errors.length})\n- Cards compared: ${Object.keys(cardMap).length}${unmatchedCards.length ? ` (not matched: ${unmatchedCards.map(c => c.name).join(', ')})` : ''}\n- Findings: ${findings.length} – changed ${count('changed')}, no longer listed ${count('missing')}, new ${count('new')}`);
+summary(`### Freshness check against Takhfif\n- ${CITY} places compared: ${pages.size} of ${places.size} (shown by Takhfif for another city, so skipped: ${otherCity.length}; not on Takhfif: ${notOnTakhfif.length}; failed: ${errors.length})\n- Cards compared: ${Object.keys(cardMap).length}${unmatchedCards.length ? ` (not matched: ${unmatchedCards.map(c => c.name).join(', ')})` : ''}\n- Findings: ${findings.length} – changed ${count('changed')}, no longer listed ${count('missing')}, new ${count('new')}`);
 process.exit(0);

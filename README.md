@@ -52,7 +52,7 @@ Every morning at 07:00 Lahore time the **Freshness watcher** GitHub Action (`.gi
 - **New on your cards**: a place in the app has an offer on one of your cards that the app doesn't have. *Add* opens a new offer, filled in.
 - *Dismiss* hides a finding for all editors until Takhfif says something different. A finding also disappears once the offer matches.
 
-Expiry dates are shown but never flagged. Only pages allowed by Takhfif's robots.txt are read (its sitemap and `/place/…` pages), one every 1.5 seconds. If Takhfif can't be read or its layout changes, the job stops and keeps the previous report.
+**Only Lahore is compared.** A plain Takhfif place page shows one city picked by Takhfif (its title ends "… in Islamabad"), and pages for a chosen city (`?city=…`) are off-limits under Takhfif's robots.txt. So the watcher compares only pages Takhfif shows for Lahore (about two-thirds of the app's places) and lists the rest as skipped. An offer whose bank link is for another city (e.g. `…peekaboo.guru/faisalabad/…`) never produces a finding. Set `CITY` in the workflow to compare another city. Expiry dates are shown but never flagged. Only pages allowed by Takhfif's robots.txt are read (its sitemap and `/place/…` pages), one every 1.5 seconds. If Takhfif can't be read or its layout changes, the job stops and keeps the previous report.
 
 Cards are matched to Takhfif in `freshness/cards.json` (app card id → the card's name on its `takhfif.app/card/…` page). Cards not listed are matched by name when possible; the review sheet lists any that aren't.
 

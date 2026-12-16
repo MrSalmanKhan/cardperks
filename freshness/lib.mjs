@@ -68,7 +68,11 @@ export function appDisc(text) { const m = String(text || '').match(/(\d+(?:\.\d+
 
 /* --- a Takhfif place page: schema.org offers (stable), enriched with the page's own card rows when present --- */
 export function parsePlace(html) {
-  const out = { name: '', locality: '', offers: [] };
+  /* city: a plain /place/… page shows ONE city, picked by Takhfif (its title ends "… in Islamabad | Takhfif"). Pages for
+     other cities are only at /place/…?city=…, which Takhfif's robots.txt disallows – so the watcher compares only
+     pages whose city is the app's city. */
+  const tt = (String(html).match(/<title>([^<]*)<\/title>/) || [])[1] || '';
+  const out = { name: '', locality: '', city: ((tt.match(/\bin ([A-Za-z][A-Za-z .'-]*?)\s*\|\s*Takhfif\s*$/) || [])[1] || '').trim(), offers: [] };
   for (const m of String(html).matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
     let d; try { d = JSON.parse(m[1]) } catch (e) { continue }
     for (const g of (d['@graph'] || [d])) {
@@ -99,9 +103,13 @@ export function parsePlace(html) {
   return out;
 }
 
+/* --- the city in a bank's source link, e.g. bop-web.peekaboo.guru/lahore/detail/… or …vouch365…/Lahore/… ('' if none) --- */
+const CITIES = ['lahore', 'islamabad', 'karachi', 'rawalpindi', 'faisalabad', 'multan', 'peshawar', 'hyderabad', 'sialkot', 'gujranwala', 'quetta', 'murree', 'jhelum', 'abbottabad', 'bahawalpur', 'sargodha', 'sukkur', 'gujrat', 'sahiwal', 'okara', 'kasur', 'sheikhupura', 'mardan', 'larkana', 'nawabshah', 'mirpur', 'muzaffarabad', 'dgkhan', 'deraghazikhan', 'rahimyarkhan', 'wahcantt', 'taxila', 'attock'];
+export function sourceCity(url) { try { const seg = new URL(url).pathname.split('/').filter(Boolean)[0] || ''; return CITIES.includes(norm(seg)) ? norm(seg) : '' } catch (e) { return '' } }
+
 /* --- compare. offers: the app's offers [{id,name,card,disc,days,category,city}], cardMap: app card id -> Takhfif product name,
        pages: placeKey -> {slug, url, offers}. Returns findings. --- */
-export function compare(offers, cardMap, pages) {
+export function compare(offers, cardMap, pages, city = 'Lahore') {
   const want = new Map(Object.entries(cardMap).map(([id, p]) => [id, norm(p)]));
   const findings = [], byPlace = new Map();
   for (const o of offers) { if (!want.has(o.card)) continue; const k = placeKey(merchantName(o.name)); if (!byPlace.has(k)) byPlace.set(k, []); byPlace.get(k).push(o) }
@@ -109,11 +117,14 @@ export function compare(offers, cardMap, pages) {
     const pg = pages.get(k); if (!pg || !pg.offers.length) continue;
     const base = { place: pg.slug, url: pg.url, name: merchantName(mine[0].name) };
     const tk = id => pg.offers.filter(t => norm(t.product) === want.get(id));
+    const unsure = t => { const c = sourceCity(t.source); return !!c && c !== norm(city) };   /* the bank's own link is for another city */
     const tkInfo = t => ({ disc: t.disc, title: t.title, days: t.days, cap: t.cap ?? null, until: t.until || '', source: t.source || '' });
     for (const o of mine) {
       const ts = tk(o.card), d = appDisc(o.disc);
+      if (ts.some(unsure)) continue;   /* can't tell what applies in this city */
       if (!ts.length) {   /* say whether Takhfif lists this card's bank here at all, and for which of its cards */
         const bk = [...new Set(pg.offers.map(t => t.bank))].filter(b => b && want.get(o.card).startsWith(norm(b))).sort((x, y) => y.length - x.length)[0] || '';
+        if (bk && pg.offers.some(t => t.bank === bk && unsure(t))) continue;
         const sameBank = bk ? pg.offers.filter(t => t.bank === bk).map(t => ({ card: t.product.replace(new RegExp('^' + bk.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s+', 'i'), ''), disc: t.disc })).slice(0, 6) : [];
         findings.push({ ...base, type: 'missing', offerId: o.id, card: o.card, app: { disc: o.disc, days: o.days }, others: pg.offers.length, bank: bk, sameBank }); continue }
       const same = ts.find(t => d === 'bogo' ? /buy\s*1\s*get\s*1|b1g1|bogo/i.test(t.title) || t.disc === 50 : t.disc === d);
@@ -125,7 +136,7 @@ export function compare(offers, cardMap, pages) {
     const ref = mine[0];
     for (const id of want.keys()) {
       if (mine.some(o => o.card === id)) continue;
-      for (const t of tk(id)) findings.push({ ...base, type: 'new', card: id, tk: tkInfo(t), like: { name: ref.name, category: ref.category || '', city: ref.city || '' } });
+      for (const t of tk(id)) if (!unsure(t)) findings.push({ ...base, type: 'new', card: id, tk: tkInfo(t), like: { name: ref.name, category: ref.category || '', city: ref.city || '' } });
     }
   }
   for (const f of findings) f.key = fkey(f);
