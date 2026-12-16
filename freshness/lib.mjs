@@ -32,8 +32,11 @@ export function slugIndex(slugs) {
   return { exact, loose };
 }
 export function findSlug(idx, name) {
-  const n = norm(merchantName(name).replace(/\(.*?\)/g, ''));
-  const c = idx.exact.get(n) || idx.exact.get(strip(n)) || idx.loose.get(n) || idx.loose.get(strip(n)) || idx.loose.get(strip(strip(n)));
+  const base = merchantName(name).replace(/\(.*?\)/g, '');
+  /* "&" is "and" in some Takhfif addresses (yum-chinese-and-thai) and simply dropped in most (charles-keith) */
+  const ns = [...new Set([norm(base), norm(base.replace(/&/g, ' '))])];
+  const look = (m, f) => { for (const n of ns) { const v = m.get(f(n)); if (v) return v } };
+  const c = look(idx.exact, n => n) || look(idx.exact, strip) || look(idx.loose, n => n) || look(idx.loose, strip) || look(idx.loose, n => strip(strip(n)));
   if (!c) return null;
   return c.find(s => /-lahore$/.test(s)) || c.slice().sort((a, b) => a.length - b.length)[0];
 }
@@ -109,7 +112,10 @@ export function compare(offers, cardMap, pages) {
     const tkInfo = t => ({ disc: t.disc, title: t.title, days: t.days, cap: t.cap ?? null, until: t.until || '', source: t.source || '' });
     for (const o of mine) {
       const ts = tk(o.card), d = appDisc(o.disc);
-      if (!ts.length) { findings.push({ ...base, type: 'missing', offerId: o.id, card: o.card, app: { disc: o.disc, days: o.days }, others: pg.offers.length }); continue }
+      if (!ts.length) {   /* say whether Takhfif lists this card's bank here at all, and for which of its cards */
+        const bk = [...new Set(pg.offers.map(t => t.bank))].filter(b => b && want.get(o.card).startsWith(norm(b))).sort((x, y) => y.length - x.length)[0] || '';
+        const sameBank = bk ? pg.offers.filter(t => t.bank === bk).map(t => ({ card: t.product.replace(new RegExp('^' + bk.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s+', 'i'), ''), disc: t.disc })).slice(0, 6) : [];
+        findings.push({ ...base, type: 'missing', offerId: o.id, card: o.card, app: { disc: o.disc, days: o.days }, others: pg.offers.length, bank: bk, sameBank }); continue }
       const same = ts.find(t => d === 'bogo' ? /buy\s*1\s*get\s*1|b1g1|bogo/i.test(t.title) || t.disc === 50 : t.disc === d);
       if (d === null) continue;   /* the app's discount isn't a number (e.g. a fixed amount) – can't compare */
       if (!same) { findings.push({ ...base, type: 'changed', field: 'disc', offerId: o.id, card: o.card, app: { disc: o.disc, days: o.days }, tk: tkInfo(ts.slice().sort((a, b) => b.disc - a.disc)[0]) }); continue }

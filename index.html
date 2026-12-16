@@ -1066,7 +1066,11 @@ function frRow(f){
  const appTxt=it?esc(it.disc)+' · '+esc(frDays(it.days)):'';
  const tkTxt=f.tk?esc(t.disc!=null?t.disc+'%':'')+(t.days!=null?' · '+esc(frDays(t.days)):''):'';
  const extra=[t.title&&t.title!==t.disc+'% off'?'“'+t.title+'”':'',t.cap?'Max PKR '+Number(t.cap).toLocaleString('en-US'):'',t.until?'Takhfif says valid until '+t.until:''].filter(Boolean).map(esc).join(' · ');
- const cmp=f.type==='missing'?`<div class="cmp"><b>App</b><span>${appTxt}</span><b>Takhfif</b><span>Not listed for this card (${Number(f.others)||0} other card offers here)</span></div>`
+ const bankNm=f.bank||cardOf(f.card).bank||'this bank';
+ const miss=f.bank===undefined?`Not listed for this card (${Number(f.others)||0} other card offers here)`   /* reports made before this detail existed */
+  :f.sameBank&&f.sameBank.length?`Lists ${esc(bankNm)} here only for: ${f.sameBank.map(x=>esc(x.card)+(x.disc!=null?' '+esc(x.disc)+'%':'')).join(', ')}`
+  :`No ${esc(bankNm)} offers here at all (${Number(f.others)||0} from other banks) – Takhfif may not cover them`;
+ const cmp=f.type==='missing'?`<div class="cmp"><b>App</b><span>${appTxt}</span><b>Takhfif</b><span>${miss}</span></div>`
   :f.type==='new'?`<div class="cmp"><b>Takhfif</b><span class="nw">${tkTxt}</span></div>`
   :`<div class="cmp"><b>App</b><span>${appTxt}</span><b>Takhfif</b><span class="nw">${tkTxt}</span></div>`;
  const act=f.type==='new'?'Add':f.type==='missing'?'Edit':'Update';
@@ -1077,7 +1081,7 @@ function frDraw(){
  const age=(Date.now()-new Date(r.checkedAt))/864e5;
  let html=`<div class="frsum${age>3?' old':''}">${age>3?'⚠️ The last check was '+Math.floor(age)+' days ago – the daily job may be failing (GitHub → Actions → Freshness watcher). ':''}Checked ${esc(frDate(r.checkedAt))} · ${Number(r.placesChecked)||0} places compared with <a href="${esc(r.source||'https://takhfif.app')}" target="_blank" rel="noopener">Takhfif</a>, which is updated daily from bank sites. Check the bank's page before changing an offer.</div>`;
  const G=[['Discount changed',f=>f.type==='changed'&&f.field!=='days'],['Days changed',f=>f.type==='changed'&&f.field==='days'],['No longer listed for this card',f=>f.type==='missing'],['New on your cards',f=>f.type==='new']];
- G.forEach(([h,fn])=>{const a=L.filter(fn);if(a.length)html+=`<div class="frsec">${h} <em>${a.length}</em></div>`+a.map(frRow).join('')});
+ G.forEach(([h,fn])=>{const a=L.filter(fn).sort((x,y)=>((y.sameBank||[]).length>0)-((x.sameBank||[]).length>0));if(a.length)html+=`<div class="frsec">${h} <em>${a.length}</em></div>`+a.map(frRow).join('')});
  if(!L.length)html+='<div class="frnone"><b>All caught up ✅</b>Nothing to check right now.</div>';
  const um=(r.cardsUnmatched||[]).map(c=>c.name).filter(Boolean);
  if(um.length)html+=`<div class="frsum">Not compared (card not found on Takhfif): ${esc(um.join(', '))}.</div>`;

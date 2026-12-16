@@ -9,10 +9,12 @@ test('robots.txt rules are respected',()=>{
  assert.ok(!robotsAllows(r,'/place/ranchers?city=Lahore'));assert.ok(!robotsAllows(r,'/api/x'));assert.ok(!robotsAllows(r,'/places'));
 });
 test('merchant names find their Takhfif place',()=>{
- const idx=slugIndex(sitemapSlugs('<loc>https://takhfif.app/place/pizza-hut-pakistan</loc><loc>https://takhfif.app/place/pizza-hut</loc><loc>https://takhfif.app/place/hardee-s</loc><loc>https://takhfif.app/place/avari-lahore</loc><loc>https://takhfif.app/place/grazers-cafe-lahore</loc><loc>https://takhfif.app/city/lahore</loc>'));
+ const idx=slugIndex(sitemapSlugs('<loc>https://takhfif.app/place/pizza-hut-pakistan</loc><loc>https://takhfif.app/place/pizza-hut</loc><loc>https://takhfif.app/place/hardee-s</loc><loc>https://takhfif.app/place/avari-lahore</loc><loc>https://takhfif.app/place/grazers-cafe-lahore</loc><loc>https://takhfif.app/place/charles-keith</loc><loc>https://takhfif.app/place/yum-chinese-and-thai</loc><loc>https://takhfif.app/place/the-cracking-kernel-caf-deli</loc><loc>https://takhfif.app/city/lahore</loc>'));
  assert.equal(findSlug(idx,'Pizza Hut Pakistan'),'pizza-hut-pakistan');assert.equal(findSlug(idx,"Hardee's"),'hardee-s');
  assert.equal(findSlug(idx,'Avari Lahore'),'avari-lahore');assert.equal(findSlug(idx,'Avari'),'avari-lahore');
- assert.equal(findSlug(idx,'Grazers Cafe (campaign)'),'grazers-cafe-lahore');assert.equal(findSlug(idx,'Nowhere Diner'),null);
+ assert.equal(findSlug(idx,'Grazers Cafe (campaign)'),'grazers-cafe-lahore');
+ assert.equal(findSlug(idx,'Charles & Keith'),'charles-keith','& dropped');assert.equal(findSlug(idx,'YUM Chinese & Thai'),'yum-chinese-and-thai','& as and');
+ assert.equal(findSlug(idx,'The Cracking Kernel - Café & Deli'),'the-cracking-kernel-caf-deli');assert.equal(findSlug(idx,'Nowhere Diner'),null);
 });
 test('days are read from offer titles',()=>{
  assert.deepEqual(parseDays('50% off on Every Monday, Tuesday & Wednesday'),[0,1,2]);
@@ -47,11 +49,19 @@ test('compare: changed, days, missing, new and unchanged',()=>{
  assert.equal(by('changed:days').length,1);assert.deepEqual(by('changed:days')[0].tk.days,[0,1,2]);assert.equal(by('changed:days')[0].tk.cap,3000);
  assert.equal(by('changed:disc').length,1);assert.equal(by('changed:disc')[0].offerId,'b');assert.equal(by('changed:disc')[0].tk.disc,30);
  assert.equal(by('missing').length,1);assert.equal(by('missing')[0].offerId,'c');
+ assert.equal(by('missing')[0].bank,'','Tim Hortons has no Bank of Punjab offers');
  assert.equal(by('new').length,0,'HBL Platinum is not offered at Pizza Hut');
  const f2=compare([{id:'a',name:'Pizza Hut Pakistan',card:'bop-world',disc:'50%',days:[0,1,2],category:'Restaurant',city:'Gulberg'}],cardMap,pages);
  assert.equal(f2.length,1);assert.equal(f2[0].type,'new');assert.equal(f2[0].card,'askari-sig');assert.equal(f2[0].like.city,'Gulberg');
  assert.equal(f.length,new Set(f.map(x=>x.key)).size,'keys are unique');
  assert.notEqual(fkey({...by('changed:disc')[0],tk:{disc:25,days:null}}),by('changed:disc')[0].key,'a new Takhfif value gives a new key');
+});
+test('no longer listed: shows which cards of the same bank Takhfif lists',()=>{
+ const pages=new Map([['burgeroclock',{slug:'burger-o-clock',url:'u',offers:[{bank:'Bank of Punjab',product:'Bank of Punjab PayPak Debit Card',disc:15,title:'15% off',days:null},{bank:'HBL Islamic',product:'HBL Islamic HBL Islamic World Debitcard',disc:20,title:'',days:null}]}]]);
+ const f=compare([{id:'x',name:"Burger O'Clock",card:'bop-world',disc:'40%',days:[4]},{id:'y',name:"Burger O'Clock",card:'hbl-debit',disc:'10%',days:[]}],{'bop-world':'Bank of Punjab Mastercard World Credit Card','hbl-debit':'HBL HBL DebitCard'},pages);
+ const m=Object.fromEntries(f.filter(x=>x.type==='missing').map(x=>[x.card,x]));
+ assert.equal(m['bop-world'].bank,'Bank of Punjab');assert.deepEqual(m['bop-world'].sameBank,[{card:'PayPak Debit Card',disc:15}]);
+ assert.equal(m['hbl-debit'].bank,'','HBL Islamic is not HBL');assert.deepEqual(m['hbl-debit'].sameBank,[]);
 });
 test('Buy 1 Get 1 counts as matching a 50% or B1G1 offer',()=>{
  const pages=new Map([['pizzamax',{slug:'pizza-max',url:'u',offers:[{product:'Bank of Punjab Mastercard World Credit Card',disc:50,title:'Buy 1 Get 1 Free',days:null}]}]]);
