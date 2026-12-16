@@ -46,15 +46,20 @@ To run the rule tests on your own computer (needs Node and Java): `cd tests && n
 Re-run the geocoding for new or changed branch addresses and rebuild `geo.json`. Google's terms limit how long geocoding results may be stored, so refresh them periodically.
 
 ## Freshness watcher
-Every morning at 07:00 Lahore time the **Freshness watcher** GitHub Action (`.github/workflows/freshness.yml`, code in `freshness/`) compares the app's offers with [Takhfif](https://takhfif.app), which is updated daily from the banks' sites. Editors see a "🔔 N offers to check" bar above the list, and a review sheet with:
-- **Discount changed** / **Days changed**: *Update* opens the offer with Takhfif's values filled in.
-- **No longer listed for this card**: Takhfif lists the place, but not for this card. *Edit* opens the offer.
-- **New on your cards**: a place in the app has an offer on one of your cards that the app doesn't have. *Add* opens a new offer, filled in.
-- *Dismiss* hides a finding for all editors until Takhfif says something different. A finding also disappears once the offer matches.
+Every morning at 07:00 Lahore time the **Freshness watcher** GitHub Action (`.github/workflows/freshness.yml`, code in `freshness/`) compares the app's offers with the **banks' own Lahore deal pages**, their Peekaboo portals (e.g. `bop-web.peekaboo.guru/lahore/…`), opened in a headless browser like a visitor's. No other site is used. Editors see a "🔔 N offers to check" bar above the list, and a review sheet with:
+- **Discount changed** / **Days changed**: *Update* opens the offer with the bank's values filled in.
+- **No longer listed for this card**: the bank's Lahore page for the place lists other cards only, or no deals at all. *Edit* opens the offer.
+- **New on your cards**: the bank's Lahore page has an offer on one of your cards that the app doesn't have. *Add* opens a new offer, filled in.
+- *Dismiss* hides a finding for all editors until the bank says something different. A finding also disappears once the offer matches.
 
-Expiry dates are shown but never flagged. Only pages allowed by Takhfif's robots.txt are read (its sitemap and `/place/…` pages), one every 1.5 seconds. If Takhfif can't be read or its layout changes, the job stops and keeps the previous report.
+How it works:
+1. For each bank of the app's cards, the watcher opens the bank's Lahore categories (Food, Lifestyle, the day lists…) and taps "See More" to the end, collecting the places the bank has deals at in Lahore, with their portal ids (about 2–3 minutes per bank).
+2. The app's places are matched to those by name (spellings with "&", "The", "Lahore" and so on are tried; a chain the bank lists per branch, such as "Cafe Aylanto - Gulberg 3 Lahore", counts as one place). The lists can miss places that do have deals, so places not found there are looked up with the portal's own search. A place found nowhere is reported as such: the banks may have dropped it, or name it differently.
+3. For each place it reads the place's page on the banks the app has offers from there, and on the app's other banks that list it (to find new offers): roughly 600–900 pages, one at a time with a pause, so a run takes about 1–2 hours.
 
-Cards are matched to Takhfif in `freshness/cards.json` (app card id → the card's name on its `takhfif.app/card/…` page). Cards not listed are matched by name when possible; the review sheet lists any that aren't.
+A bank is compared only where its page was read; a page that fails to load never counts as "no deals". If many pages fail, a bank's lists come back nearly empty, or suspiciously few pages show deals, the job stops and keeps the previous report. Expiry dates are shown but never flagged.
+
+Cards are matched in `freshness/cards.json`: app card id → "<bank> <card name>", with the card named exactly as on the bank's portal. Cards not listed are not compared; the review sheet lists them.
 
 One-time setup: GitHub needs a key that can read the offers and save the report.
 1. In the [Google Cloud console](https://console.cloud.google.com/iam-admin/serviceaccounts?project=cardperks-18004): **Create service account**, name it `freshness-watcher`, give it the role **Cloud Datastore User**, then **Done**.
