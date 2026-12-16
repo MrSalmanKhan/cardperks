@@ -1,0 +1,50 @@
+# Data export: reads the app's data from Firestore and saves it ENCRYPTED for the holder of a private key
+# (e.g. a Claude session that created a key pair). The repository is public, so the data is never printed
+# or saved unencrypted. Start it from the Actions tab or the API with the base64 of an RSA public key (PEM, 3072+ bits).
+name: Data export
+
+on:
+  workflow_dispatch:
+    inputs:
+      public_key:
+        description: 'Base64 of an RSA public key (PEM, 3072 bits or more)'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults: { run: { working-directory: freshness } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: '22' }
+      - name: Check the public key
+        env: { PUB: '${{ inputs.public_key }}' }
+        run: |
+          echo "$PUB" | base64 -d > "$RUNNER_TEMP/pub.pem" 2>/dev/null || { echo "::error::public_key is not base64"; exit 1; }
+          bits=$(openssl pkey -pubin -in "$RUNNER_TEMP/pub.pem" -noout -text 2>/dev/null | grep -oE 'Public-Key: \(([0-9]+) bit' | grep -oE '[0-9]+')
+          [ "${bits:-0}" -ge 3072 ] || { echo "::error::public_key must be an RSA public key of 3072 bits or more"; exit 1; }
+          echo "RSA public key, $bits bits"
+      - run: npm install --no-audit --no-fund
+      - name: Export and encrypt
+        env:
+          FRESHNESS_SERVICE_ACCOUNT: ${{ secrets.FRESHNESS_SERVICE_ACCOUNT }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/export"; mkdir -p "$out"
+          node export.mjs "$RUNNER_TEMP/data.json"
+          openssl rand -out "$RUNNER_TEMP/k.bin" 32
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in "$RUNNER_TEMP/data.json" -out "$out/data.enc" -pass "file:$RUNNER_TEMP/k.bin"
+          openssl pkeyutl -encrypt -pubin -inkey "$RUNNER_TEMP/pub.pem" -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -in "$RUNNER_TEMP/k.bin" -out "$out/key.enc"
+          rm -f "$RUNNER_TEMP/data.json" "$RUNNER_TEMP/k.bin"
+          ls -l "$out"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: encrypted-export
+          path: ${{ runner.temp }}/export/
+          retention-days: 1
+          if-no-files-found: error

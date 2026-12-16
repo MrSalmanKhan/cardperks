@@ -3,26 +3,16 @@
 // Run every morning by .github/workflows/freshness.yml. Needs FRESHNESS_SERVICE_ACCOUNT (a service account key with
 // the "Cloud Datastore User" role). Only pages Takhfif's robots.txt allows are read, one every 1.5 s.
 import {readFileSync, appendFileSync} from 'node:fs';
-import {initializeApp, cert} from 'firebase-admin/app';
-import {getFirestore} from 'firebase-admin/firestore';
+import {db as openDb, fail} from './firebase.mjs';
 import {norm, placeKey, merchantName, robotsRules, robotsAllows, sitemapSlugs, slugIndex, findSlug, parsePlace, compare} from './lib.mjs';
 
-const PROJECT = 'cardperks-18004', SITE = 'https://takhfif.app', UA = 'Mozilla/5.0 (compatible; freshness-check/1.0)';
+const SITE = 'https://takhfif.app', UA = 'Mozilla/5.0 (compatible; freshness-check/1.0)';
 const DELAY = +(process.env.DELAY_MS || 1500), MAX_PAGES = +(process.env.MAX_PAGES || 800);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const fail = m => { console.error('::error::' + m); process.exit(1) };
 const summary = s => { console.log(s); if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, s + '\n') };
 
 /* ---- Firestore ---- */
-if (process.env.FIRESTORE_EMULATOR_HOST) initializeApp({projectId: process.env.GCLOUD_PROJECT || PROJECT});
-else {
-  const key = process.env.FRESHNESS_SERVICE_ACCOUNT;
-  if (!key) fail('The FRESHNESS_SERVICE_ACCOUNT secret is not set. See "Freshness watcher" in README.md.');
-  let sa; try { sa = JSON.parse(key) } catch (e) { fail('FRESHNESS_SERVICE_ACCOUNT is not valid JSON. Paste the whole key file into the secret.') }
-  if (sa.project_id && sa.project_id !== PROJECT) fail(`The key belongs to project "${sa.project_id}", not ${PROJECT}.`);
-  initializeApp({credential: cert(sa), projectId: PROJECT});
-}
-const db = getFirestore();
+const db = openDb();
 let offers, cards;
 try {
   offers = (await db.collection('discounts').get()).docs.map(d => ({id: d.id, ...d.data()}))

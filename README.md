@@ -63,3 +63,8 @@ One-time setup: GitHub needs a key that can read the offers and save the report.
 4. Delete the downloaded key file. To run a check now: **Actions → Freshness watcher → Run workflow**.
 
 Unit tests: `cd freshness && npm test`.
+
+## Data export (encrypted)
+The **Data export** GitHub Action (`.github/workflows/data-export.yml`) lets a Claude session (or you) read the app's data without making it public: it reads offers, cards, wallets, editor display names and the freshness report with the `FRESHNESS_SERVICE_ACCOUNT` key, encrypts them for an RSA public key given when it is started, and saves only the encrypted files, deleted after one day. The editor email list is not included. Because this repository is public, the data is never printed or saved unencrypted.
+
+`freshness/fetch-export.sh <empty-folder>` does the whole round trip: it makes a key pair, starts the export, downloads the result and decrypts it into `data.json`; the private key never leaves that machine and is deleted afterwards. Only people with write access to the repository can start the export.
