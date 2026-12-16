@@ -46,7 +46,7 @@ To run the rule tests on your own computer (needs Node and Java): `cd tests && n
 Re-run the geocoding for new or changed branch addresses and rebuild `geo.json`. Google's terms limit how long geocoding results may be stored, so refresh them periodically.
 
 ## Freshness watcher
-Every night (02:23 Lahore time) the **Freshness watcher** GitHub Action (`.github/workflows/freshness.yml`, code in `freshness/`) compares the app's offers with [Takhfif](https://takhfif.app), which is updated daily from the banks' sites. Editors see a "🔔 N offers to check" bar above the list, and a review sheet with:
+Every morning at 07:00 Lahore time the **Freshness watcher** GitHub Action (`.github/workflows/freshness.yml`, code in `freshness/`) compares the app's offers with [Takhfif](https://takhfif.app), which is updated daily from the banks' sites. Editors see a "🔔 N offers to check" bar above the list, and a review sheet with:
 - **Discount changed** / **Days changed**: *Update* opens the offer with Takhfif's values filled in.
 - **No longer listed for this card**: Takhfif lists the place, but not for this card. *Edit* opens the offer.
 - **New on your cards**: a place in the app has an offer on one of your cards that the app doesn't have. *Add* opens a new offer, filled in.

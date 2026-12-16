@@ -1,6 +1,6 @@
 // Freshness watcher: compares the app's offers with Takhfif (takhfif.app, updated daily from bank sites)
 // and saves what differs to Firestore (freshness/report), where editors review it in the app.
-// Run nightly by .github/workflows/freshness.yml. Needs FRESHNESS_SERVICE_ACCOUNT (a service account key with
+// Run every morning by .github/workflows/freshness.yml. Needs FRESHNESS_SERVICE_ACCOUNT (a service account key with
 // the "Cloud Datastore User" role). Only pages Takhfif's robots.txt allows are read, one every 1.5 s.
 import {readFileSync, appendFileSync} from 'node:fs';
 import {initializeApp, cert} from 'firebase-admin/app';

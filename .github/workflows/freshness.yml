@@ -1,10 +1,10 @@
-# Freshness watcher: every night, compares the app's offers with Takhfif and saves the differences
+# Freshness watcher: every morning at 07:00 Lahore time, compares the app's offers with Takhfif and saves the differences
 # for editors (freshness/report in Firestore). Also runs from the Actions tab ("Run workflow").
 name: Freshness watcher
 
 on:
   schedule:
-    - cron: '23 21 * * *'   # 02:23 in Lahore
+    - cron: '0 2 * * *'   # 07:00 in Lahore (UTC+5); GitHub may start scheduled runs a few minutes late
   workflow_dispatch:
   pull_request:
     paths: ['freshness/**', .github/workflows/freshness.yml]
