@@ -46,15 +46,15 @@ To run the rule tests on your own computer (needs Node and Java): `cd tests && n
 Re-run the geocoding for new or changed branch addresses and rebuild `geo.json`. Google's terms limit how long geocoding results may be stored, so refresh them periodically.
 
 ## Freshness watcher
-Every morning at 07:00 Lahore time the **Freshness watcher** GitHub Action (`.github/workflows/freshness.yml`, code in `freshness/`) compares the app's offers with [Takhfif](https://takhfif.app), which is updated daily from the banks' sites. Editors see a "🔔 N offers to check" bar above the list, and a review sheet with:
-- **Discount changed** / **Days changed**: *Update* opens the offer with Takhfif's values filled in.
-- **No longer listed for this card**: Takhfif lists the place, but not for this card. *Edit* opens the offer.
-- **New on your cards**: a place in the app has an offer on one of your cards that the app doesn't have. *Add* opens a new offer, filled in.
-- *Dismiss* hides a finding for all editors until Takhfif says something different. A finding also disappears once the offer matches.
+Every morning at 07:00 Lahore time the **Freshness watcher** GitHub Action (`.github/workflows/freshness.yml`, code in `freshness/`) compares the app's offers with the **banks' own Lahore deal pages**, their Peekaboo portals (e.g. `bop-web.peekaboo.guru/lahore/detail/…`), opened in a headless browser like a visitor's. Editors see a "🔔 N offers to check" bar above the list, and a review sheet with:
+- **Discount changed** / **Days changed**: *Update* opens the offer with the bank's values filled in.
+- **No longer listed for this card**: the bank's Lahore page for the place lists other cards only, or no deals at all. *Edit* opens the offer.
+- **New on your cards**: the bank's Lahore page has an offer on one of your cards that the app doesn't have. *Add* opens a new offer, filled in.
+- *Dismiss* hides a finding for all editors until the bank says something different. A finding also disappears once the offer matches.
 
-**Only Lahore is compared.** A plain Takhfif place page shows one city picked by Takhfif (its title ends "… in Islamabad"), and pages for a chosen city (`?city=…`) are off-limits under Takhfif's robots.txt. So the watcher compares only pages Takhfif shows for Lahore (about two-thirds of the app's places) and lists the rest as skipped. An offer whose bank link is for another city (e.g. `…peekaboo.guru/faisalabad/…`) never produces a finding. Set `CITY` in the workflow to compare another city. Expiry dates are shown but never flagged. Only pages allowed by Takhfif's robots.txt are read (its sitemap and `/place/…` pages), one every 1.5 seconds. If Takhfif can't be read or its layout changes, the job stops and keeps the previous report.
+How it works: [Takhfif](https://takhfif.app) is used only to find each place's portal id (from its sitemap and `/place/…` pages, the parts its robots.txt allows). For each place the watcher reads the pages of the banks the app has offers from there, plus the app's other banks that Takhfif links there (to find new offers): about 500–900 pages, one at a time with a pause, so a run takes about 1–2 hours. A bank is compared only where its page was read; a page that fails to load never counts as "no deals". If many pages fail, or suspiciously few show deals, the job stops and keeps the previous report. Expiry dates are shown but never flagged.
 
-Cards are matched to Takhfif in `freshness/cards.json` (app card id → the card's name on its `takhfif.app/card/…` page). Cards not listed are matched by name when possible; the review sheet lists any that aren't.
+Cards are matched in `freshness/cards.json`: app card id → "<bank> <card name>", with the card named exactly as on the bank's portal. Cards not listed are not compared; the review sheet lists them.
 
 One-time setup: GitHub needs a key that can read the offers and save the report.
 1. In the [Google Cloud console](https://console.cloud.google.com/iam-admin/serviceaccounts?project=cardperks-18004): **Create service account**, name it `freshness-watcher`, give it the role **Cloud Datastore User**, then **Done**.

@@ -2,6 +2,12 @@
   "name": "cardperks-freshness-watcher",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node --test lib.test.mjs", "watch": "node watch.mjs" },
-  "dependencies": { "firebase-admin": "^12.7.0" }
+  "scripts": {
+    "test": "node --test lib.test.mjs",
+    "watch": "node watch.mjs"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.7.0",
+    "playwright": "1.63.0"
+  }
 }

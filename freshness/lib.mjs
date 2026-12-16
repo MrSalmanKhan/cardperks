@@ -103,6 +103,32 @@ export function parsePlace(html) {
   return out;
 }
 
+/* --- the banks' Peekaboo deal portals (e.g. bop-web.peekaboo.guru/lahore/detail/<id>/<slug>) --- */
+export const PORTALS = {'Bank of Punjab': 'bop-web', 'Askari Bank': 'askari-web', 'HBL': 'hbl-web', 'HBL Islamic': 'hbl-islamic-web', 'MCB Islamic': 'mcb-islamic-web', 'MCB Bank': 'mcb-web',
+  'Allied Bank': 'allied-web', 'Bank Alfalah': 'alfalah-web', 'Faysal Bank': 'faysalbank-web', 'Meezan Bank': 'meezan-web', 'UBL': 'ubl-web', 'Bank Al Habib': 'bahl-web', 'Habib Metro Bank': 'hmb-web', 'Al Baraka Bank': 'albaraka-web', 'JS Bank': 'jsb-web'};
+export const HOST_BANK = Object.fromEntries(Object.entries(PORTALS).map(([b, h]) => [h, b]));
+/* "HBL HBL Platinum CreditCard" -> "HBL" (the longest bank name it starts with, so HBL Islamic isn't taken for HBL) */
+export const bankOfProduct = p => Object.keys(PORTALS).filter(b => norm(p).startsWith(norm(b))).sort((a, b) => b.length - a.length)[0] || '';
+/* a place's Peekaboo id, from the bank links on its Takhfif page (the id is the same for every bank); and which banks link there */
+export function portalRef(html) {
+  const t = String(html).replace(/\\\//g, '/'), ids = new Map(), hosts = new Set();
+  for (const m of t.matchAll(/https:\/\/([a-z-]+)\.peekaboo\.guru\/[A-Za-z-]+\/detail\/(\d+)\/([a-z0-9-]+)/g)) { hosts.add(m[1]); const k = m[2] + '/' + m[3]; ids.set(k, (ids.get(k) || 0) + 1) }
+  if (!ids.size) return null;
+  const [id, slug] = [...ids].sort((a, b) => b[1] - a[1])[0][0].split('/');
+  return { id, slug, banks: [...hosts].map(h => HOST_BANK[h]).filter(Boolean) };
+}
+/* a bank portal's deals for one place -> offers, one per card */
+export function portalOffers(bank, deals, url) {
+  const out = [];
+  for (const d of deals || []) {
+    const desc = String(d.description || ''), m = desc.match(/\bcap(?:ped)?\b[^0-9\n]{0,25}?([\d,]{3,})/i) || desc.match(/\bmax(?:imum)?\.?\s+discount\b[^0-9\n]{0,25}?([\d,]{3,})/i);
+    const title = String(d.title || '');
+    for (const a of d.associations || []) out.push({ bank, product: bank + ' ' + String(a.name || '').trim(), disc: typeof d.percentageValue === 'number' && d.percentageValue > 0 ? d.percentageValue : null,
+      title, until: String(d.endDate || '').slice(0, 10), cap: m ? +m[1].replace(/,/g, '') : null, days: parseDays(title), source: url });
+  }
+  return out;
+}
+
 /* --- the city in a bank's source link, e.g. bop-web.peekaboo.guru/lahore/detail/… or …vouch365…/Lahore/… ('' if none) --- */
 const CITIES = ['lahore', 'islamabad', 'karachi', 'rawalpindi', 'faisalabad', 'multan', 'peshawar', 'hyderabad', 'sialkot', 'gujranwala', 'quetta', 'murree', 'jhelum', 'abbottabad', 'bahawalpur', 'sargodha', 'sukkur', 'gujrat', 'sahiwal', 'okara', 'kasur', 'sheikhupura', 'mardan', 'larkana', 'nawabshah', 'mirpur', 'muzaffarabad', 'dgkhan', 'deraghazikhan', 'rahimyarkhan', 'wahcantt', 'taxila', 'attock'];
 export function sourceCity(url) { try { const seg = new URL(url).pathname.split('/').filter(Boolean)[0] || ''; return CITIES.includes(norm(seg)) ? norm(seg) : '' } catch (e) { return '' } }
@@ -113,30 +139,36 @@ export function compare(offers, cardMap, pages, city = 'Lahore') {
   const want = new Map(Object.entries(cardMap).map(([id, p]) => [id, norm(p)]));
   const findings = [], byPlace = new Map();
   for (const o of offers) { if (!want.has(o.card)) continue; const k = placeKey(merchantName(o.name)); if (!byPlace.has(k)) byPlace.set(k, []); byPlace.get(k).push(o) }
+  const bankOf = id => bankOfProduct(cardMap[id]);
   for (const [k, mine] of byPlace) {
-    const pg = pages.get(k); if (!pg || !pg.offers.length) continue;
-    const base = { place: pg.slug, url: pg.url, name: merchantName(mine[0].name) };
+    const pg = pages.get(k); if (!pg || (!pg.checked && !pg.offers.length)) continue;
+    /* pg.checked: the banks whose own page for this place was read (bank-portal mode). Other banks: unknown, no findings. */
+    const known = id => !pg.checked || pg.checked.has(bankOf(id));
+    const via = pg.checked ? 'bank' : 'takhfif';
+    const base = { place: pg.slug, url: pg.url, name: merchantName(mine[0].name), via };
+    const urlFor = id => (pg.bankUrl && pg.bankUrl[bankOf(id)]) || pg.url;
     const tk = id => pg.offers.filter(t => norm(t.product) === want.get(id));
     const unsure = t => { const c = sourceCity(t.source); return !!c && c !== norm(city) };   /* the bank's own link is for another city */
     const tkInfo = t => ({ disc: t.disc, title: t.title, days: t.days, cap: t.cap ?? null, until: t.until || '', source: t.source || '' });
     for (const o of mine) {
+      if (!known(o.card)) continue;
       const ts = tk(o.card), d = appDisc(o.disc);
       if (ts.some(unsure)) continue;   /* can't tell what applies in this city */
       if (!ts.length) {   /* say whether Takhfif lists this card's bank here at all, and for which of its cards */
-        const bk = [...new Set(pg.offers.map(t => t.bank))].filter(b => b && want.get(o.card).startsWith(norm(b))).sort((x, y) => y.length - x.length)[0] || '';
+        const bk = pg.checked ? bankOf(o.card) : [...new Set(pg.offers.map(t => t.bank))].filter(b => b && want.get(o.card).startsWith(norm(b))).sort((x, y) => y.length - x.length)[0] || '';
         if (bk && pg.offers.some(t => t.bank === bk && unsure(t))) continue;
         const sameBank = bk ? pg.offers.filter(t => t.bank === bk).map(t => ({ card: t.product.replace(new RegExp('^' + bk.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s+', 'i'), ''), disc: t.disc })).slice(0, 6) : [];
-        findings.push({ ...base, type: 'missing', offerId: o.id, card: o.card, app: { disc: o.disc, days: o.days }, others: pg.offers.length, bank: bk, sameBank }); continue }
+        findings.push({ ...base, url: urlFor(o.card), type: 'missing', offerId: o.id, card: o.card, app: { disc: o.disc, days: o.days }, others: pg.offers.length, bank: bk, sameBank }); continue }
       const same = ts.find(t => d === 'bogo' ? /buy\s*1\s*get\s*1|b1g1|bogo/i.test(t.title) || t.disc === 50 : t.disc === d);
       if (d === null) continue;   /* the app's discount isn't a number (e.g. a fixed amount) – can't compare */
-      if (!same) { findings.push({ ...base, type: 'changed', field: 'disc', offerId: o.id, card: o.card, app: { disc: o.disc, days: o.days }, tk: tkInfo(ts.slice().sort((a, b) => b.disc - a.disc)[0]) }); continue }
-      if (same.days && daysKey(same.days) !== daysKey(o.days)) findings.push({ ...base, type: 'changed', field: 'days', offerId: o.id, card: o.card, app: { disc: o.disc, days: o.days }, tk: tkInfo(same) });
+      if (!same) { findings.push({ ...base, url: urlFor(o.card), type: 'changed', field: 'disc', offerId: o.id, card: o.card, app: { disc: o.disc, days: o.days }, tk: tkInfo(ts.slice().sort((a, b) => b.disc - a.disc)[0]) }); continue }
+      if (same.days && daysKey(same.days) !== daysKey(o.days)) findings.push({ ...base, url: urlFor(o.card), type: 'changed', field: 'days', offerId: o.id, card: o.card, app: { disc: o.disc, days: o.days }, tk: tkInfo(same) });
     }
     /* offers on your cards at this place that the app doesn't have */
     const ref = mine[0];
     for (const id of want.keys()) {
-      if (mine.some(o => o.card === id)) continue;
-      for (const t of tk(id)) if (!unsure(t)) findings.push({ ...base, type: 'new', card: id, tk: tkInfo(t), like: { name: ref.name, category: ref.category || '', city: ref.city || '' } });
+      if (mine.some(o => o.card === id) || !known(id)) continue;
+      for (const t of tk(id)) if (!unsure(t)) findings.push({ ...base, url: urlFor(id), type: 'new', card: id, tk: tkInfo(t), like: { name: ref.name, category: ref.category || '', city: ref.city || '' } });
     }
   }
   for (const f of findings) f.key = fkey(f);
