@@ -44,3 +44,11 @@ test('wallets: only the owner changes or removes theirs',async()=>{
 test('wallets: older wallets stay shared and cannot be taken over',async()=>{const f=db('ed2',ED2);
  await assertSucceeds(setDoc(doc(f,'wallets/legacy'),{cards:['a']},{merge:true}));
  await assertFails(setDoc(doc(f,'wallets/legacy'),{owner:'ed2'},{merge:true}));await assertFails(deleteDoc(doc(f,'wallets/legacy'))) });
+test('freshness: only editors read the report; they can only write the dismissed list',async()=>{
+ await env.withSecurityRulesDisabled(async c=>{await setDoc(doc(c.firestore(),'freshness/report'),{findings:[]})});
+ await assertFails(getDoc(doc(db('v',VIEW),'freshness/report')));await assertSucceeds(getDoc(doc(db('ed',ED),'freshness/report')));
+ await assertSucceeds(setDoc(doc(db('ed',ED),'freshness/dismissed'),{ids:['a1','b2']}));
+ await assertFails(setDoc(doc(db('v',VIEW),'freshness/dismissed'),{ids:['a1']}));
+ await assertFails(setDoc(doc(db('ed',ED),'freshness/report'),{findings:[]}));
+ await assertFails(setDoc(doc(db('ed',ED),'freshness/dismissed'),{ids:['a'],other:1}));
+});

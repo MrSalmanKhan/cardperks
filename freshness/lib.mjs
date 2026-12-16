@@ -1,0 +1,132 @@
+// Freshness watcher – pure helpers (no network, no Firebase), so they can be unit-tested.
+// Days are numbered like the app: 0 = Monday … 6 = Sunday. An empty list means every day.
+
+export const norm = s => String(s || '').toLowerCase().replace(/[’`]/g, "'").replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '');
+const strip = s => s.replace(/(lahore|pakistan|pk)$/, '').replace(/^the(?=.{3})/, '');
+/* the app's own place key: one card per place, whatever the city suffix */
+export const placeKey = n => String(n || '').toLowerCase().replace(/[’']/g, '').replace(/\b(pakistan|lahore)\b/g, '').replace(/[^a-z0-9]+/g, '');
+export const merchantName = n => String(n || '').replace(/\s*\(campaign\)\s*$/i, '').replace(/\s*[-–]\s*Lahore\s*$/i, '').trim();
+
+/* --- robots.txt: the rules for "User-agent: *" (Allow / Disallow with * and $) --- */
+export function robotsRules(txt) {
+  const rules = []; let on = false, seenUa = false;
+  for (const raw of String(txt || '').split(/\r?\n/)) {
+    const line = raw.replace(/#.*/, '').trim(); if (!line) continue;
+    const m = line.match(/^([a-z-]+)\s*:\s*(.*)$/i); if (!m) continue;
+    const k = m[1].toLowerCase(), v = m[2].trim();
+    if (k === 'user-agent') { if (seenUa && !on) { /* new group */ } on = v === '*'; seenUa = true; continue }
+    if (on && (k === 'allow' || k === 'disallow') && v) rules.push({ allow: k === 'allow', re: new RegExp('^' + v.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\\\$$/, '$')), len: v.length });
+  }
+  return rules;
+}
+export function robotsAllows(rules, path) {   /* longest matching rule wins; allowed when nothing matches */
+  let best = null; for (const r of rules) if (r.re.test(path) && (!best || r.len > best.len || (r.len === best.len && r.allow))) best = r;
+  return !best || best.allow;
+}
+
+/* --- place slugs from the sitemap, and name -> slug --- */
+export const sitemapSlugs = xml => [...String(xml).matchAll(/<loc>https?:\/\/[^/]+\/place\/([^<?#]+)<\/loc>/g)].map(m => m[1]);
+export function slugIndex(slugs) {
+  const exact = new Map(), loose = new Map(), add = (m, k, s) => { if (!k) return; if (!m.has(k)) m.set(k, []); if (!m.get(k).includes(s)) m.get(k).push(s) };
+  for (const s of slugs) { const n = norm(s); add(exact, n, s); add(loose, strip(n), s); add(loose, strip(strip(n)), s) }
+  return { exact, loose };
+}
+export function findSlug(idx, name) {
+  const n = norm(merchantName(name).replace(/\(.*?\)/g, ''));
+  const c = idx.exact.get(n) || idx.exact.get(strip(n)) || idx.loose.get(n) || idx.loose.get(strip(n)) || idx.loose.get(strip(strip(n)));
+  if (!c) return null;
+  return c.find(s => /-lahore$/.test(s)) || c.slice().sort((a, b) => a.length - b.length)[0];
+}
+
+/* --- days from an offer title such as "50% off on Every Monday, Tuesday & Wednesday" --- */
+const DAYN = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+const dayRe = '(mon|tue|wed|thu|fri|sat|sun)(?:day|s|nesday|sday|urday|r?s?day)?';
+export function parseDays(title) {
+  const t = String(title || '').toLowerCase();
+  if (/\b(all|every)\s*days?\b|\bdaily\b|\b7\s*days\b|\ball\s+week\b/.test(t)) return [];
+  const out = new Set();
+  if (/\bweekdays?\b/.test(t)) [0, 1, 2, 3, 4].forEach(d => out.add(d));
+  if (/\bweekends?\b/.test(t)) [5, 6].forEach(d => out.add(d));
+  for (const m of t.matchAll(new RegExp('\\b' + dayRe + '\\s*(?:to|till|until|through|-|–)\\s*' + dayRe + '\\b', 'g'))) {
+    let a = DAYN.indexOf(m[1]); const b = DAYN.indexOf(m[2]);
+    for (let i = 0; i < 7; i++) { out.add(a); if (a === b) break; a = (a + 1) % 7 }
+  }
+  for (const m of t.matchAll(new RegExp('\\b' + dayRe + '\\b', 'g'))) out.add(DAYN.indexOf(m[1]));
+  if (!out.size) return null;   /* the title says nothing about days */
+  return out.size === 7 ? [] : [...out].sort((a, b) => a - b);
+}
+export const daysKey = d => (!d || !d.length || d.length === 7) ? 'all' : [...new Set(d)].sort((a, b) => a - b).join(',');
+const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+export const daysText = d => daysKey(d) === 'all' ? 'every day' : d.map(x => DAYS[x]).join(', ');
+
+/* --- discount from the app's text: number, or "bogo" for Buy 1 Get 1, or null --- */
+const BOGO = /\b(buy\s*(1|one)\s*get\s*(1|one)(\s*free)?|b1g1|bogo|2\s*for\s*1)\b/i;
+export function appDisc(text) { const m = String(text || '').match(/(\d+(?:\.\d+)?)\s*%/); return m ? +m[1] : BOGO.test(text || '') ? 'bogo' : null }
+
+/* --- a Takhfif place page: schema.org offers (stable), enriched with the page's own card rows when present --- */
+export function parsePlace(html) {
+  const out = { name: '', locality: '', offers: [] };
+  for (const m of String(html).matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+    let d; try { d = JSON.parse(m[1]) } catch (e) { continue }
+    for (const g of (d['@graph'] || [d])) {
+      if (g['@type'] !== 'LocalBusiness') continue;
+      out.name = g.name || ''; out.locality = (g.address || {}).addressLocality || '';
+      for (const o of g.offers || []) {
+        const bank = (o.offeredBy || {}).name || '', desc = String(o.description || '');
+        const w = desc.match(/\bwith\s+(.+)$/i); if (!w) continue;
+        out.offers.push({ bank, product: w[1].trim(), disc: typeof o.discount === 'number' ? o.discount : (parseFloat(o.discount) || null), until: o.validThrough || '', title: desc.replace(/\s+with\s+.+$/i, '') });
+      }
+    }
+  }
+  /* extra detail (title with days, cap, the bank's own page): the page's embedded sections, one per bank,
+     {"bankName", "bankSourceUrl", … "cards":[{card_name, discount_percent, offer_title, cap_amount_pkr}]}. Optional. */
+  let rsc = ''; for (const m of String(html).matchAll(/self\.__next_f\.push\(\[1,"((?:[^"\\]|\\.)*)"\]\)/g)) { try { rsc += JSON.parse('"' + m[1] + '"') } catch (e) { } }
+  const rows = [], src = {};
+  for (const seg of rsc.split('"bankName":"').slice(1)) {
+    const bank = norm(seg.slice(0, seg.indexOf('"'))), u = seg.match(/^[^{}]*?"bankSourceUrl":"((?:[^"\\]|\\.)*)"/);
+    if (u && /^https?:\/\//.test(u[1]) && !src[bank]) src[bank] = u[1];
+    for (const m of seg.matchAll(/"card_name":"((?:[^"\\]|\\.)*)","discount_percent":([\d.]+|null),"offer_title":"((?:[^"\\]|\\.)*)","cap_amount_pkr":([\d.]+|null)/g))
+      rows.push({ bank, card: norm(m[1]), disc: m[2] === 'null' ? null : +m[2], title: m[3], cap: m[4] === 'null' ? null : +m[4] });
+  }
+  for (const o of out.offers) {
+    const b = norm(o.bank), r = rows.find(r => r.bank === b && norm(o.product).endsWith(r.card) && (r.disc === o.disc || r.disc === null));
+    if (r) { o.title = r.title || o.title; o.cap = r.cap }
+    o.days = parseDays(o.title); o.source = src[b] || '';
+  }
+  return out;
+}
+
+/* --- compare. offers: the app's offers [{id,name,card,disc,days,category,city}], cardMap: app card id -> Takhfif product name,
+       pages: placeKey -> {slug, url, offers}. Returns findings. --- */
+export function compare(offers, cardMap, pages) {
+  const want = new Map(Object.entries(cardMap).map(([id, p]) => [id, norm(p)]));
+  const findings = [], byPlace = new Map();
+  for (const o of offers) { if (!want.has(o.card)) continue; const k = placeKey(merchantName(o.name)); if (!byPlace.has(k)) byPlace.set(k, []); byPlace.get(k).push(o) }
+  for (const [k, mine] of byPlace) {
+    const pg = pages.get(k); if (!pg || !pg.offers.length) continue;
+    const base = { place: pg.slug, url: pg.url, name: merchantName(mine[0].name) };
+    const tk = id => pg.offers.filter(t => norm(t.product) === want.get(id));
+    const tkInfo = t => ({ disc: t.disc, title: t.title, days: t.days, cap: t.cap ?? null, until: t.until || '', source: t.source || '' });
+    for (const o of mine) {
+      const ts = tk(o.card), d = appDisc(o.disc);
+      if (!ts.length) { findings.push({ ...base, type: 'missing', offerId: o.id, card: o.card, app: { disc: o.disc, days: o.days }, others: pg.offers.length }); continue }
+      const same = ts.find(t => d === 'bogo' ? /buy\s*1\s*get\s*1|b1g1|bogo/i.test(t.title) || t.disc === 50 : t.disc === d);
+      if (d === null) continue;   /* the app's discount isn't a number (e.g. a fixed amount) – can't compare */
+      if (!same) { findings.push({ ...base, type: 'changed', field: 'disc', offerId: o.id, card: o.card, app: { disc: o.disc, days: o.days }, tk: tkInfo(ts.slice().sort((a, b) => b.disc - a.disc)[0]) }); continue }
+      if (same.days && daysKey(same.days) !== daysKey(o.days)) findings.push({ ...base, type: 'changed', field: 'days', offerId: o.id, card: o.card, app: { disc: o.disc, days: o.days }, tk: tkInfo(same) });
+    }
+    /* offers on your cards at this place that the app doesn't have */
+    const ref = mine[0];
+    for (const id of want.keys()) {
+      if (mine.some(o => o.card === id)) continue;
+      for (const t of tk(id)) findings.push({ ...base, type: 'new', card: id, tk: tkInfo(t), like: { name: ref.name, category: ref.category || '', city: ref.city || '' } });
+    }
+  }
+  for (const f of findings) f.key = fkey(f);
+  return findings;
+}
+/* a finding's key: dismissing it hides it until Takhfif says something different */
+export function fkey(f) {
+  const s = [f.type, f.field || '', f.offerId || f.card + '@' + f.place, f.tk ? f.tk.disc + '|' + daysKey(f.tk.days) : ''].join('|');
+  let h = 0x811c9dc5; for (const c of new TextEncoder().encode(s)) { h ^= c; h = Math.imul(h, 0x01000193) >>> 0 } return h.toString(16);
+}

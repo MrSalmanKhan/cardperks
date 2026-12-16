@@ -109,9 +109,9 @@ details[open] summary::after{transform:rotate(90deg)}
 /* form sheet */
 dialog{border:0;padding:0;background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:#000a}
-dialog#dlg,dialog#cardDlg,dialog#surDlg{border-radius:22px;width:min(580px,100vw);max-height:92vh;max-height:92dvh;margin:auto;overflow:hidden;box-shadow:0 24px 70px #0007}
-dialog#dlg[open],dialog#cardDlg[open],dialog#surDlg[open]{display:flex}
-@media(max-width:640px){dialog#dlg,dialog#cardDlg,dialog#surDlg{margin:auto 0 0;width:100vw;max-width:100vw;border-radius:22px 22px 0 0;max-height:94vh;max-height:94dvh;animation:up .22s ease-out}}
+dialog#dlg,dialog#cardDlg,dialog#surDlg,dialog#frDlg{border-radius:22px;width:min(580px,100vw);max-height:92vh;max-height:92dvh;margin:auto;overflow:hidden;box-shadow:0 24px 70px #0007}
+dialog#dlg[open],dialog#cardDlg[open],dialog#surDlg[open],dialog#frDlg[open]{display:flex}
+@media(max-width:640px){dialog#dlg,dialog#cardDlg,dialog#surDlg,dialog#frDlg{margin:auto 0 0;width:100vw;max-width:100vw;border-radius:22px 22px 0 0;max-height:94vh;max-height:94dvh;animation:up .22s ease-out}}
 @keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
 #f,.cwrap{display:flex;flex-direction:column;min-height:0;width:100%}
 .sh{display:flex;justify-content:space-between;align-items:center;padding:6px 6px 6px 20px;border-bottom:1px solid var(--line)}.sh b{font-size:18px}
@@ -316,6 +316,21 @@ i.lg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;dis
 .clg{flex:none;width:34px;height:34px;border-radius:50%;background:#fff;border:1px solid var(--line);overflow:hidden;display:block;position:relative;box-sizing:border-box}
 .clg.lw{width:62px;border-radius:9px}
 .clg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+/* ---- freshness watcher (editors) ---- */
+#frBar[hidden]{display:none}
+#frBar button{display:flex;align-items:center;gap:8px;width:100%;margin:8px 0 2px;padding:10px 14px;border:1px solid #f5c26b;border-radius:12px;background:var(--warnbg);color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+#frBar button span{margin-left:auto;color:var(--acc);font-weight:700;white-space:nowrap}
+body.mapmode #frBar{display:none}
+.frsum{font-size:13px;color:var(--mute);margin:14px 2px 4px;line-height:1.45}.frsum a{color:var(--acc);font-weight:700}.frsum.old{color:var(--warn);font-weight:600}
+.frsec{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:18px 0 8px;display:flex;gap:8px}.frsec em{font-style:normal;font-weight:700}
+.frow{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 8px}
+.frow .fh{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15.5px}.frow .fh>span{min-width:0;overflow-wrap:anywhere}
+.frow .cmp{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:10px 0 0;font-size:14px}.frow .cmp b{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.05em;padding-top:2px}
+.frow .cmp .nw{color:var(--acc);font-weight:700}.frow small{display:block;color:var(--mute);font-size:12.5px;margin-top:6px}
+.frow .fa{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.frow .fa a,.frow .fa button{display:inline-flex;align-items:center;min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--acc);font:inherit;font-weight:700;font-size:13.5px;text-decoration:none;cursor:pointer}
+.frow .fa .pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}.frow .fa .dis{margin-left:auto;color:var(--mute)}
+.frnone{text-align:center;color:var(--mute);padding:30px 10px}.frnone b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
 /* ---- surprise me ---- */
 .toprow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:16px 0 2px}.toprow .tabsrow{margin:0}
 .surbtn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;min-height:44px;padding:0 16px;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer;box-shadow:var(--shadow);white-space:nowrap}
@@ -351,6 +366,7 @@ body.mapmode #surBtn{display:none}
 <div id="filters"><div class="tools"><input id="q" type="search" placeholder="Search offers…" aria-label="Search offers"><select id="cat" aria-label="Category"><option value="">Category</option></select></div>
 <div class="pctbar" id="pctBar" role="group" aria-label="Minimum discount"><span>Min</span><button type="button" data-p="0" class="on" aria-pressed="true">Any</button><button type="button" data-p="20" aria-pressed="false">20%+</button><button type="button" data-p="30" aria-pressed="false">30%+</button><button type="button" data-p="40" aria-pressed="false">40%+</button><button type="button" data-p="50" aria-pressed="false">50%+</button></div></div>
 <div class="pctbar" id="sortBar" role="group" aria-label="Sort by"><span>Sort</span><button type="button" data-s="best" class="on" aria-pressed="true">Best %</button><span class="nearwrap" id="nearWrap"><button type="button" data-s="near" id="sNear" aria-pressed="false">📍 Nearest</button><button type="button" id="nearInfo" class="nearinfo" aria-label="Update my location" title="Update my location" hidden><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span><button type="button" data-s="az" aria-pressed="false">A–Z</button></div>
+<div id="frBar" hidden></div>
 <div id="offBanner" role="status" hidden>📴 You’re offline – showing the offers saved on this phone</div>
 <div id="list"></div>
 <div id="mapWrap" hidden><div class="mapbox" id="mapBox"><div id="map" role="application" aria-label="Map of offers"></div><button type="button" id="mapLoc" aria-label="Show my location" title="My location" hidden>📍</button>
@@ -391,6 +407,12 @@ body.mapmode #surBtn{display:none}
 </div>
 <div class="sf"><button type="button" class="btn g" id="cancel">Cancel</button><button class="btn" id="save">Save</button></div>
 </form></dialog>
+
+<dialog id="frDlg" aria-labelledby="frTitle"><div class="cwrap">
+<div class="sh"><b id="frTitle">Check against Takhfif</b><button type="button" class="x" id="frX" aria-label="Close">✕</button></div>
+<div class="sb" id="frBody"></div>
+<div class="sf"><button type="button" class="btn g" id="frAll">Dismiss all</button><button type="button" class="btn" id="frClose">Done</button></div>
+</div></dialog>
 
 <dialog id="surDlg" aria-labelledby="surTitle"><div class="cwrap">
 <div class="sh"><b id="surTitle">🎲 Surprise me</b><button type="button" class="x" id="surX" aria-label="Close">✕</button></div>
@@ -683,7 +705,7 @@ function render(){
   $('list').innerHTML=arr.length?group(arr):`<div class="empty"><b>${filtering?'No matches':'No discounts yet'}</b>${filtering?'Try a different search or category.':'Tap “+ Add”.'}</div>`;
  }
  $('status').textContent=(n=>n+(n===1?' offer':' offers'))(items.filter(inSel).length)+(selIds().length>1?' · '+selIds().length+' cards':'')+(canWrite?'':' · view only')+(navigator.onLine?'':' · offline');
- nearUi();
+ nearUi();frBar();
  {const n=(FQ?1:0)+(FC?1:0)+(minPct?1:0);$('mapFc').textContent=n||'';}
  if(view==='map')setMt();
  if(io){io.disconnect();const m=$('more');if(m)io.observe(m)}
@@ -1023,6 +1045,66 @@ $('cardDlg').addEventListener('change',e=>{
 });
 $('cardDlg').addEventListener('close',unlockScroll);
 
+/* ---------- freshness watcher: differences with Takhfif found by the daily 7 am job (freshness/report), for editors ---------- */
+let frCol=null,frReport=null,frDismissed=new Set();
+const frDays=d=>d==null?'':(!d.length||d.length===7)?'every day':d.map(x=>DAYS[x]).join(', ');
+const frDate=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+', '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};
+function frOpen(f){   /* a finding stays open until it is dismissed or the offer has been fixed */
+ if(frDismissed.has(f.key))return false;
+ const it=f.offerId&&items.find(x=>x.id===f.offerId);
+ if(f.type==='missing')return !!it;
+ if(f.type==='changed'){if(!it)return false;return f.field==='days'?(f.tk.days!=null&&dk(it.days)!==dk(f.tk.days)):pct(it)!==f.tk.disc}
+ if(f.type==='new')return !items.some(x=>x.card===f.card&&placeKey(mName(x.name))===placeKey(mName(f.name)));
+ return false}
+const frList=()=>frReport&&Array.isArray(frReport.findings)?frReport.findings.filter(frOpen):[];
+function frBar(){
+ const b=$('frBar');if(!canWrite||!frCol||!frReport||!loaded){b.hidden=true;return}
+ const n=frList().length;b.hidden=!n;if(!n)return;
+ const h=`<button type="button" id="frGo">🔔 <b>${n} offer${n>1?'s':''}</b> to check against Takhfif<span>Review ›</span></button>`;if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}}
+function frRow(f){
+ const it=f.offerId&&items.find(x=>x.id===f.offerId),t=f.tk||{},card=`<b class="ctag" style="--h:${cardHue(f.card)}">${esc(cardOf(f.card).short)}</b>`;
+ const appTxt=it?esc(it.disc)+' · '+esc(frDays(it.days)):'';
+ const tkTxt=f.tk?esc(t.disc!=null?t.disc+'%':'')+(t.days!=null?' · '+esc(frDays(t.days)):''):'';
+ const extra=[t.title&&t.title!==t.disc+'% off'?'“'+t.title+'”':'',t.cap?'Max PKR '+Number(t.cap).toLocaleString('en-US'):'',t.until?'Takhfif says valid until '+t.until:''].filter(Boolean).map(esc).join(' · ');
+ const cmp=f.type==='missing'?`<div class="cmp"><b>App</b><span>${appTxt}</span><b>Takhfif</b><span>Not listed for this card (${Number(f.others)||0} other card offers here)</span></div>`
+  :f.type==='new'?`<div class="cmp"><b>Takhfif</b><span class="nw">${tkTxt}</span></div>`
+  :`<div class="cmp"><b>App</b><span>${appTxt}</span><b>Takhfif</b><span class="nw">${tkTxt}</span></div>`;
+ const act=f.type==='new'?'Add':f.type==='missing'?'Edit':'Update';
+ return `<div class="frow"><div class="fh">${cardLogo(f.name)}<span>${esc(f.name)}</span>${card}</div>${cmp}${extra?`<small>${extra}</small>`:''}<div class="fa"><button type="button" class="pri" data-fr="${esc(f.key)}" data-do="fix">${act}</button><a href="${esc(f.url)}" target="_blank" rel="noopener">Takhfif ↗</a>${t.source?`<a href="${esc(t.source)}" target="_blank" rel="noopener">Bank ↗</a>`:''}<button type="button" class="dis" data-fr="${esc(f.key)}" data-do="dismiss">Dismiss</button></div></div>`}
+function frDraw(){
+ const body=$('frBody'),keep=body.scrollTop,r=frReport,L=frList();$('frAll').hidden=!L.length;
+ if(!r){body.innerHTML='<div class="frnone"><b>No check has run yet</b>The freshness watcher runs every morning at 7 am.</div>';return}
+ const age=(Date.now()-new Date(r.checkedAt))/864e5;
+ let html=`<div class="frsum${age>3?' old':''}">${age>3?'⚠️ The last check was '+Math.floor(age)+' days ago – the daily job may be failing (GitHub → Actions → Freshness watcher). ':''}Checked ${esc(frDate(r.checkedAt))} · ${Number(r.placesChecked)||0} places compared with <a href="${esc(r.source||'https://takhfif.app')}" target="_blank" rel="noopener">Takhfif</a>, which is updated daily from bank sites. Check the bank's page before changing an offer.</div>`;
+ const G=[['Discount changed',f=>f.type==='changed'&&f.field!=='days'],['Days changed',f=>f.type==='changed'&&f.field==='days'],['No longer listed for this card',f=>f.type==='missing'],['New on your cards',f=>f.type==='new']];
+ G.forEach(([h,fn])=>{const a=L.filter(fn);if(a.length)html+=`<div class="frsec">${h} <em>${a.length}</em></div>`+a.map(frRow).join('')});
+ if(!L.length)html+='<div class="frnone"><b>All caught up ✅</b>Nothing to check right now.</div>';
+ const um=(r.cardsUnmatched||[]).map(c=>c.name).filter(Boolean);
+ if(um.length)html+=`<div class="frsum">Not compared (card not found on Takhfif): ${esc(um.join(', '))}.</div>`;
+ body.innerHTML=html;body.scrollTop=keep}
+async function frSaveDismissed(){try{await frCol.doc('dismissed').set({ids:[...frDismissed].slice(-5000)})}catch(e){toast('Couldn’t save: '+(e.message||e))}}
+function frFix(f){
+ const it=f.offerId&&items.find(x=>x.id===f.offerId),t=f.tk||{};$('frDlg').close();
+ if(f.type==='new'){const l=f.like||{};openForm({name:mName(l.name||f.name),category:l.category||'',city:l.city||'',card:f.card,disc:t.disc!=null?t.disc+'%':'',days:t.days||[],cap:t.cap?'PKR '+Number(t.cap).toLocaleString('en-US'):'',until:''},'Add from Takhfif');return}
+ if(!it){toast('That offer no longer exists');return}
+ openForm(it,f.type==='missing'?'Check this offer':'Update from Takhfif');
+ if(f.type==='changed'){
+  if(t.disc!=null&&pct(it)!==t.disc)$('fDisc').value=t.disc+'%';
+  if(t.days!=null){picked.clear();t.days.forEach(d=>picked.add(d));drawPick()}
+  if(t.cap&&!it.cap)$('fCap').value='PKR '+Number(t.cap).toLocaleString('en-US');
+  syncChips()}}
+function watchFresh(db){
+ try{frCol=db.collection('freshness');frCol.onSnapshot(sn=>{sn.docs.forEach(d=>{const x=d.data()||{};if(d.id==='report')frReport=x;if(d.id==='dismissed')frDismissed=new Set(Array.isArray(x.ids)?x.ids.map(String):[])});renderSoon();if($('frDlg').open)frDraw()},()=>{})}catch(e){}}
+$('frBar').addEventListener('click',e=>{if(e.target.closest('#frGo')){frDraw();lockScroll();$('frDlg').showModal();$('frBody').scrollTop=0}});
+$('frX').onclick=$('frClose').onclick=()=>$('frDlg').close();
+$('frDlg').addEventListener('close',unlockScroll);
+$('frAll').onclick=()=>{const L=frList();if(!L.length||!confirm('Dismiss all '+L.length+' for every editor?'))return;L.forEach(f=>frDismissed.add(f.key));frSaveDismissed();frDraw();renderSoon();toast(L.length+' dismissed')};
+$('frDlg').addEventListener('click',e=>{
+ if(e.target===$('frDlg')){$('frDlg').close();return}
+ const b=e.target.closest('[data-fr]');if(!b)return;const f=(frReport.findings||[]).find(x=>x.key===b.dataset.fr);if(!f)return;
+ if(b.dataset.do==='dismiss'){frDismissed.add(f.key);frSaveDismissed();frDraw();renderSoon();return}
+ frFix(f)});
+
 /* ---------- surprise me: a random place with an offer today, favouring bigger discounts and closer places ---------- */
 let surWhat='food',surKm=5,surCur=null,surRolling=0;const surSeen=new Set();
 try{surWhat=localStorage.getItem('surWhat')||'food';const k=localStorage.getItem('surKm');if(k!==null)surKm=+k}catch(e){}
@@ -1259,7 +1341,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;renderIns
   raw=new Map(s.docs.map(d=>[d.id,d.data()]));items=s.docs.map(d=>clean(d.id,d.data()));renderSoon();resolveNames();migrateBy()},
   e=>{clearTimeout(t);loadErr=(e&&e.message)||'Unknown error';$('status').textContent='Error: '+loadErr;render()});
  canWrite=await detectWrite(db);
- document.body.classList.toggle('ro',!canWrite);render();migrateBy();
+ document.body.classList.toggle('ro',!canWrite);if(canWrite)watchFresh(db);render();migrateBy();
 })();
 </script>
 <script type="module">

@@ -38,6 +38,13 @@ service cloud.firestore {
       allow write: if isEditor() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['name']) && filled(request.resource.data, 'name', 80);
     }
+    // freshness watcher: freshness/report is written by the nightly job (its service account bypasses these rules);
+    // editors read it, and hide findings they have dealt with in freshness/dismissed {ids: [...]}
+    match /freshness/{doc} {
+      allow read: if isEditor();
+      allow write: if isEditor() && doc == 'dismissed'
+        && request.resource.data.keys().hasOnly(['ids']) && request.resource.data.ids is list && request.resource.data.ids.size() <= 5000;
+    }
     // the list of editors is changed in the Firebase console only
     match /meta/{doc} {
       allow read: if signedIn();
