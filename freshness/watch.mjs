@@ -7,7 +7,7 @@
 //   3. each place's page is read on the banks the app has offers from there, and on the app's other banks that list it.
 import {readFileSync, appendFileSync} from 'node:fs';
 import {db as openDb, fail} from './firebase.mjs';
-import {placeKey, merchantName, placeIndex, findPlaces, portalOffers, PORTALS, bankOfProduct, compare} from './lib.mjs';
+import {appOffer, placeKey, merchantName, placeIndex, findPlaces, portalOffers, PORTALS, bankOfProduct, compare} from './lib.mjs';
 import {openPortals} from './portal.mjs';
 
 const CITY = process.env.CITY || 'Lahore';
@@ -20,9 +20,7 @@ const t0 = Date.now(), mins = () => Math.round((Date.now() - t0) / 60000);
 const db = openDb();
 let offers, cards;
 try {
-  offers = (await db.collection('discounts').get()).docs.map(d => ({id: d.id, ...d.data()}))
-    .map(o => ({id: o.id, name: String(o.name || ''), card: String(o.card || 'bop-world'), disc: String(o.disc || ''), days: Array.isArray(o.days) ? o.days : [], category: String(o.category || ''), city: String(o.city || '')}))
-    .filter(o => o.name);
+  offers = (await db.collection('discounts').get()).docs.map(d => appOffer(d.id, d.data())).filter(o => o.name);
   cards = (await db.collection('cards').get()).docs.map(d => ({id: d.id, ...d.data()}));
 } catch (e) { fail('Could not read the offers from Firestore: ' + e.message + (/permission|denied|403/i.test(e.message) ? ' – give the service account the "Cloud Datastore User" role.' : '')) }
 

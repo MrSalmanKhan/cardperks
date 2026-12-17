@@ -1,7 +1,7 @@
 // Unit tests for the freshness watcher helpers:  npm test   (in this folder)
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {category,categoryFromText,isOnline,terms,nameKeys,placeIndex,findPlaces,parseDays,daysKey,appDisc,bankOfProduct,portalOffers,compare,fkey} from './lib.mjs';
+import {appOffer,category,categoryFromText,isOnline,terms,nameKeys,placeIndex,findPlaces,parseDays,daysKey,appDisc,bankOfProduct,portalOffers,compare,fkey,capNumber} from './lib.mjs';
 
 test('app place names find the portal places',()=>{
  const ix=placeIndex([[74446,{name:'Pizza Hut Pakistan',slug:'pizza-hut-pakistan'}],[282,{name:"Hardee's",slug:'hardee-s'}],[1,{name:'Charles & Keith',slug:'charles-keith'}],
@@ -30,7 +30,8 @@ test('banks and portal deals',()=>{
  const o=portalOffers('Bank of Punjab',[{title:'50% off on Every Monday, Tuesday & Wednesday',percentageValue:50,endDate:'2026-12-31T23:59:00',description:'* Max Discount cap PKR 3,000/-\n* Dining only',associations:[{name:'Mastercard World Credit Card'}]},
   {title:'40% off',percentageValue:40,endDate:'2027-01-31T00:00:00',description:'Maximum discount Rs. 2,500 per transaction',associations:[{name:'Mastercard World Debit Card'},{name:'Mastercard Taqwa World Islamic Debit Card'}]},
   {title:'Buy 1 Get 1 Free',percentageValue:0,associations:[{name:'PayPak Debit Card'}]}],u);
- assert.equal(o.length,4);assert.deepEqual(o[0],{bank:'Bank of Punjab',product:'Bank of Punjab Mastercard World Credit Card',disc:50,title:'50% off on Every Monday, Tuesday & Wednesday',until:'2026-12-31',cap:3000,days:[0,1,2],source:u});
+ assert.equal(o.length,4);assert.deepEqual(o[0],{bank:'Bank of Punjab',product:'Bank of Punjab Mastercard World Credit Card',disc:50,label:'50%',title:'50% off on Every Monday, Tuesday & Wednesday',until:'2026-12-31',cap:3000,days:[0,1,2],notes:'Dining only',source:u});
+ assert.equal(portalOffers('Askari Bank',[{title:'Up to Rs.10,000/- off on Membership Fee',percentageValue:0,associations:[{name:'X'}]}],u)[0].label,'Up to Rs.10,000/- off');
  assert.equal(o[1].cap,2500);assert.equal(o[2].product,'Bank of Punjab Mastercard Taqwa World Islamic Debit Card');assert.equal(o[3].disc,null);
 });
 
@@ -40,15 +41,15 @@ const page=(banks)=>{const pg={slug:'x',offers:[],checked:new Set(),bankUrl:{}};
 test('compare: changed discount, changed days, unchanged',()=>{
  const pages=page([['Bank of Punjab',BOP,[{title:'50% off on Every Monday, Tuesday & Wednesday',percentageValue:50,description:'cap PKR 3,000',associations:[{name:'Mastercard World Credit Card'}]}]],['Askari Bank',ASK,[{title:'40% off',percentageValue:40,associations:[{name:'Askari Visa Signature Debit Card'}]}]]]);
  const f=compare([{id:'a',name:'X',card:'bop-world',disc:'50%',days:[1]},{id:'b',name:'X',card:'askari-sig',disc:'30%',days:[]}],MAP,pages);
- assert.deepEqual(f.map(x=>[x.type,x.field,x.offerId,x.url]).sort(),[['changed','days','a',BOP],['changed','disc','b',ASK]]);
- assert.deepEqual(f.find(x=>x.field==='days').tk.days,[0,1,2]);assert.equal(f.find(x=>x.field==='days').tk.cap,3000);assert.equal(f.find(x=>x.field==='disc').tk.disc,40);
- assert.equal(compare([{id:'a',name:'X',card:'bop-world',disc:'50%',days:[0,1,2]}],MAP,pages).filter(x=>x.type!=='new').length,0,'matching offer: no finding');
+ assert.deepEqual(f.map(x=>[x.type,x.fields.join('+'),x.offerId,x.url]).sort(),[['changed','days+cap','a',BOP],['changed','disc','b',ASK]],'one finding per offer, with every field that differs');
+ assert.deepEqual(f.find(x=>x.offerId==='a').tk.days,[0,1,2]);assert.equal(f.find(x=>x.offerId==='a').tk.cap,3000);assert.equal(f.find(x=>x.offerId==='b').tk.disc,40);assert.equal(f.find(x=>x.offerId==='b').tk.label,'40%');
+ assert.equal(compare([{id:'a',name:'X',card:'bop-world',disc:'50%',days:[0,1,2],cap:'PKR 3,000 per transaction'}],MAP,pages).filter(x=>x.type!=='new').length,0,'matching offer (discount, days, cap): no finding');
 });
 test('compare: no longer listed, and only for banks whose page was read',()=>{
  const pages=page([['Bank of Punjab',BOP,[{title:'15% off',percentageValue:15,associations:[{name:'PayPak Debit Card'}]}]],['HBL',HBL,[]]]);   /* BOP: other cards only; HBL: no deals; Askari: not read */
  const f=compare([{id:'a',name:'X',card:'bop-world',disc:'50%',days:[]},{id:'b',name:'X',card:'hbl-plat',disc:'30%',days:[]},{id:'c',name:'X',card:'askari-sig',disc:'40%',days:[]}],MAP,pages);
  assert.deepEqual(f.map(x=>[x.type,x.card]).sort(),[['missing','bop-world'],['missing','hbl-plat']]);
- assert.deepEqual(f.find(x=>x.card==='bop-world').sameBank,[{card:'PayPak Debit Card',disc:15}]);assert.deepEqual(f.find(x=>x.card==='hbl-plat').sameBank,[]);
+ assert.deepEqual(f.find(x=>x.card==='bop-world').sameBank,[{card:'PayPak Debit Card',disc:15,label:'15%'}]);assert.deepEqual(f.find(x=>x.card==='hbl-plat').sameBank,[]);
 });
 test('compare: new offers on your cards, from banks whose page was read',()=>{
  const pages=page([['Askari Bank',ASK,[{title:'40% off',percentageValue:40,associations:[{name:'Askari Visa Signature Debit Card'},{name:'Askari World Credit Card'}]}]]]);
@@ -62,6 +63,23 @@ test('branch pages that repeat the same deals give one finding',()=>{
  assert.deepEqual(compare([{id:'a',name:'X',card:'bop-world',disc:'50%',days:[]}],MAP,pages).map(x=>[x.type,x.card,x.tk.disc]),[['new','askari-sig',40]],'one "new", not two');
  const f=compare([{id:'a',name:'X',card:'bop-world',disc:'50%',days:[]},{id:'b',name:'X',card:'askari-sig',disc:'30%',days:[]}],{...MAP,'askari-gold':'Askari Bank Askari Visa Gold Debit Card'},pages);
  assert.deepEqual(f.map(x=>[x.type,x.card]).sort(),[['changed','askari-sig'],['new','askari-gold']]);
+});
+test('compare: caps, and a bank deal that is not a percentage',()=>{
+ assert.equal(capNumber('PKR 3,000 per transaction'),3000);assert.equal(capNumber(''),0);assert.equal(capNumber(undefined),0);
+ const pages=page([['Bank of Punjab',BOP,[{title:'50% off',percentageValue:50,description:'Max Discount cap PKR 3,000/-',associations:[{name:'Mastercard World Credit Card'}]}]],
+  ['Askari Bank',ASK,[{title:'Up to Rs.10,000/- off on Membership Fee',percentageValue:0,description:'Gym membership',associations:[{name:'Askari Visa Signature Debit Card'}]}]]]);
+ const f=compare([{id:'a',name:'X',card:'bop-world',disc:'50%',days:[],cap:'PKR 6,000'},{id:'b',name:'X',card:'bop-world',disc:'50%',days:[],cap:''},{id:'c',name:'X',card:'askari-sig',disc:'Up to 20%',days:[]}],MAP,pages);
+ const by=Object.fromEntries(f.map(x=>[x.offerId,x]));
+ assert.deepEqual(by.a.fields,['cap']);assert.equal(by.a.tk.cap,3000);assert.deepEqual(by.b.fields,['cap'],'no cap in the app, a cap at the bank');
+ assert.deepEqual(by.c.fields,['disc']);assert.equal(by.c.tk.disc,null);assert.equal(by.c.tk.label,'Up to Rs.10,000/- off');assert.equal(by.c.tk.notes,'Gym membership');
+ assert.equal(compare([{id:'a',name:'X',card:'bop-world',disc:'50%',days:[],cap:'3000'}],MAP,pages).filter(x=>x.type==='changed').length,0,'same cap, written differently');
+});
+test('the loader keeps every compared field (a missing cap once flagged 94 false alerts)',()=>{
+ const o=appOffer('x',{name:'Ranchers',card:'bop-world',disc:'50%',days:[1],cap:'PKR 6,000 per transaction',category:'Restaurant',city:'Branches: Johar Town',extra:'ignored'});
+ assert.deepEqual(o,{id:'x',name:'Ranchers',card:'bop-world',disc:'50%',days:[1],cap:'PKR 6,000 per transaction',category:'Restaurant',city:'Branches: Johar Town'});
+ assert.deepEqual(appOffer('y',{name:'A'}),{id:'y',name:'A',card:'bop-world',disc:'',days:[],cap:'',category:'',city:''});
+ const pages=page([['Bank of Punjab',BOP,[{title:'50% off',percentageValue:50,description:'Max Discount cap PKR 6,000/-',associations:[{name:'Mastercard World Credit Card'}]}]]]);
+ assert.equal(compare([appOffer('a',{name:'X',card:'bop-world',disc:'50%',cap:'PKR 6,000 per transaction'})],MAP,pages).filter(x=>x.type==='changed').length,0,'a matching cap through the loader gives no finding');
 });
 test('Buy 1 Get 1 matches a B1G1 or 50% deal',()=>{
  const pages=page([['Bank of Punjab',BOP,[{title:'Buy 1 Get 1 Free',percentageValue:0,associations:[{name:'Mastercard World Credit Card'}]}]]]);

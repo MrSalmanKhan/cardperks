@@ -46,11 +46,18 @@ To run the rule tests on your own computer (needs Node and Java): `cd tests && n
 Re-run the geocoding for new or changed branch addresses and rebuild `geo.json`. Google's terms limit how long geocoding results may be stored, so refresh them periodically.
 
 ## Freshness watcher
-Every morning at 07:00 Lahore time the **Freshness watcher** GitHub Action (`.github/workflows/freshness.yml`, code in `freshness/`) compares the app's offers with the **banks' own Lahore deal pages**, their Peekaboo portals (e.g. `bop-web.peekaboo.guru/lahore/…`), opened in a headless browser like a visitor's. No other site is used. Editors see a "🔔 N offers to check" bar above the list, and a review sheet with:
-- **Discount changed** / **Days changed**: *Update* opens the offer with the bank's values filled in.
-- **No longer listed for this card**: the bank's Lahore page for the place lists other cards only, or no deals at all. *Edit* opens the offer.
-- **New on your cards**: the bank's Lahore page has an offer on one of your cards that the app doesn't have. *Add* opens a new offer, filled in.
-- *Dismiss* hides a finding for all editors until the bank says something different. A finding also disappears once the offer matches.
+Every morning at 07:00 Lahore time the **Freshness watcher** GitHub Action (`.github/workflows/freshness.yml`, code in `freshness/`) compares the app's offers with the **banks' own Lahore deal pages**, their Peekaboo portals (e.g. `bop-web.peekaboo.guru/lahore/…`), opened in a headless browser like a visitor's. No other site is used. Editors see a "🔔 N offers to check" bar above the list. **The bank's page is the source of truth**: every difference is shown as something to fix, except where you deliberately differ (manual fixes, cleaned-up names, categories and street addresses), which you mark with **Keep mine**.
+
+Each card on the review sheet shows exactly what differs, and acts right there. Nothing opens the offer form, and the sheet stays open:
+- **Update** (the bank's page differs): one card per offer, listing only the fields that differ, old → new: discount, days, max discount. *Update* asks "Update Ranchers on BOP World to discount 40%…?", then changes just those fields.
+- **Delete** (the bank's Lahore page doesn't list the offer's card): shows your offer and why: the bank lists the place only for other cards, or has no deals there. *Delete* asks first ("…for everyone?").
+- **Add** (the bank lists an offer on one of your cards that the app doesn't have): shows what the bank offers (discount, days, max discount, terms). *Add* asks first, then creates the offer with the app's own spelling, category and branch text for that place (so cleaned-up addresses are kept), the bank's discount, days, cap and terms, and the bank's page as `source`.
+- After an action the card shrinks to "Updated … · **Undo**" for about 12 seconds. Undo restores the previous values, removes an added offer, or brings back a deleted one.
+- **Keep mine** / **Not needed** hides a finding until the bank changes what it says (also with Undo). **Keep all mine** asks first.
+- Cards react live when another editor changes an offer: a finding disappears once the offer matches the bank, and a half-fixed one shows only what's left.
+- Filter chips (Update / Delete / Add) narrow the list; links to the bank's page open in a new tab.
+
+Expiry dates are never flagged or changed. Updates change only discount, days and max discount; names, categories, branches and addresses are never touched by an update.
 
 How it works:
 1. For each bank of the app's cards, the watcher opens the bank's Lahore categories (Food, Lifestyle, the day lists…) and taps "See More" to the end, collecting the places the bank has deals at in Lahore, with their portal ids (about 2–3 minutes per bank).

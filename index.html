@@ -316,22 +316,35 @@ i.lg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;dis
 .clg{flex:none;width:34px;height:34px;border-radius:50%;background:#fff;border:1px solid var(--line);overflow:hidden;display:block;position:relative;box-sizing:border-box}
 .clg.lw{width:62px;border-radius:9px}
 .clg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
-/* ---- freshness watcher (editors) ---- */
+/* ---- freshness review (editors) ---- */
 #frBar[hidden]{display:none}
 #frBar button{display:flex;align-items:center;gap:8px;width:100%;margin:8px 0 2px;padding:10px 14px;border:1px solid #f5c26b;border-radius:12px;background:var(--warnbg);color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}
 #frBar button span{margin-left:auto;color:var(--acc);font-weight:700;white-space:nowrap}
 body.mapmode #frBar{display:none}
 .frsum{font-size:13px;color:var(--mute);margin:14px 2px 4px;line-height:1.45}.frsum a{color:var(--acc);font-weight:700}.frsum.old{color:var(--warn);font-weight:600}
+.frchips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}.frchips .chip{min-height:38px;padding:6px 12px}.frchips .chip em{font-style:normal;opacity:.75;margin-left:4px}.frchips .chip.on em{opacity:1}
 .frsec{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:18px 0 8px;display:flex;gap:8px}.frsec em{font-style:normal;font-weight:700}
-.frow{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 8px}
-.frow .fh{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15.5px}.frow .fh>span{min-width:0;overflow-wrap:anywhere}
-.frow .cmp{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:10px 0 0;font-size:14px}.frow .cmp b{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.05em;padding-top:2px}
-.frow .cmp .nw{color:var(--acc);font-weight:700}.frow small{display:block;color:var(--mute);font-size:12.5px;margin-top:6px}
-.frow .fa{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.frow .fa a,.frow .fa button{display:inline-flex;align-items:center;min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--acc);font:inherit;font-weight:700;font-size:13.5px;text-decoration:none;cursor:pointer}
-.frow .fa .pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}.frow .fa .dis{margin-left:auto;color:var(--mute)}
+.frow{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--warn);border-radius:14px;padding:12px;margin:0 0 10px}
+.frow.missing{border-left-color:var(--bad)}.frow.new{border-left-color:var(--acc)}.frow.done{border-left-color:var(--line);background:var(--bg)}
+.frow .fh{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}.frow .fh>span{min-width:0;overflow-wrap:anywhere}
+.fk{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:2px 10px;border-radius:999px;margin:8px 0 0}
+.fk.changed{background:var(--warnbg);color:var(--warn)}.fk.missing{background:var(--badbg);color:var(--bad)}.fk.new{background:var(--accbg);color:var(--acc)}
+.diff{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:10px 0 0;font-size:15px;align-items:baseline}
+.diff .dn{color:var(--mute);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.diff s{color:var(--mute)}.diff i{font-style:normal;color:var(--mute);margin:0 6px}.diff b{color:var(--acc);font-weight:800}
+.frow .why{margin:10px 0 0;font-size:14px;line-height:1.4}.frow .why b{font-weight:800}
+.frow small{display:block;color:var(--mute);font-size:12.5px;margin-top:8px;line-height:1.4}.frow small a{color:var(--acc);font-weight:700}
+.fa,.fc .fb{display:flex;flex-wrap:wrap;gap:8px}.fa{margin-top:12px}
+.fa button,.fc .fb button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--acc);font:inherit;font-weight:700;font-size:14.5px;cursor:pointer}
+.fa .pri,.fc .fb .yes{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}.fa .pri.del,.fc.del .fb .yes{background:var(--bad);border-color:var(--bad);color:#fff}
+.fa .alt{margin-left:auto;color:var(--mute)}
+.fc{margin-top:12px;padding:12px;border-radius:12px;background:var(--warnbg);border:1px solid #f5c26b}.fc.del{background:var(--badbg);border-color:var(--bad)}
+.fc p{margin:0 0 10px;font-size:14.5px;font-weight:600;line-height:1.4}
+.fd{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14.5px;font-weight:700;color:var(--acc)}.fd span{flex:1;min-width:0}.fd button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.fe{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--badbg);color:var(--bad);font-size:14px;font-weight:600}
 .frskip{margin:8px 2px 0;border-top:0;padding-top:0;font-size:13px;color:var(--mute)}.frskip summary{font-size:13px;min-height:30px}.frskip div{line-height:1.5;margin-top:4px}.frskip i{font-style:normal;opacity:.8}.frskip small{display:block;margin-top:6px}
 .frnone{text-align:center;color:var(--mute);padding:30px 10px}.frnone b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+#frFoot .fq{flex:1;font-weight:700;font-size:14.5px;align-self:center}
 /* ---- surprise me ---- */
 .toprow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:16px 0 2px}.toprow .tabsrow{margin:0}
 .surbtn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;min-height:44px;padding:0 16px;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer;box-shadow:var(--shadow);white-space:nowrap}
@@ -411,8 +424,8 @@ body.mapmode #surBtn{display:none}
 
 <dialog id="frDlg" aria-labelledby="frTitle"><div class="cwrap">
 <div class="sh"><b id="frTitle">Check offers</b><button type="button" class="x" id="frX" aria-label="Close">✕</button></div>
-<div class="sb" id="frBody"></div>
-<div class="sf"><button type="button" class="btn g" id="frAll">Dismiss all</button><button type="button" class="btn" id="frClose">Done</button></div>
+<div class="sb" id="frBody"></div><div id="frSay" class="vh" role="status" aria-live="polite"></div>
+<div class="sf" id="frFoot"></div>
 </div></dialog>
 
 <dialog id="surDlg" aria-labelledby="surTitle"><div class="cwrap">
@@ -706,7 +719,7 @@ function render(){
   $('list').innerHTML=arr.length?group(arr):`<div class="empty"><b>${filtering?'No matches':'No discounts yet'}</b>${filtering?'Try a different search or category.':'Tap “+ Add”.'}</div>`;
  }
  $('status').textContent=(n=>n+(n===1?' offer':' offers'))(items.filter(inSel).length)+(selIds().length>1?' · '+selIds().length+' cards':'')+(canWrite?'':' · view only')+(navigator.onLine?'':' · offline');
- nearUi();frBar();
+ nearUi();frBar();if($('frDlg').open)frDraw();
  {const n=(FQ?1:0)+(FC?1:0)+(minPct?1:0);$('mapFc').textContent=n||'';}
  if(view==='map')setMt();
  if(io){io.disconnect();const m=$('more');if(m)io.observe(m)}
@@ -723,7 +736,7 @@ function toast(m,act){   /* act: optional {label, fn} – a button such as Undo;
  document.querySelectorAll('.toast').forEach(x=>x.remove());const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');
  const s=document.createElement('span');s.textContent=m;t.appendChild(s);
  if(act){const b=document.createElement('button');b.type='button';b.textContent=act.label;b.onclick=()=>{t.remove();act.fn()};t.appendChild(b)}
- document.body.appendChild(t);setTimeout(()=>t.remove(),act?7000:2600)}
+ (document.querySelector('dialog[open]')||document.body).appendChild(t);setTimeout(()=>t.remove(),act?7000:2600)}   /* a toast inside an open sheet, or it would be hidden behind it */
 
 /* ---------- list interactions ---------- */
 $('dayBar').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;if(b.dataset.d==='all'){dayAll=true}else{sel=+b.dataset.d;dayAll=false}render();
@@ -1046,70 +1059,157 @@ $('cardDlg').addEventListener('change',e=>{
 });
 $('cardDlg').addEventListener('close',unlockScroll);
 
-/* ---------- freshness watcher: differences with the banks' own Lahore deal pages, found by the daily 7 am job (freshness/report), for editors ---------- */
-let frCol=null,frReport=null,frDismissed=new Set();
+/* ---------- review: differences with the banks' own Lahore deal pages (the daily 7 am job → freshness/report), for editors.
+   The bank is the source of truth. Each card shows exactly what differs and acts in place: confirm → write → Undo. The sheet stays open. ---------- */
+let frCol=null,frReport=null,frDismissed=new Set(),frFilter='all',frAllAsk=false,frDoneMs=12000,frWriteMs=12000;   /* how long a finished card stays (for Undo); how long a write may take before it counts as syncing */
+const frUi=new Map(),frTimers=new Map();   /* frUi: finding key → {mode:'confirm'|'busy'|'done'|'error', kind, msg, undo} */
 const frDays=d=>d==null?'':(!d.length||d.length===7)?'every day':d.map(x=>DAYS[x]).join(', ');
 const frDate=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+', '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};
-function frOpen(f){   /* a finding stays open until it is dismissed or the offer has been fixed */
+const frBankDisc=t=>t.disc!=null?t.disc+'%':(t.label||t.title||'');
+const frNorm=x=>String(x||'').toLowerCase().replace(/[^a-z0-9%]+/g,'');
+const capVal=x=>{const m=String(x||'').replace(/,/g,'').match(/(\d+(?:\.\d+)?)/);return m?+m[1]:0};
+const frCapTxt=n=>'PKR '+Number(n).toLocaleString('en-US');
+const frFields=f=>f.fields||[f.field==='days'?'days':f.field==='cap'?'cap':'disc'];   /* reports made before "fields" existed */
+const frOffer=f=>f.offerId?items.find(x=>x.id===f.offerId):null;
+/* what still differs between your offer and the bank's, field by field (empty = the offer already matches) */
+function frDiffs(it,f){
+ const t=f.tk||{},out=[];
+ for(const k of frFields(f)){
+  if(k==='disc'){const to=frBankDisc(t),diff=t.disc!=null?pct(it)!==t.disc:frNorm(it.disc)!==frNorm(to);if(diff&&to)out.push({k,name:'Discount',from:it.disc||'none',to,val:to})}
+  else if(k==='days'){if(t.days!=null&&dk(it.days)!==dk(t.days))out.push({k,name:'Days',from:frDays(it.days),to:frDays(t.days),val:t.days})}
+  else if(k==='cap'){if(t.cap&&capVal(it.cap)!==t.cap)out.push({k,name:'Max discount',from:it.cap||'none',to:frCapTxt(t.cap),val:frCapTxt(t.cap)})}}
+ return out}
+const frHas=f=>items.some(x=>x.card===f.card&&placeKey(mName(x.name))===placeKey(mName(f.name)));
+function frOpen(f){   /* still to do: not hidden by "Keep mine", and the offer doesn't already match */
  if(frDismissed.has(f.key))return false;
- const it=f.offerId&&items.find(x=>x.id===f.offerId);
+ const it=frOffer(f);
  if(f.type==='missing')return !!it;
- if(f.type==='changed'){if(!it)return false;return f.field==='days'?(f.tk.days!=null&&dk(it.days)!==dk(f.tk.days)):pct(it)!==f.tk.disc}
- if(f.type==='new')return !items.some(x=>x.card===f.card&&placeKey(mName(x.name))===placeKey(mName(f.name)));
+ if(f.type==='changed')return !!it&&frDiffs(it,f).length>0;
+ if(f.type==='new')return !frHas(f);
  return false}
 const frCurrent=()=>!!frReport&&frReport.source==='bank-portals';   /* reports from earlier versions of the check are not shown */
-const frList=()=>frCurrent()&&Array.isArray(frReport.findings)?frReport.findings.filter(frOpen):[];
+const frAll=()=>frCurrent()&&Array.isArray(frReport.findings)?frReport.findings:[];
+const frBusy=f=>{const u=frUi.get(f.key);return !!u&&(u.mode==='busy'||u.mode==='done')};
+const frTodo=()=>frAll().filter(f=>frOpen(f)&&!frBusy(f));
+/* cards on the sheet: what is to do, plus cards just acted on (busy / done, so Undo stays in place) */
+function frShown(){
+ return frAll().filter(f=>{const u=frUi.get(f.key);if(u&&(u.mode==='busy'||u.mode==='done'))return true;
+  if(frOpen(f))return true;if(u)frUi.delete(f.key);return false})}   /* a confirm that no longer applies (someone else fixed it) goes away */
 function frBar(){
  const b=$('frBar');if(!canWrite||!frCol||!frReport||!loaded){b.hidden=true;return}
- const n=frList().length;b.hidden=!n;if(!n)return;
+ const n=frTodo().length;b.hidden=!n;if(!n)return;
  const h=`<button type="button" id="frGo">🔔 <b>${n} offer${n>1?'s':''}</b> to check against the banks’ pages<span>Review ›</span></button>`;if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}}
+const frKind=f=>f.type==='changed'?'update':f.type==='missing'?'delete':'add';
+const frPlace=f=>f.type==='new'?mName((f.like&&f.like.name)||f.name):mName((frOffer(f)||{}).name||f.name);
+const frWhat=t=>[frBankDisc(t),t.days!=null?frDays(t.days):'',t.cap?'max '+frCapTxt(t.cap):''].filter(Boolean).join(' · ');
+const frSay=m=>{$('frSay').textContent=m};
+const frUrl=u=>/^https?:\/\//i.test(String(u||''))?String(u):'';   /* the report is data: only web links */
 function frRow(f){
- const it=f.offerId&&items.find(x=>x.id===f.offerId),t=f.tk||{},card=`<b class="ctag" style="--h:${cardHue(f.card)}">${esc(cardOf(f.card).short)}</b>`;
- const appTxt=it?esc(it.disc)+' · '+esc(frDays(it.days)):'';
- const bkTxt=f.tk?esc(t.disc!=null?t.disc+'%':t.title||'')+(t.days!=null?' · '+esc(frDays(t.days)):''):'';
- const extra=[t.title&&t.title!==t.disc+'% off'?'“'+t.title+'”':'',t.cap?'Max PKR '+Number(t.cap).toLocaleString('en-US'):'',t.until?'Bank says valid until '+t.until:''].filter(Boolean).map(esc).join(' · ');
- const bankNm=esc(f.bank||cardOf(f.card).bank||'The bank');
- const miss=f.sameBank&&f.sameBank.length?`${bankNm} lists here only: ${f.sameBank.map(x=>esc(x.card)+(x.disc!=null?' '+esc(x.disc)+'%':'')).join(', ')}`:`${bankNm}’s ${esc(frReport.city||'Lahore')} page has no deals here`;
- const cmp=f.type==='missing'?`<div class="cmp"><b>App</b><span>${appTxt}</span><b>Bank</b><span>${miss}</span></div>`
-  :f.type==='new'?`<div class="cmp"><b>Bank</b><span class="nw">${bkTxt}</span></div>`
-  :`<div class="cmp"><b>App</b><span>${appTxt}</span><b>Bank</b><span class="nw">${bkTxt}</span></div>`;
- const act=f.type==='new'?'Add':f.type==='missing'?'Edit':'Update';
- return `<div class="frow"><div class="fh">${cardLogo(f.name)}<span>${esc(f.name)}</span>${card}</div>${cmp}${extra?`<small>${extra}</small>`:''}<div class="fa"><button type="button" class="pri" data-fr="${esc(f.key)}" data-do="fix">${act}</button>${f.url?`<a href="${esc(f.url)}" target="_blank" rel="noopener">Bank page ↗</a>`:''}<button type="button" class="dis" data-fr="${esc(f.key)}" data-do="dismiss">Dismiss</button></div></div>`}
-function frDraw(){
- const body=$('frBody'),keep=body.scrollTop,r=frReport,L=frList();$('frAll').hidden=!L.length;
- if(!r||!frCurrent()){body.innerHTML='<div class="frnone"><b>'+(r?'Waiting for the next check':'No check has run yet')+'</b>The freshness watcher runs every morning at 7 am and compares the offers with the banks’ own Lahore deal pages.</div>';return}
- const age=(Date.now()-new Date(r.checkedAt))/864e5,city=esc(r.city||'Lahore');
- let html=`<div class="frsum${age>3?' old':''}">${age>3?'⚠️ The last check was '+Math.floor(age)+' days ago – the daily job may be failing (GitHub → Actions → Freshness watcher). ':''}Checked ${esc(frDate(r.checkedAt))} · ${Number(r.placesChecked)||0} places compared with the banks’ own ${city} deal pages${r.pages?' ('+(Number(r.pages.read)||0)+' pages read)':''}. Check the bank's page before changing an offer.</div>`;
- const G=[['Discount changed',f=>f.type==='changed'&&f.field!=='days'],['Days changed',f=>f.type==='changed'&&f.field==='days'],['No longer listed for this card',f=>f.type==='missing'],['New on your cards',f=>f.type==='new']];
- G.forEach(([h,fn])=>{const a=L.filter(fn).sort((x,y)=>((y.sameBank||[]).length>0)-((x.sameBank||[]).length>0));if(a.length)html+=`<div class="frsec">${h} <em>${a.length}</em></div>`+a.map(frRow).join('')});
- if(!L.length)html+='<div class="frnone"><b>All caught up ✅</b>Nothing to check right now.</div>';
+ const u=frUi.get(f.key)||{},it=frOffer(f),t=f.tk||{},kind=frKind(f),ck=esc(cardOf(f.card).short),place=esc(frPlace(f));
+ const head=`<div class="fh">${cardLogo(frPlace(f))}<span>${place}</span><b class="ctag" style="--h:${cardHue(f.card)}">${ck}</b></div>`;
+ const wrap=(cls,inner)=>`<article class="frow ${f.type}${cls}" data-card="${esc(f.key)}" aria-label="${place}, ${ck}">${inner}</article>`;
+ if(u.mode==='done')return wrap(' done',head+`<div class="fd"><span role="status">${esc(u.msg)}</span>${u.undo?`<button type="button" data-fr="${esc(f.key)}" data-do="undo">Undo</button>`:''}</div>`);
+ if(u.mode==='busy')return wrap('',head+`<div class="fd" aria-busy="true"><span>Saving…</span></div>`);
+ let body='';
+ if(f.type==='changed'&&it){
+  body=`<div class="diff">${frDiffs(it,f).map(d=>`<span class="dn">${d.name}</span><span><s>${esc(d.from)}</s><i aria-hidden="true">→</i><b>${esc(d.to)}</b></span>`).join('')}</div>`
+   +(t.title&&frNorm(t.title)!==frNorm(frBankDisc(t)+'off')?`<small>The bank’s wording: “${esc(t.title)}”</small>`:'');
+ }else if(f.type==='missing'&&it){
+  const bn=esc(f.bank||cardOf(f.card).bank||'The bank'),yours=[it.disc,frDays(it.days),it.cap?'max '+it.cap:''].filter(Boolean).map(esc).join(' · ');
+  body=`<p class="why">Your offer: <b>${yours}</b></p><p class="why">${f.sameBank&&f.sameBank.length?`${bn} lists this place only for ${f.sameBank.map(x=>esc(x.card)+(x.label||x.disc!=null?' ('+esc(x.label||x.disc+'%')+')':'')).join(', ')}, not for ${ck}.`:`${bn}’s ${esc((frReport&&frReport.city)||'Lahore')} page has no deals at this place.`}</p>`;
+ }else if(f.type==='new'){
+  const l=f.like||{};
+  body=`<p class="why">The bank offers <b>${esc(frWhat(t))}</b> on ${ck}.</p>`
+   +(t.notes?`<small>${esc(String(t.notes).slice(0,170))}${String(t.notes).length>170?'…':''}</small>`:'')
+   +`<small>${l.city?'Branches are copied from your other offers here.':'No branches will be set.'}</small>`;
+ }
+ const lab={update:'Update',delete:'Delete',add:'Add'}[kind],src=frUrl(f.url)?`<small><a href="${esc(frUrl(f.url))}" target="_blank" rel="noopener">Open the bank’s page ↗</a></small>`:'';
+ let act;
+ if(u.mode==='confirm'){
+  const msg=kind==='update'?`Update ${place} on ${ck} to ${esc(frDiffs(it,f).map(d=>d.name.toLowerCase()+' '+d.to).join(', '))}?`
+   :kind==='delete'?`Delete ${place} on ${ck} (${esc(it.disc)}) for everyone?`:`Add ${esc(frWhat(t))} on ${ck} to ${place}?`;
+  act=`<div class="fc${kind==='delete'?' del':''}" role="group" aria-label="Confirm"><p>${msg}</p><div class="fb"><button type="button" class="yes" data-fr="${esc(f.key)}" data-do="yes">Yes, ${kind}</button><button type="button" data-fr="${esc(f.key)}" data-do="no">Cancel</button></div></div>`;
+ }else act=(u.mode==='error'?`<div class="fe" role="alert">${esc(u.msg)}</div>`:'')+`<div class="fa"><button type="button" class="pri${kind==='delete'?' del':''}" data-fr="${esc(f.key)}" data-do="ask" aria-label="${lab} ${place} on ${ck}">${lab}</button><button type="button" class="alt" data-fr="${esc(f.key)}" data-do="keep">${f.type==='new'?'Not needed':'Keep mine'}</button></div>`;
+ return wrap('',head+body+src+act)}
+function frDraw(want){   /* want: [key, do] to focus afterwards; otherwise the focused button stays focused */
+ const body=$('frBody'),keep=body.scrollTop,a=document.activeElement,was=a&&a.dataset&&a.dataset.fr?[a.dataset.fr,a.dataset.do]:null,r=frReport;
+ if(!r||!frCurrent()){body.innerHTML='<div class="frnone"><b>'+(r?'Waiting for the next check':'No check has run yet')+'</b>The freshness watcher runs every morning at 7 am and compares the offers with the banks’ own Lahore deal pages.</div>';$('frFoot').innerHTML='<button type="button" class="btn" data-fr-close>Done</button>';return}
+ const shown=frShown(),todo=frTodo(),age=(Date.now()-new Date(r.checkedAt))/864e5,city=esc(r.city||'Lahore');
+ const cnt={all:todo.length,changed:todo.filter(f=>f.type==='changed').length,missing:todo.filter(f=>f.type==='missing').length,new:todo.filter(f=>f.type==='new').length};
+ if(frFilter!=='all'&&!cnt[frFilter])frFilter='all';
+ let html=`<div class="frsum${age>3?' old':''}">${age>3?'⚠️ The last check was '+Math.floor(age)+' days ago – the daily job may be failing (GitHub → Actions → Freshness watcher). ':''}<b>${todo.length} to review</b> · checked ${esc(frDate(r.checkedAt))} against the banks’ own ${city} pages (${Number(r.placesChecked)||0} places). The bank is the source of truth; “Keep mine” hides a difference until the bank changes.</div>`;
+ if(cnt.all>0)html+=`<div class="frchips" role="group" aria-label="Show">${[['all','All'],['changed','Update'],['missing','Delete'],['new','Add']].filter(([k])=>k==='all'||cnt[k]).map(([k,l])=>`<button type="button" class="chip${frFilter===k?' on':''}" data-fr-filter="${k}" aria-pressed="${frFilter===k}">${l}<em>${cnt[k]}</em></button>`).join('')}</div>`;
+ if(!todo.length)html+=`<div class="frnone"><b>All caught up ✅</b>${shown.length?'Nothing left to check. Undo is available for a moment.':'Nothing to check right now.'}</div>`;
+ const G=[['changed','Different on the bank’s page'],['missing','Not on the bank’s page'],['new','New on the bank’s page']];
+ G.forEach(([ty,h])=>{if(frFilter!=='all'&&frFilter!==ty)return;const a=shown.filter(f=>f.type===ty).sort((x,y)=>((y.sameBank||[]).length>0)-((x.sameBank||[]).length>0));if(a.length)html+=`<div class="frsec">${h} <em>${a.filter(f=>!frBusy(f)).length}</em></div>`+a.map(frRow).join('')});
  const nf=r.notFound||[];   /* places not in the banks' city lists or search: dropped by the banks, or named differently */
- if(nf.length)html+=`<details class="frskip"${nf.length<=12?' open':''}><summary>${nf.length} place${nf.length>1?'s were':' was'} not found on your banks’ ${city} pages</summary><div>${nf.map(esc).join(', ')}</div><small>Not in the banks’ ${city} lists or their search: the banks may have dropped them in ${city}, or name them differently. These were not compared.</small></details>`;
+ if(nf.length)html+=`<details class="frskip"><summary>${nf.length} place${nf.length>1?'s were':' was'} not found on your banks’ ${city} pages</summary><div>${nf.map(esc).join(', ')}</div><small>Not in the banks’ ${city} lists or their search: the banks may have dropped them in ${city}, or name them differently. These were not compared.</small></details>`;
  const um=(r.cardsUnmatched||[]).map(c=>c.name).filter(Boolean);
  if(um.length)html+=`<div class="frsum">Not compared (card not in the watcher’s card list): ${esc(um.join(', '))}.</div>`;
- body.innerHTML=html;body.scrollTop=keep}
-async function frSaveDismissed(){try{await frCol.doc('dismissed').set({ids:[...frDismissed].slice(-5000)})}catch(e){toast('Couldn’t save: '+(e.message||e))}}
-function frFix(f){
- const it=f.offerId&&items.find(x=>x.id===f.offerId),t=f.tk||{};$('frDlg').close();
- if(f.type==='new'){const l=f.like||{};openForm({name:mName(l.name||f.name),category:l.category||'',city:l.city||'',card:f.card,disc:t.disc!=null?t.disc+'%':'',days:t.days||[],cap:t.cap?'PKR '+Number(t.cap).toLocaleString('en-US'):'',until:''},'Add from the bank');return}
- if(!it){toast('That offer no longer exists');return}
- openForm(it,f.type==='missing'?'Check this offer':'Update from the bank');
- if(f.type==='changed'){
-  if(t.disc!=null&&pct(it)!==t.disc)$('fDisc').value=t.disc+'%';
-  if(t.days!=null){picked.clear();t.days.forEach(d=>picked.add(d));drawPick()}
-  if(t.cap&&!it.cap)$('fCap').value='PKR '+Number(t.cap).toLocaleString('en-US');
-  syncChips()}}
+ body.innerHTML=html;body.scrollTop=keep;
+ $('frFoot').innerHTML=frAllAsk&&todo.length?`<span class="fq">Keep your version of all ${todo.length}?</span><button type="button" class="btn g" data-fr-all="no">Cancel</button><button type="button" class="btn" data-fr-all="yes">Yes, keep all</button>`
+  :`${todo.length>1?'<button type="button" class="btn g" data-fr-all="ask">Keep all mine</button>':''}<button type="button" class="btn" data-fr-close>Done</button>`;
+ const t=want||was;if(t){const el=body.querySelector(`[data-fr="${t[0]}"][data-do="${t[1]}"]`)||(want?null:null);if(el)el.focus()}}
+function frSet(key,st,want){if(st)frUi.set(key,st);else frUi.delete(key);clearTimeout(frTimers.get(key));frDraw(want)}
+function frDone(f,msg,undo){   /* the card stays, compact, with Undo for a while, then goes */
+ frSet(f.key,{mode:'done',kind:frKind(f),msg,undo},[f.key,'undo']);frSay(msg);
+ frTimers.set(f.key,setTimeout(()=>{const u=frUi.get(f.key);if(u&&u.mode==='done'){frUi.delete(f.key);frDraw();renderSoon()}},frDoneMs));renderSoon()}
+const frWrite=fn=>Promise.race([fn().then(()=>'ok'),new Promise(res=>setTimeout(()=>res('slow'),frWriteMs))]);   /* offline writes finish when the connection is back */
+const frErr=e=>{const m=String((e&&e.message)||e||'');return /permission|denied|forbidden|unauthor/i.test(m)?'You have view-only access.':/not.?found|no document/i.test(m)?'That offer no longer exists.':'Couldn’t save: '+m}
+async function frSaveDismissed(){try{await frCol.doc('dismissed').set({ids:[...frDismissed].slice(-5000)});return true}catch(e){toast('Couldn’t save: '+frErr(e));return false}}
+async function frKeep(f){
+ frDismissed.add(f.key);const ok=await frSaveDismissed();
+ if(!ok){frDismissed.delete(f.key);frSet(f.key,{mode:'error',kind:frKind(f),msg:'Couldn’t save that. Try again.'},[f.key,'ask']);return}
+ frDone(f,f.type==='new'?'Skipped':'Kept your version',async()=>{frDismissed.delete(f.key);await frSaveDismissed();frSet(f.key,null,[f.key,'ask']);renderSoon()})}
+async function frRun(f){   /* after the user confirmed */
+ const kind=frKind(f),place=frPlace(f),ck=cardOf(f.card).short,it=frOffer(f);
+ if(!col){frSet(f.key,{mode:'error',kind,msg:'Sign in to make changes.'},[f.key,'ask']);return}
+ frSet(f.key,{mode:'busy',kind});
+ try{
+  if(kind==='update'){
+   if(!it)throw new Error('not found');
+   const ds=frDiffs(it,f);if(!ds.length){frDone(f,'Already up to date');return}
+   const patch={},prev={};ds.forEach(d=>{patch[d.k]=d.val;prev[d.k]=d.k==='days'?it.days.slice():(it[d.k]||'')});
+   const r=await frWrite(()=>col.doc(it.id).update(patch));
+   frDone(f,`Updated ${place} on ${ck}${r==='slow'?' (syncing)':''}`,async()=>{try{await col.doc(it.id).update(prev);frSet(f.key,null,[f.key,'ask']);renderSoon()}catch(e){toast(frErr(e))}});
+  }else if(kind==='delete'){
+   if(!it){frDone(f,'Already deleted');return}
+   const prev=raw.get(it.id),r=await frWrite(()=>col.doc(it.id).delete());
+   frDone(f,`Deleted ${place} on ${ck}${r==='slow'?' (syncing)':''}`,prev?async()=>{try{await col.doc(it.id).set(prev);frSet(f.key,null,[f.key,'ask']);renderSoon()}catch(e){toast(frErr(e))}}:null);
+  }else{
+   if(frHas(f)){frDone(f,'Already added');return}
+   const l=f.like||{},t=f.tk||{},id='rv'+f.key,data={name:mName(l.name||f.name),category:l.category||'',disc:frBankDisc(t),days:(t.days||[]).slice(),cap:t.cap?frCapTxt(t.cap):'',until:'',mode:'',city:l.city||'',notes:S(t.notes),card:f.card};
+   if(myId)data.by=myId;if(frUrl(t.source))data.source=t.source;
+   const r=await frWrite(()=>col.doc(id).set(data));
+   frDone(f,`Added ${place} on ${ck}${r==='slow'?' (syncing)':''}`,async()=>{try{await col.doc(id).delete();frSet(f.key,null,[f.key,'ask']);renderSoon()}catch(e){toast(frErr(e))}});
+  }
+ }catch(e){
+  const m=frErr(e);if(/view-only/.test(m)){canWrite=false;document.body.classList.add('ro');renderSoon()}
+  frSet(f.key,{mode:'error',kind,msg:m},[f.key,'ask']);frSay(m)}}
+const frFind=k=>frAll().find(x=>x.key===k);
+$('frBar').addEventListener('click',e=>{if(e.target.closest('#frGo')){frAllAsk=false;frDraw();lockScroll();$('frDlg').showModal();$('frBody').scrollTop=0}});
+$('frX').onclick=()=>$('frDlg').close();
+$('frDlg').addEventListener('close',()=>{frAllAsk=false;unlockScroll()});
+$('frDlg').addEventListener('click',async e=>{
+ if(e.target===$('frDlg')){$('frDlg').close();return}
+ if(e.target.closest('[data-fr-close]')){$('frDlg').close();return}
+ const fl=e.target.closest('[data-fr-filter]');if(fl){frFilter=fl.dataset.frFilter;frDraw();return}
+ const al=e.target.closest('[data-fr-all]');
+ if(al){const v=al.dataset.frAll;
+  if(v==='ask'){frAllAsk=true;frDraw();return}
+  if(v==='no'){frAllAsk=false;frDraw();return}
+  const L=frTodo();L.forEach(f=>frDismissed.add(f.key));frAllAsk=false;const ok=await frSaveDismissed();
+  if(!ok)L.forEach(f=>frDismissed.delete(f.key));else frSay(L.length+' kept as they are');frDraw();renderSoon();return}
+ const b=e.target.closest('[data-fr]');if(!b)return;const f=frFind(b.dataset.fr);if(!f)return;const d=b.dataset.do,u=frUi.get(f.key)||{};
+ if(u.mode==='busy')return;   /* a second tap while saving does nothing */
+ if(d==='ask'){frSet(f.key,{mode:'confirm',kind:frKind(f)},[f.key,'yes']);return}
+ if(d==='no'){frSet(f.key,null,[f.key,'ask']);return}
+ if(d==='yes'){if(u.mode!=='confirm')return;await frRun(f);return}
+ if(d==='keep'){await frKeep(f);return}
+ if(d==='undo'){if(u.mode==='done'&&u.undo){const fn=u.undo;frSet(f.key,{...u,undo:null});await fn()}return}});
+
 function watchFresh(db){
  try{frCol=db.collection('freshness');frCol.onSnapshot(sn=>{sn.docs.forEach(d=>{const x=d.data()||{};if(d.id==='report')frReport=x;if(d.id==='dismissed')frDismissed=new Set(Array.isArray(x.ids)?x.ids.map(String):[])});renderSoon();if($('frDlg').open)frDraw()},()=>{})}catch(e){}}
-$('frBar').addEventListener('click',e=>{if(e.target.closest('#frGo')){frDraw();lockScroll();$('frDlg').showModal();$('frBody').scrollTop=0}});
-$('frX').onclick=$('frClose').onclick=()=>$('frDlg').close();
-$('frDlg').addEventListener('close',unlockScroll);
-$('frAll').onclick=()=>{const L=frList();if(!L.length||!confirm('Dismiss all '+L.length+' for every editor?'))return;L.forEach(f=>frDismissed.add(f.key));frSaveDismissed();frDraw();renderSoon();toast(L.length+' dismissed')};
-$('frDlg').addEventListener('click',e=>{
- if(e.target===$('frDlg')){$('frDlg').close();return}
- const b=e.target.closest('[data-fr]');if(!b)return;const f=(frReport.findings||[]).find(x=>x.key===b.dataset.fr);if(!f)return;
- if(b.dataset.do==='dismiss'){frDismissed.add(f.key);frSaveDismissed();frDraw();renderSoon();return}
- frFix(f)});
 
 /* ---------- surprise me: a random place with an offer today, favouring bigger discounts and closer places ---------- */
 let surWhat='food',surKm=5,surCur=null,surRolling=0;const surSeen=new Set();
