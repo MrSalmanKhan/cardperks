@@ -97,7 +97,7 @@ const clickAsk=async(p,k)=>{await L.card(p,k).locator('[data-do=ask]').click()};
  st=await L.state(p);A('legacy report: 4 usable cards, unknown/ghost ignored',st.todo===4,st);
  t=await L.text(p,'L2');A('legacy non-% bank deal: wording from the title',L.has(t,'Up to 20% → Up to Rs.10,000/- off'),t);
  t=await L.text(p,'L3');A('legacy sameBank without labels',L.has(t,'PayPak Debit Card (15%)'),t);
- t=await L.text(p,'L4');A('new offer without branches says so',L.has(t,'No branches will be set'),t);
+ t=await L.text(p,'L4');A('legacy new offer (no branch data) says none will be set',L.has(t,'none will be set'),t);
  for(const k of ['L1','L2','L3','L4']){await clickAsk(p,k);await yes(p,k);await p.waitForTimeout(300)}
  st=await L.state(p);A('every legacy finding resolves after its action',st.todo===0,st);
  A('the new offer has no branches/empty strings, not undefined',await p.evaluate(()=>{const o=__store.discounts[Object.keys(__store.discounts).find(k=>k.startsWith('rv'))];return o&&o.city===''&&o.cap===''&&o.notes===''&&!Object.values(o).includes(undefined)}));

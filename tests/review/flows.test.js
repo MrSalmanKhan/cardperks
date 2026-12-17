@@ -13,7 +13,8 @@ const {chromium}=require('playwright');const L=require('./lib.js');const {seed,F
  t=await L.text(p,'c3');A('c3 non-% bank deal shown with the bank wording',L.has(t,'Discount Up to 20% → Up to Rs.10,000/- off'),t);
  t=await L.text(p,'m1');A('m1 delete card: your offer + reason',/Your offer: 45% · Tue · max PKR 3,000/.test(t)&&/no deals at this place/.test(t)&&/Delete/.test(t),t);
  t=await L.text(p,'m2');A('m2 names the cards the bank does list',/lists this place only for PayPak Debit Card \(15%\), not for BOP World/.test(t),t);
- t=await L.text(p,'n1');A('n1 add card: what the bank offers, terms, branches note',/The bank offers 30% · max PKR 5,000 on HBL Platinum/.test(t)&&/Not combinable/.test(t)&&/Branches are copied/.test(t)&&/Add/.test(t),t);
+ t=await L.text(p,'n1');A('n1 add card: what the bank offers, terms, the bank\'s branches for this deal',L.has(t,'The bank offers 30% · max PKR 5,000 on HBL Platinum')&&/Not combinable/.test(t)&&L.has(t,'Branches (from the bank): DHA Phase 4, Gulberg')&&/Add/.test(t),t);
+ t=await L.text(p,'n2');A('n2: bank lists no branches → none will be set, nothing copied from other offers',L.has(t,'The bank lists no branches for this offer, so none will be set')&&!L.has(t,'copied'),t);
  A('every card links to the bank page',(await p.$$eval('.frow a',a=>a.length))===8);
 
  console.log('## C. update: confirm → write → undo (all three fields)');
@@ -58,8 +59,11 @@ const {chromium}=require('playwright');const L=require('./lib.js');const {seed,F
  await L.card(p,'n1').locator('[data-do=yes]').dblclick();await p.waitForTimeout(500);   // double tap
  w=await L.writes(p);const adds=w.filter(x=>x[0]==='set'&&x[1]==='discounts'&&x[2]==='rvn1');A('double tap adds once',adds.length===1,w.length);
  const nd=await L.doc(p,'discounts','rvn1');
- A('new offer has the bank data and the app’s own name/branches',nd&&nd.name==='Dumpukht'&&nd.category==='Restaurant'&&nd.disc==='30%'&&nd.cap==='PKR 5,000'&&nd.card==='hbl-plat'&&nd.city.includes('cleaned by hand')&&nd.notes==='Not combinable with other offers'&&nd.until===''&&nd.source.includes('hbl-web')&&nd.by,nd);
+ A('new offer has the bank data and the app’s own name/branches',nd&&nd.name==='Dumpukht'&&nd.category==='Restaurant'&&nd.disc==='30%'&&nd.cap==='PKR 5,000'&&nd.card==='hbl-plat'&&nd.city==='Branches: DHA Phase 4 (Main Blvd, cleaned by hand); Gulberg Lahore Branch (Bank street address)'&&nd.notes==='Not combinable with other offers'&&nd.until===''&&nd.source.includes('hbl-web')&&nd.by,nd);
  A('days empty = every day',nd&&Array.isArray(nd.days)&&nd.days.length===0);
+ await L.card(p,'n2').locator('[data-do=ask]').click();await L.card(p,'n2').locator('[data-do=yes]').click();await p.waitForTimeout(400);
+ const nd2=await L.doc(p,'discounts','rvn2');A('an offer the bank gives no branches for is added with none (not Liberty Market from the other offer)',nd2&&nd2.city==='',nd2&&nd2.city);
+ await L.card(p,'n2').locator('[data-do=undo]').click();await p.waitForTimeout(300);
  A('add resolved: appears in the app’s list',await p.evaluate(()=>items.some(i=>i.id==='rvn1')));
  await L.card(p,'n1').locator('[data-do=undo]').click();await p.waitForTimeout(400);A('undo removes the added offer',await L.doc(p,'discounts','rvn1')===null);
 

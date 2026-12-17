@@ -7,7 +7,7 @@
 //   3. each place's page is read on the banks the app has offers from there, and on the app's other banks that list it.
 import {readFileSync, appendFileSync} from 'node:fs';
 import {db as openDb, fail} from './firebase.mjs';
-import {appOffer, placeKey, merchantName, placeIndex, findPlaces, portalOffers, PORTALS, bankOfProduct, compare} from './lib.mjs';
+import {branchesText, fkey, appOffer, placeKey, merchantName, placeIndex, findPlaces, portalOffers, PORTALS, bankOfProduct, compare} from './lib.mjs';
 import {openPortals} from './portal.mjs';
 
 const CITY = process.env.CITY || 'Lahore';
@@ -91,7 +91,6 @@ for (const v of plan) {
   if (pg.checked.size) pages.set(v.k, pg);
   if (visits % 100 < v.banks.length * v.refs.length && visits >= 100) console.log(`${mins()} min: ${visits} pages read (${JSON.stringify(stat)})`);
 }
-await portals.close();
 
 /* ---- sanity checks: never replace a good report with a broken one ---- */
 if (!pages.size) fail('No bank pages could be read. Nothing was saved.');
@@ -100,6 +99,18 @@ if (stat.deals < (stat.deals + stat.none) * 0.4) fail(`Only ${stat.deals} of ${s
 
 /* ---- compare and save ---- */
 const findings = compare(offers, cardMap, pages);
+/* a new offer lists only the branches the bank gives for THAT deal (another card's deal may cover other branches) */
+{ const cache = new Map();
+  for (const f of findings.filter(x => x.type === 'new')) {
+    const m = String(f.url).match(/^https:\/\/([a-z-]+)\.peekaboo\.guru\/[^/]+\/detail\/(\d+)\/([^/?#]+)/);
+    if (!m) { f.tk.branches = ''; continue }
+    if (!cache.has(f.url)) { await sleep(DELAY); const r = await portals.deals(m[1], m[2], m[3], {branches: true}); cache.set(f.url, r.status === 'deals' ? r.branches : null) }
+    const all = cache.get(f.url), want = new Set(f.tk.branchIds || []);
+    f.tk.branches = all ? branchesText(all.filter(b => !want.size || want.has(b.id)), f.like && f.like.city) : '';
+    f.tk.branchesKnown = !!all;
+    f.key = fkey(f);
+  } }
+await portals.close();
 const count = t => findings.filter(f => f.type === t).length;
 const report = {checkedAt: new Date().toISOString(), source: 'bank-portals', city: CITY, placesChecked: pages.size, placesTotal: places.size,
   pages: {read: stat.deals + stat.none, withDeals: stat.deals, noDeals: stat.none, failed: stat.error}, banks: Object.fromEntries(banks.map(b => [b, lists[b].size])),
