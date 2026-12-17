@@ -37,6 +37,10 @@ export async function openReader({city = 'Lahore', hosts, mode = process.env.REA
       if (can(host)) { const r = await D.deals(host, id, name, opts); if (r.status !== 'error') { stats.direct++; return r } stats.fallback++ }
       return (await getBrowser()).deals(host, id, name, opts);
     },
+    async listCard(host, typeId, url) {
+      if (can(host)) { const r = await D.listCard(host, typeId); if (r !== 'error' && r.size) { stats.direct++; return r } stats.fallback++ }
+      return (await getBrowser()).collect(url);
+    },
     async search(host, q) {
       if (can(host)) { const r = await D.search(host, q); if (r !== 'error') { stats.direct++; return r } stats.fallback++ }
       return (await getBrowser()).search(host, q);

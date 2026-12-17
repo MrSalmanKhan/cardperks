@@ -38,14 +38,16 @@ if (cmd === 'plan') {
     const w = ' ' + String(n).toLowerCase().replace(/[’'`]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
     return appWords.filter(p => p.w.trim().length >= 4 && w.startsWith(p.w)).sort((a, b) => b.w.length - a.w.length)[0] || null;
   };
-  const {openPortals} = await import('./portal.mjs');
-  const P = await openPortals({city: CITY});
-  const list = await P.collect(LIST_URL);
+  const {openReader} = await import('./reader.mjs');
+  const P = await openReader({city: CITY, hosts: [host]});
+  const typeId = new URL(LIST_URL).searchParams.get('associationTypeId') || process.env.CARD_TYPE_ID;
+  if (!typeId) { await P.close(); console.error('The list address needs associationTypeId=<card id> (or set CARD_TYPE_ID).'); process.exit(1) }
+  const list = await P.listCard(host, typeId, LIST_URL);
   if (list === 'error' || !list.size) { await P.close(); console.error('The card list could not be read.'); process.exit(1) }
   console.log(`${list.size} places on the ${CARD_NAME} ${CITY} list`);
   const planned = new Map(), skipped = [], failed = [], geo = {};
   for (const [id, ent] of list) {
-    await sleep(1500);
+    await sleep(P.pace);
     const r = await P.deals(host, id, ent.slug, {branches: true});
     if (r.status === 'error') { failed.push(ent.name); continue }
     const mine = (r.deals || []).filter(d => (d.associations || []).some(a => norm(a.name) === norm(CARD_NAME)));
