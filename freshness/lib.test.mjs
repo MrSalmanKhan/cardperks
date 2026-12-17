@@ -1,7 +1,7 @@
 // Unit tests for the freshness watcher helpers:  npm test   (in this folder)
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {placeKey,infoKey,instagramHandle,branchesText,branchText,appOffer,category,categoryFromText,isOnline,terms,nameKeys,placeIndex,findPlaces,parseDays,daysKey,appDisc,bankOfProduct,portalOffers,compare,fkey,capNumber} from './lib.mjs';
+import {placeKey,infoKey,instagramHandle,branchesText,branchText,appOffer,category,categoryFromText,isOnline,terms,scopeOf,withScope,scopes,nameKeys,placeIndex,findPlaces,parseDays,daysKey,appDisc,bankOfProduct,portalOffers,compare,fkey,capNumber} from './lib.mjs';
 
 test('app place names find the portal places',()=>{
  const ix=placeIndex([[74446,{name:'Pizza Hut Pakistan',slug:'pizza-hut-pakistan'}],[282,{name:"Hardee's",slug:'hardee-s'}],[1,{name:'Charles & Keith',slug:'charles-keith'}],
@@ -83,8 +83,8 @@ test('compare: caps, and a bank deal that is not a percentage',()=>{
 });
 test('the loader keeps every compared field (a missing cap once flagged 94 false alerts)',()=>{
  const o=appOffer('x',{name:'Ranchers',card:'bop-world',disc:'50%',days:[1],cap:'PKR 6,000 per transaction',category:'Restaurant',city:'Branches: Johar Town',extra:'ignored'});
- assert.deepEqual(o,{id:'x',name:'Ranchers',card:'bop-world',disc:'50%',days:[1],cap:'PKR 6,000 per transaction',category:'Restaurant',city:'Branches: Johar Town'});
- assert.deepEqual(appOffer('y',{name:'A'}),{id:'y',name:'A',card:'bop-world',disc:'',days:[],cap:'',category:'',city:''});
+ assert.deepEqual(o,{id:'x',name:'Ranchers',card:'bop-world',disc:'50%',days:[1],cap:'PKR 6,000 per transaction',category:'Restaurant',city:'Branches: Johar Town',notes:''});
+ assert.deepEqual(appOffer('y',{name:'A'}),{id:'y',name:'A',card:'bop-world',disc:'',days:[],cap:'',category:'',city:'',notes:''});
  const pages=page([['Bank of Punjab',BOP,[{title:'50% off',percentageValue:50,description:'Max Discount cap PKR 6,000/-',associations:[{name:'Mastercard World Credit Card'}]}]]]);
  assert.equal(compare([appOffer('a',{name:'X',card:'bop-world',disc:'50%',cap:'PKR 6,000 per transaction'})],MAP,pages).filter(x=>x.type==='changed').length,0,'a matching cap through the loader gives no finding');
 });
@@ -132,4 +132,29 @@ test('import: category from the name and terms when tags don\'t say; online deal
  assert.equal(categoryFromText('Millennium Hotels and Resorts','Stay 3 nights'),'Hotel');assert.equal(categoryFromText('Trip.com','Use Promo Code'),'Travel');assert.equal(categoryFromText('Salin Care','International Consultation'),'Health');
  assert.equal(categoryFromText('Lafanzo','Offer valid online only; Please visit https://www.lafanzo.com'),'Retail');assert.equal(categoryFromText('DynamicNord Pakistan','25% off'),'Other');
  assert.ok(isOnline('Lafanzo','Offer valid online only'));assert.ok(isOnline('Booking.com',''));assert.ok(!isOnline('Emirates','Valid at sales offices'));
+});
+
+test('scopeOf: what a deal title says the offer applies to',()=>{
+ assert.equal(scopeOf('FLAT 50% off on Room Rack Rates'),'Room Rack Rates');
+ assert.equal(scopeOf('25% off on Restaurants'),'Restaurants');
+ assert.equal(scopeOf('Up to Rs.10,000/- off on Membership Fee'),'Membership Fee');
+ assert.equal(scopeOf('Buy 1 Get 1 Free on Pizzas'),'Pizzas');
+ assert.equal(scopeOf('20% off on Dine-in on Every Tuesday & Thursday'),'Dine-in');   /* days are not a scope */
+ for(const t of ['50% off on Every Monday, Tuesday & Wednesday','40% off Everyday','15% off on Monday to Thursday','25% off on Every Monday to Friday.','30% off on Total Bill','30% off on All Services','Get 20% off at Outplay','20% off (Saudia Arabia)','',null])assert.equal(scopeOf(t),'',String(t));
+});
+test('withScope: scope first, never twice, never when the notes already say it',()=>{
+ assert.equal(withScope('Not combinable with other offers','Restaurants'),'Applies to Restaurants; Not combinable with other offers');
+ assert.equal(withScope('','Restaurants'),'Applies to Restaurants');
+ assert.equal(withScope('Applies to Restaurants; x','Restaurants'),'Applies to Restaurants; x');
+ assert.equal(withScope('Valid on Gym only','Gym'),'Valid on Gym only');
+ assert.equal(withScope('x',''),'x');
+});
+test('scopes: matches by card and discount, never guesses',()=>{
+ const T=(title,disc,extra={})=>({product:'Meezan Bank World',title,disc,days:null,cap:null,...extra});
+ const pages=new Map([['royalswiss',{slug:'r',checked:new Set(['Meezan Bank']),offers:[T('FLAT 50% off on Room Rack Rates',50),T('25% off on Restaurants',25,{cap:3000}),T('FLAT 20% off on Other Services',20)]}],
+  ['twin',{slug:'t',checked:new Set(['Meezan Bank']),offers:[T('20% off on Lunch',20),T('20% off on Dinner',20)]}],
+  ['unread',{slug:'u',checked:new Set(),offers:[T('20% off on Lunch',20)]}]]);
+ const o=(id,name,disc,extra={})=>({id,name,card:'c',disc,days:[],cap:'',...extra});
+ const r=scopes([o('a','Royal Swiss','50%'),o('b','Royal Swiss','25%',{cap:'PKR 3,000'}),o('c','Royal Swiss','30%'),o('d','Twin','20%'),o('e','Unread','20%')],{c:'Meezan Bank World'},pages);
+ assert.deepEqual(r,{a:'Room Rack Rates',b:'Restaurants'});   /* c: no deal at 30%; d: two equal deals disagree; e: the bank's page was not read */
 });

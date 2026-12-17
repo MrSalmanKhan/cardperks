@@ -8,7 +8,7 @@
 // Settings for plan (env): LIST_URL (the card's list on the portal), BANK ("Meezan Bank"), CARD_NAME (as the portal names
 // it), APP_CARD (app card id), APP_CARD_NAME, APP_CARD_SHORT, APP_CARD_KIND (Debit/Credit), CITY (default Lahore).
 import {readFileSync, writeFileSync} from 'node:fs';
-import {norm, placeKey, merchantName, nameKeys, parseDays, category, categoryFromText, isOnline, terms, branchText} from './lib.mjs';
+import {norm, placeKey, merchantName, nameKeys, parseDays, category, categoryFromText, isOnline, terms, branchText, scopeOf, withScope} from './lib.mjs';
 
 const [cmd, file] = process.argv.slice(2);
 if (!['plan', 'apply'].includes(cmd) || !file) { console.error('usage: node import-card.mjs plan|apply <plan.json>'); process.exit(1) }
@@ -60,7 +60,7 @@ if (cmd === 'plan') {
       const brs = r.branches.filter(b => !want || !want.size || want.has(b.id));
       const days = parseDays(d.title) || [], cap = (String(d.description || '').match(/\bcap(?:ped)?\b[^0-9\n]{0,25}?([\d,]{3,})/i) || String(d.description || '').match(/\bmax(?:imum)?\.?\s+discount\b[^0-9\n]{0,25}?([\d,]{3,})/i) || [])[1];
       const end = String(d.endDate || '').slice(0, 10), disc = d.percentageValue > 0 ? d.percentageValue + '%' : String(d.title || '').replace(/\s+on\s+.*$/i, '').trim();
-      const notes = terms(d.description);
+      const notes = withScope(terms(d.description), scopeOf(d.title));   /* "Applies to Room Rack Rates" comes first */
       const data = {name, category: cat, disc, days, cap: cap ? 'PKR ' + Number(cap.replace(/,/g, '')).toLocaleString('en-US') : '', until: /^20[2-8]\d-\d\d-\d\d$/.test(end) ? end : '', mode: !brs.length && isOnline(name, d.description) ? 'Online' : '',
         city: brs.length ? 'Branches: ' + brs.map(branchText).join('; ') : '', notes, card: APP_CARD, source: r.url};
       const dupKey = [placeKey(merchantName(name)), disc, days.join(',')].join('|'), prev = planned.get(dupKey);

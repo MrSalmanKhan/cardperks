@@ -160,6 +160,7 @@ body.lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .orow>summary::-webkit-details-marker{display:none}
 .orow .oinfo{flex:1;min-width:0;display:flex;flex-direction:column;font-size:13.5px;font-weight:600;line-height:1.3}
 .orow .oinfo small{color:var(--mute);font-weight:500;font-size:12.5px}
+.orow .oinfo small.sc{color:var(--ink);font-weight:700;overflow-wrap:anywhere}
 .orow .odisc{font-weight:800;font-size:17px;white-space:nowrap}
 .orow.best .odisc{color:var(--acc)}.orow.best{background:linear-gradient(90deg,#0f8a4f14,transparent);border-radius:10px}
 .orow .obody{padding:2px 2px 12px}.orow .obody .by{font-size:12.5px;color:var(--mute);margin:4px 0}
@@ -512,12 +513,13 @@ const byAll=(a,b)=>{const t=todayIdx();return (onDay(b,t)-onDay(a,t))||pct(b)-pc
 const byPct=(a,b)=>pct(b)-pct(a)||capNum(b)-capNum(a)||a.name.localeCompare(b.name);
 const azCmp=(a,b)=>a.name.localeCompare(b.name)||pct(b)-pct(a);
 const SORT_LABEL={near:'Nearest first',az:'A–Z'};
+const scopeOfOffer=i=>{const m=String(i.notes||'').match(/^\s*Applies to ([^;]+)/i);return m?m[1].trim():''};   /* what the offer applies to: the notes' first bullet "Applies to …" */
 const bullets=t=>String(t||'').split(/\.\s+|;\s+/).map(s=>s.trim().replace(/\.$/,'')).filter(Boolean);
 const DROP=/not shown|not captured|approximate|exact date|expires? in|offer expires|bin\s*523819|world credit card|valid days|cut off|street address|refuse or cancel|may withdraw|withdraw or change|covid|t&cs|cash transaction|available at \d+/i;
 function terms(t){
  const seen=new Set(),out=[];
  bullets(t).forEach(x=>{
-  if(DROP.test(x))return;
+  if(DROP.test(x)||/^applies to /i.test(x))return;   /* the scope is shown on its own line */
   const add=y=>{const k=y.toLowerCase();if(!seen.has(k)){seen.add(k);out.push(y)}};
   if(/^not (combinable|valid) with other/i.test(x)){add('Not combinable with other offers');if(/group|event|part(y|ies)/i.test(x))add('Not valid for group discounts or special events');return}
   add(x)});
@@ -571,7 +573,7 @@ function card(i){
  return `<article class="card t${t} ${all?'ev':'od'}"><div class="dtag ${all?'ev':'od'}">${all?'🔁 Every day':'📌 '+esc(i.days.map(d=>DAYS[d]).join(' · '))+' only'+(i.days.includes(todayIdx())?' <b class="tn">Today</b>':'')}</div>
  <div class="top"><div><div class="cat">${esc(i.category||'Offer')}${selIds().length>1?`<b class="ctag" style="--h:${cardHue(i.card)}">${esc(cardOf(i.card).short)}</b>`:''}</div><div class="name">${cardLogo(i.name)}<span>${esc(i.name)}</span></div>${nearLine(i)}</div><div class="big${t?'':' txt'}">${esc(i.disc)}${t?'<small>off</small>':''}</div></div>
  <div class="dots ${all?'all':''}" role="img" aria-label="${all?'Valid every day':'Valid on '+esc(dayTxt)}">${dots}</div><div class="meta">${all?'Valid every day':'Valid on '+esc(dayTxt)}</div>
- <div class="info">${row('💰',i.cap?'Max discount '+i.cap:'')}${row('🍽️',i.mode)}${i.by?row('👤','Added by '+(names[i.by]||'…')):''}</div>
+ <div class="info">${row('🎯',scopeOfOffer(i))}${row('💰',i.cap?'Max discount '+i.cap:'')}${row('🍽️',i.mode)}${i.by?row('👤','Added by '+(names[i.by]||'…')):''}</div>
  ${badge}${det}
  <div class="acts"><button data-act="edit" data-id="${esc(i.id)}">Edit</button><button data-act="del" data-id="${esc(i.id)}" class="${armed?'danger':''}">${armed?'Tap again to delete':'Delete'}</button>${igLink(i.name)}<button type="button" class="ic shr" data-act="share" data-id="${esc(i.id)}" aria-label="Share ${esc(i.name)}" title="Share">${SHARE_SVG}</button></div></article>`;
 }
@@ -682,7 +684,7 @@ function gcard(arr){
  const tag=allEv?'🔁 Every day':noneEv?'📌 '+ud.map(d=>DAYS[d]).join(' · ')+' only':'📌 Days vary by card';
  const differ=rows.some(i=>pct(i)!==pct(best));
  const rowHtml=rows.map((i,n)=>{const dl=daysLeft(i),soon=dl!==null&&dl<=10;
-  return `<details class="orow${differ&&n===0?' best':''}" data-id="${esc(i.id)}"${openIds.has(i.id)?' open':''}><summary><b class="ctag" style="--h:${cardHue(i.card)}">${esc(cardOf(i.card).short)}</b><span class="oinfo"><span>${esc(daysShort(i))}${!allDays(i)&&i.days.includes(td)?' <b class="tn">Today</b>':''}${soon?' ⏳':''}</span>${i.cap?`<small>${esc(capShort(i.cap))}</small>`:''}</span><span class="odisc">${esc(i.disc)}</span></summary><div class="obody">${offerBody(i)}</div></details>`}).join('');
+  return `<details class="orow${differ&&n===0?' best':''}" data-id="${esc(i.id)}"${openIds.has(i.id)?' open':''}><summary><b class="ctag" style="--h:${cardHue(i.card)}">${esc(cardOf(i.card).short)}</b><span class="oinfo"><span>${esc(daysShort(i))}${!allDays(i)&&i.days.includes(td)?' <b class="tn">Today</b>':''}${soon?' ⏳':''}</span>${scopeOfOffer(i)?`<small class="sc">${esc(scopeOfOffer(i))}</small>`:''}${i.cap?`<small>${esc(capShort(i.cap))}</small>`:''}</span><span class="odisc">${esc(i.disc)}</span></summary><div class="obody">${offerBody(i)}</div></details>`}).join('');
  return `<article class="card gcard t${t} ${allEv?'ev':'od'}"><div class="dtag ${allEv?'ev':'od'}">${tag}${isToday?' <b class="tn">Today</b>':''}</div>
  <div class="top"><div><div class="cat">${esc(best.category||'Offer')}<b class="ctag n">${rows.length} cards</b></div><div class="name">${cardLogo(best.name)}<span>${esc(best.name)}</span></div>${nearLineG(rows)}</div><div class="big${t?'':' txt'}">${esc(best.disc)}${t?'<small>'+(differ?'best':'off')+'</small>':''}</div></div>
  ${bestLine(rows)}<div class="orows">${rowHtml}</div><div class="gsh">${igLink(best.name)}<button type="button" class="ic" data-act="shareg" data-name="${esc(best.name)}" aria-label="Share ${esc(best.name)}" title="Share this place">${SHARE_SVG}</button></div></article>`;

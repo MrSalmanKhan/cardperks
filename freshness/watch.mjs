@@ -7,7 +7,7 @@
 //   3. each place's page is read on the banks the app has offers from there, and on the app's other banks that list it.
 import {readFileSync, appendFileSync} from 'node:fs';
 import {db as openDb, fail} from './firebase.mjs';
-import {branchesText, fkey, appOffer, placeKey, merchantName, placeIndex, findPlaces, portalOffers, PORTALS, bankOfProduct, compare} from './lib.mjs';
+import {branchesText, fkey, appOffer, scopes, withScope, placeKey, merchantName, placeIndex, findPlaces, portalOffers, PORTALS, bankOfProduct, compare} from './lib.mjs';
 import {openReader} from './reader.mjs';
 
 const CITY = process.env.CITY || 'Lahore';
@@ -124,6 +124,14 @@ const findings = compare(offers, cardMap, pages);
     f.tk.branchesKnown = !!all;
     f.key = fkey(f);
   } }
+/* what each offer applies to ("Applies to Room Rack Rates"), from the matching bank deal; written only when this run is asked to (APPLY_SCOPE=1) */
+const scopeOf = scopes(offers, cardMap, pages), byId = new Map(offers.map(o => [o.id, o]));
+const scopeChanges = Object.entries(scopeOf).map(([id, sc]) => ({id, notes: withScope(byId.get(id).notes, sc)})).filter(c => c.notes !== byId.get(c.id).notes);
+if (process.env.APPLY_SCOPE === '1' && scopeChanges.length) {
+  for (let i = 0; i < scopeChanges.length; i += 400) { const b = db.batch(); for (const c of scopeChanges.slice(i, i + 400)) b.update(db.collection('discounts').doc(c.id), {notes: c.notes}); await b.commit() }
+}
+console.log(`scope: ${Object.keys(scopeOf).length} offers have a clear scope; ${scopeChanges.length} notes ${process.env.APPLY_SCOPE === '1' ? 'updated' : 'would be updated (APPLY_SCOPE=1 writes them)'}`);
+for (const c of scopeChanges.slice(0, 25)) console.log(`  scope: ${byId.get(c.id).name} (${c.id}) -> ${scopeOf[c.id]}`);
 await portals.close();
 const count = t => findings.filter(f => f.type === t).length;
 const report = {checkedAt: new Date().toISOString(), source: 'bank-portals', city: CITY, placesChecked: pages.size, placesTotal: places.size,
