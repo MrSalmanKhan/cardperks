@@ -26,7 +26,7 @@ jobs:
         run: |
           case "$PLAN" in freshness/imports/*.json) ;; *) echo "::error::The plan must be a file under freshness/imports/"; exit 1;; esac
           [ -f "$PLAN" ] || { echo "::error::$PLAN does not exist on this branch"; exit 1; }
-      - run: npm install --no-audit --no-fund --omit=optional
+      - run: npm install --no-audit --no-fund
         working-directory: freshness
       - name: Add to Firestore
         working-directory: freshness
