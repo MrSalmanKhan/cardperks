@@ -1,7 +1,7 @@
 // Unit tests for the freshness watcher helpers:  npm test   (in this folder)
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {appOffer,category,categoryFromText,isOnline,terms,nameKeys,placeIndex,findPlaces,parseDays,daysKey,appDisc,bankOfProduct,portalOffers,compare,fkey,capNumber} from './lib.mjs';
+import {branchesText,branchText,appOffer,category,categoryFromText,isOnline,terms,nameKeys,placeIndex,findPlaces,parseDays,daysKey,appDisc,bankOfProduct,portalOffers,compare,fkey,capNumber} from './lib.mjs';
 
 test('app place names find the portal places',()=>{
  const ix=placeIndex([[74446,{name:'Pizza Hut Pakistan',slug:'pizza-hut-pakistan'}],[282,{name:"Hardee's",slug:'hardee-s'}],[1,{name:'Charles & Keith',slug:'charles-keith'}],
@@ -30,7 +30,7 @@ test('banks and portal deals',()=>{
  const o=portalOffers('Bank of Punjab',[{title:'50% off on Every Monday, Tuesday & Wednesday',percentageValue:50,endDate:'2026-12-31T23:59:00',description:'* Max Discount cap PKR 3,000/-\n* Dining only',associations:[{name:'Mastercard World Credit Card'}]},
   {title:'40% off',percentageValue:40,endDate:'2027-01-31T00:00:00',description:'Maximum discount Rs. 2,500 per transaction',associations:[{name:'Mastercard World Debit Card'},{name:'Mastercard Taqwa World Islamic Debit Card'}]},
   {title:'Buy 1 Get 1 Free',percentageValue:0,associations:[{name:'PayPak Debit Card'}]}],u);
- assert.equal(o.length,4);assert.deepEqual(o[0],{bank:'Bank of Punjab',product:'Bank of Punjab Mastercard World Credit Card',disc:50,label:'50%',title:'50% off on Every Monday, Tuesday & Wednesday',until:'2026-12-31',cap:3000,days:[0,1,2],notes:'Dining only',source:u});
+ assert.equal(o.length,4);assert.deepEqual(o[0],{bank:'Bank of Punjab',product:'Bank of Punjab Mastercard World Credit Card',disc:50,label:'50%',title:'50% off on Every Monday, Tuesday & Wednesday',until:'2026-12-31',cap:3000,days:[0,1,2],notes:'Dining only',branchIds:[],source:u});
  assert.equal(portalOffers('Askari Bank',[{title:'Up to Rs.10,000/- off on Membership Fee',percentageValue:0,associations:[{name:'X'}]}],u)[0].label,'Up to Rs.10,000/- off');
  assert.equal(o[1].cap,2500);assert.equal(o[2].product,'Bank of Punjab Mastercard Taqwa World Islamic Debit Card');assert.equal(o[3].disc,null);
 });
@@ -80,6 +80,14 @@ test('the loader keeps every compared field (a missing cap once flagged 94 false
  assert.deepEqual(appOffer('y',{name:'A'}),{id:'y',name:'A',card:'bop-world',disc:'',days:[],cap:'',category:'',city:''});
  const pages=page([['Bank of Punjab',BOP,[{title:'50% off',percentageValue:50,description:'Max Discount cap PKR 6,000/-',associations:[{name:'Mastercard World Credit Card'}]}]]]);
  assert.equal(compare([appOffer('a',{name:'X',card:'bop-world',disc:'50%',cap:'PKR 6,000 per transaction'})],MAP,pages).filter(x=>x.type==='changed').length,0,'a matching cap through the loader gives no finding');
+});
+test('an added offer lists the bank\'s branches for that deal, keeping the app\'s cleaned addresses',()=>{
+ const bank=[{name:'DHA Phase 4 Lahore Branch',address:'Plot 5 messy, DHA'},{name:'Gulberg Lahore Branch',address:'Bank street, Gulberg'}];
+ assert.equal(branchesText(bank,''),'Branches: DHA Phase 4 Lahore Branch (Plot 5 messy, DHA); Gulberg Lahore Branch (Bank street, Gulberg)');
+ assert.equal(branchesText(bank,'Branches: DHA Phase 4 Lahore Branch (Main Blvd, cleaned by hand); Liberty (not on this deal)'),'Branches: DHA Phase 4 Lahore Branch (Main Blvd, cleaned by hand); Gulberg Lahore Branch (Bank street, Gulberg)','same branch → the app\'s text; a branch the deal does not cover is never added');
+ assert.equal(branchesText([],'Branches: Liberty'),'');assert.equal(branchText({name:'A;(B)',address:'C (D)'}),'A B (C D)');
+ const o=portalOffers('Bank of Punjab',[{title:'30%',percentageValue:30,targetBranches:{'11':'A','12':'B'},associations:[{name:'Mastercard World Credit Card'}]}],'u');
+ assert.deepEqual(o[0].branchIds,['11','12']);assert.deepEqual(portalOffers('Bank of Punjab',[{title:'30%',percentageValue:30,associations:[{name:'X'}]}],'u')[0].branchIds,[]);
 });
 test('Buy 1 Get 1 matches a B1G1 or 50% deal',()=>{
  const pages=page([['Bank of Punjab',BOP,[{title:'Buy 1 Get 1 Free',percentageValue:0,associations:[{name:'Mastercard World Credit Card'}]}]]]);

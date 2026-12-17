@@ -19,8 +19,8 @@ const F=[
  {key:'m1',type:'missing',offerId:'o4',card:'bop-world',name:'Speed Sports',place:'speed',url:BU,via:'bank',bank:'Bank of Punjab',sameBank:[]},
  {key:'m2',type:'missing',offerId:'o5',card:'bop-world',name:"Burger O'Clock",place:'burger',url:BU,via:'bank',bank:'Bank of Punjab',sameBank:[{card:'PayPak Debit Card',disc:15,label:'15%'}]},
  {key:'m3',type:'missing',offerId:'o6',card:'bop-world',name:'Mocca',place:'mocca',url:BU,via:'bank',bank:'Bank of Punjab',sameBank:[]},
- {key:'n1',type:'new',card:'hbl-plat',name:'Dumpukht',place:'dumpukht',url:HU,via:'bank',tk:{disc:30,label:'30%',days:null,cap:5000,title:'30% off',notes:'Not combinable with other offers',source:HU},like:{name:'Dumpukht',category:'Restaurant',city:'Branches: DHA Phase 4 (Main Blvd, cleaned by hand)'}},
- {key:'n2',type:'new',card:'askari-sig',name:'Liberty Books',place:'liberty',url:AU,via:'bank',tk:{disc:40,label:'40%',days:[],cap:null,title:'40% off',notes:'',source:AU},like:{name:'Liberty Books',category:'Retail',city:'Branches: Liberty Market'}},
+ {key:'n1',type:'new',card:'hbl-plat',name:'Dumpukht',place:'dumpukht',url:HU,via:'bank',tk:{disc:30,label:'30%',days:null,cap:5000,title:'30% off',notes:'Not combinable with other offers',branches:'Branches: DHA Phase 4 (Main Blvd, cleaned by hand); Gulberg Lahore Branch (Bank street address)',branchesKnown:true,source:HU},like:{name:'Dumpukht',category:'Restaurant',city:'Branches: DHA Phase 4 (Main Blvd, cleaned by hand)'}},
+ {key:'n2',type:'new',card:'askari-sig',name:'Liberty Books',place:'liberty',url:AU,via:'bank',tk:{disc:40,label:'40%',days:[],cap:null,title:'40% off',notes:'',branches:'',branchesKnown:true,source:AU},like:{name:'Liberty Books',category:'Retail',city:'Branches: Liberty Market'}},
 ];
 exports.seed=(extra={})=>({meta:{editors:{emails:['editor@x.com']}},cards,discounts:JSON.parse(JSON.stringify(offers)),freshness:{report:Object.assign({checkedAt:'2026-12-15T02:00:00Z',source:'bank-portals',city:'Lahore',placesChecked:300,pages:{read:500},findings:JSON.parse(JSON.stringify(F))},extra.report||{}),dismissed:{ids:[]}}});
 exports.F=F;exports.offers=offers;

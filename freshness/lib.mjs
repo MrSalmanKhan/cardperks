@@ -73,7 +73,7 @@ export function portalOffers(bank, deals, url) {
     const title = String(d.title || ''), disc = typeof d.percentageValue === 'number' && d.percentageValue > 0 ? d.percentageValue : null;
     const label = disc !== null ? disc + '%' : title.replace(/\s+on\s+.*$/i, '').trim();   /* the bank's discount as the app would write it: "40%", or "Up to Rs.10,000/- off" */
     for (const a of d.associations || []) out.push({bank, product: bank + ' ' + String(a.name || '').trim(), disc, label,
-      title, until: String(d.endDate || '').slice(0, 10), cap: m ? +m[1].replace(/,/g, '') : null, days: parseDays(title), notes: terms(desc), source: url});
+      title, until: String(d.endDate || '').slice(0, 10), cap: m ? +m[1].replace(/,/g, '') : null, days: parseDays(title), notes: terms(desc), branchIds: Object.keys(d.targetBranches && typeof d.targetBranches === 'object' ? d.targetBranches : {}), source: url});
   }
   return out;
 }
@@ -94,7 +94,7 @@ export function compare(offers, cardMap, pages) {
     const base = {place: pg.slug, name: merchantName(mine[0].name), via: 'bank'};
     const uniq = a => [...new Map(a.map(t => [[t.product, t.disc, t.title].join('|'), t])).values()];   /* a chain's branch pages repeat the same deals */
     const tk = id => uniq(pg.offers.filter(t => norm(t.product) === want.get(id)));
-    const info = t => ({disc: t.disc, label: t.label || (t.disc != null ? t.disc + '%' : t.title), title: t.title, days: t.days, cap: t.cap ?? null, until: t.until || '', notes: t.notes || '', source: t.source || ''});
+    const info = t => ({disc: t.disc, label: t.label || (t.disc != null ? t.disc + '%' : t.title), title: t.title, days: t.days, cap: t.cap ?? null, until: t.until || '', notes: t.notes || '', branchIds: t.branchIds || [], source: t.source || ''});
     for (const o of mine) {
       if (!known(o.card)) continue;
       const ts = tk(o.card), d = appDisc(o.disc);
@@ -164,4 +164,17 @@ export function terms(desc) {
       .replace(/^(this )?(offer|discount)s? (is|are) not valid (in conjunction )?with (any )?other.*$/i, 'Not combinable with other offers')
       .replace(/\b(govt|etc|incl|approx|excl|nos?|max|min|qty|pcs)\.(?=\s|\)|$)/gi, '$1').replace(/\.(?=\s|\))\s*/g, ', ').replace(/,\s*\)/g, ')').replace(/\s*,\s*$/, ''))   /* no full stops inside a line: the app splits terms at ". " */
     .filter(l => l && l.length < 220 && !/\bcap\b|max(imum)?\.?\s+discount/i.test(l) && !BOILER.test(l)).slice(0, 5).join('; ');
+}
+
+/* ---------- branches of an offer ---------- */
+/* "Gulberg 3 Lahore Branch (12-C/1, M.M. Alam Road…)" – the format the app's branch list and map read */
+export const branchText = b => `${b.name.replace(/[;()]/g, ' ').replace(/\s+/g, ' ').trim()}${b.address ? ` (${b.address.replace(/[;()]/g, ' ').replace(/\s+/g, ' ').trim()})` : ''}`;
+/* the deal's own branches (by the bank) as the app's "Branches: …" text. Where the app already has the same branch under one of its
+   other offers at this place, that entry is used instead of the bank's, so hand-cleaned street addresses are kept. */
+export function branchesText(bankBranches, appCity) {
+  const strip = c => String(c || '').replace(/^\s*(\d+\s*branch(es)?\s*:|branches:)\s*/i, '').split(/;\s*/).map(x => x.trim()).filter(Boolean);
+  const key = n => norm(String(n || '').replace(/\(.*$/, '').replace(/\s*(lahore\s+)?branch\s*$/i, ''));
+  const mine = new Map(strip(appCity).map(e => [key(e), e]));
+  const out = (bankBranches || []).map(b => mine.get(key(b.name)) || branchText(b));
+  return out.length ? 'Branches: ' + [...new Set(out)].join('; ') : '';
 }
