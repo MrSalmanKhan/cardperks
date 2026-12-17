@@ -268,12 +268,11 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;background-ima
 /* ---- features: best card today, date filters, checks, share, install ---- */
 .bestnow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 2px;padding:8px 12px;border-radius:12px;background:var(--accbg,#e4f3ea);color:var(--acc);font-size:13.5px;font-weight:700}
 .bestnow .ctag{font-size:12px}
-.acts .shr{margin-left:auto}
+.ic{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:1px solid var(--line);border-radius:10px;background:none;color:var(--acc);cursor:pointer;flex:none}.acts button.ic{padding:0}
 .ig{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--line);border-radius:10px;color:#c13584;text-decoration:none;flex:none}
-.acts .ig+.shr{margin-left:0}.acts .ig{margin-left:auto}.gsh{align-items:center;gap:6px}.gsh .ig{width:36px;height:36px;border:0}
+.acts .shr{margin-left:auto}.acts .ig+.shr{margin-left:0}.acts .ig{margin-left:auto}   /* Edit / Delete on the left; Instagram and Share icons together on the right */
 .ro .acts{display:flex}.ro .acts [data-act=edit],.ro .acts [data-act=del]{display:none}
-.gsh{display:flex;justify-content:flex-end;margin:8px 0 0}
-.gsh button{border:0;background:none;color:var(--acc);font:inherit;font-size:13px;font-weight:700;text-decoration:underline;cursor:pointer;padding:6px 2px}
+.gsh{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:10px 0 0}
 #offBanner{margin:8px 0;padding:8px 12px;border-radius:12px;background:var(--warnbg);color:var(--warn);font-size:13px;font-weight:600;text-align:center}
 #offBanner[hidden],#instBar[hidden]{display:none}
 #instBar{max-width:680px;margin:0 auto;padding:0 16px 96px;text-align:center}
@@ -576,7 +575,7 @@ function card(i){
  <div class="dots ${all?'all':''}" role="img" aria-label="${all?'Valid every day':'Valid on '+esc(dayTxt)}">${dots}</div><div class="meta">${all?'Valid every day':'Valid on '+esc(dayTxt)}</div>
  <div class="info">${row('💰',i.cap?'Max discount '+i.cap:'')}${row('🍽️',i.mode)}${i.by?row('👤','Added by '+(names[i.by]||'…')):''}</div>
  ${badge}${det}
- <div class="acts"><button data-act="edit" data-id="${esc(i.id)}">Edit</button><button data-act="del" data-id="${esc(i.id)}" class="${armed?'danger':''}">${armed?'Tap again to delete':'Delete'}</button>${igLink(i.name)}<button type="button" class="shr" data-act="share" data-id="${esc(i.id)}" aria-label="Share ${esc(i.name)}">↗ Share</button></div></article>`;
+ <div class="acts"><button data-act="edit" data-id="${esc(i.id)}">Edit</button><button data-act="del" data-id="${esc(i.id)}" class="${armed?'danger':''}">${armed?'Tap again to delete':'Delete'}</button>${igLink(i.name)}<button type="button" class="ic shr" data-act="share" data-id="${esc(i.id)}" aria-label="Share ${esc(i.name)}" title="Share">${SHARE_SVG}</button></div></article>`;
 }
 const isFiltering=()=>!!($('q').value||$('cat').value);
 const everyIsShown=()=>everyPref===null?isFiltering():everyPref;
@@ -675,7 +674,7 @@ function offerBody(i){
  return badge+(i.by?`<div class="by">👤 Added by ${esc(names[i.by]||'…')}</div>`:'')
   +(bl.length?`<div class="bsec">Branches</div><ul class="blist">${bl.map(b=>`<li><a href="${esc(mapUrl(i.name,b.n))}" target="_blank" rel="noopener">📍 ${esc(b.n)}</a>${brDist(i,b.n)}${b.addr?`<small>${esc(b.addr)}</small>`:''}</li>`).join('')}</ul>`:'')
   +(tl.length?`<div class="bsec">Terms</div><ul class="tlist">${tl.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'')
-  +`<div class="acts"><button data-act="edit" data-id="${esc(i.id)}">Edit</button><button data-act="del" data-id="${esc(i.id)}" class="${armed?'danger':''}">${armed?'Tap again to delete':'Delete'}</button>${igLink(i.name)}<button type="button" class="shr" data-act="share" data-id="${esc(i.id)}" aria-label="Share ${esc(i.name)}">↗ Share</button></div>`;
+  +`<div class="acts"><button data-act="edit" data-id="${esc(i.id)}">Edit</button><button data-act="del" data-id="${esc(i.id)}" class="${armed?'danger':''}">${armed?'Tap again to delete':'Delete'}</button>${igLink(i.name)}<button type="button" class="ic shr" data-act="share" data-id="${esc(i.id)}" aria-label="Share ${esc(i.name)}" title="Share">${SHARE_SVG}</button></div>`;
 }
 function gcard(arr){
  const rows=arr.slice().sort((a,b)=>pct(b)-pct(a)),best=rows[0],t=tier(best);
@@ -689,7 +688,7 @@ function gcard(arr){
   return `<details class="orow${differ&&n===0?' best':''}" data-id="${esc(i.id)}"${openIds.has(i.id)?' open':''}><summary><b class="ctag" style="--h:${cardHue(i.card)}">${esc(cardOf(i.card).short)}</b><span class="oinfo"><span>${esc(daysShort(i))}${!allDays(i)&&i.days.includes(td)?' <b class="tn">Today</b>':''}${soon?' ⏳':''}</span>${i.cap?`<small>${esc(capTxt(i.cap))}</small>`:''}</span><span class="odisc">${esc(i.disc)}</span></summary><div class="obody">${offerBody(i)}</div></details>`}).join('');
  return `<article class="card gcard t${t} ${allEv?'ev':'od'}"><div class="dtag ${allEv?'ev':'od'}">${tag}${isToday?' <b class="tn">Today</b>':''}</div>
  <div class="top"><div><div class="cat">${esc(best.category||'Offer')}<b class="ctag n">${rows.length} cards</b></div><div class="name">${cardLogo(best.name)}<span>${esc(best.name)}</span></div>${nearLineG(rows)}</div><div class="big${t?'':' txt'}">${esc(best.disc)}${t?'<small>'+(differ?'best':'off')+'</small>':''}</div></div>
- ${bestLine(rows)}<div class="orows">${rowHtml}</div><div class="gsh">${igLink(best.name)}<button type="button" data-act="shareg" data-name="${esc(best.name)}">↗ Share this place</button></div></article>`;
+ ${bestLine(rows)}<div class="orows">${rowHtml}</div><div class="gsh">${igLink(best.name)}<button type="button" class="ic" data-act="shareg" data-name="${esc(best.name)}" aria-label="Share ${esc(best.name)}" title="Share this place">${SHARE_SVG}</button></div></article>`;
 }
 const nearLineG=rows=>{if(!nearOn)return '';let b=null;rows.forEach(i=>{const n=nearest(i);if(n&&(!b||n.d<b.d))b=n});return b?`<div class="dist">📍 ${esc(fmtD(b.d,b.p))} · ${esc(b.n)}</div>`:''};
 const renderGroup=g=>g.length===1?safeCard(g[0]):(()=>{try{return gcard(g)}catch(e){return g.map(safeCard).join('')}})();
@@ -786,6 +785,7 @@ const loadGoogle=()=>loadOnce('g',()=>new Promise((res,rej)=>{
 }).then(()=>Promise.all([google.maps.importLibrary('maps'),google.maps.importLibrary('marker')])).then(()=>addTag('script',{src:'vendor/markerclusterer/index.min.js'})));
 const mName=n=>String(n||'').replace(/\s*\(campaign\)\s*$/i,'').trim();
 const logoOf=name=>{const lg=LOGOS&&LOGOS[geoNorm(mName(name))];return lg&&lg.f?lg:null};
+const SHARE_SVG='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.5 7.5L12 3l4.5 4.5M5 12v6.5A2.5 2.5 0 007.5 21h9a2.5 2.5 0 002.5-2.5V12"/></svg>';
 const IG_SVG='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/></svg>';
 function igLink(name){   /* a link to the place's Instagram profile, if places.json has one (only plain handles are used) */
  const h=PINFO[geoNorm(mName(name))],ig=h&&String(h.ig||'');
