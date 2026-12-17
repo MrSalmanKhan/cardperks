@@ -70,9 +70,10 @@ export function portalOffers(bank, deals, url) {
   const out = [];
   for (const d of deals || []) {
     const desc = String(d.description || ''), m = desc.match(/\bcap(?:ped)?\b[^0-9\n]{0,25}?([\d,]{3,})/i) || desc.match(/\bmax(?:imum)?\.?\s+discount\b[^0-9\n]{0,25}?([\d,]{3,})/i);
-    const title = String(d.title || '');
-    for (const a of d.associations || []) out.push({bank, product: bank + ' ' + String(a.name || '').trim(), disc: typeof d.percentageValue === 'number' && d.percentageValue > 0 ? d.percentageValue : null,
-      title, until: String(d.endDate || '').slice(0, 10), cap: m ? +m[1].replace(/,/g, '') : null, days: parseDays(title), source: url});
+    const title = String(d.title || ''), disc = typeof d.percentageValue === 'number' && d.percentageValue > 0 ? d.percentageValue : null;
+    const label = disc !== null ? disc + '%' : title.replace(/\s+on\s+.*$/i, '').trim();   /* the bank's discount as the app would write it: "40%", or "Up to Rs.10,000/- off" */
+    for (const a of d.associations || []) out.push({bank, product: bank + ' ' + String(a.name || '').trim(), disc, label,
+      title, until: String(d.endDate || '').slice(0, 10), cap: m ? +m[1].replace(/,/g, '') : null, days: parseDays(title), notes: terms(desc), source: url});
   }
   return out;
 }
@@ -80,6 +81,7 @@ export function portalOffers(bank, deals, url) {
 /* --- compare. offers: the app's offers [{id,name,card,disc,days,category,city}]; cardMap: app card id -> "<bank> <card name>";
        pages: placeKey -> {slug, offers, checked: Set of banks whose page was read, bankUrl: {bank: url}}. Returns findings.
        A bank is compared only where its page was read: other banks are unknown, so they give no findings. --- */
+export const capNumber = c => { const m = String(c || '').replace(/,/g, '').match(/(\d+(?:\.\d+)?)/); return m ? +m[1] : 0 };
 export function compare(offers, cardMap, pages) {
   const want = new Map(Object.entries(cardMap).map(([id, p]) => [id, norm(p)])), bankOf = id => bankOfProduct(cardMap[id]);
   const findings = [], byPlace = new Map();
@@ -90,21 +92,24 @@ export function compare(offers, cardMap, pages) {
     const base = {place: pg.slug, name: merchantName(mine[0].name), via: 'bank'};
     const uniq = a => [...new Map(a.map(t => [[t.product, t.disc, t.title].join('|'), t])).values()];   /* a chain's branch pages repeat the same deals */
     const tk = id => uniq(pg.offers.filter(t => norm(t.product) === want.get(id)));
-    const info = t => ({disc: t.disc, title: t.title, days: t.days, cap: t.cap ?? null, until: t.until || '', source: t.source || ''});
+    const info = t => ({disc: t.disc, label: t.label || (t.disc != null ? t.disc + '%' : t.title), title: t.title, days: t.days, cap: t.cap ?? null, until: t.until || '', notes: t.notes || '', source: t.source || ''});
     for (const o of mine) {
       if (!known(o.card)) continue;
       const ts = tk(o.card), d = appDisc(o.disc);
       if (!ts.length) {   /* the bank's page lists other cards here, or no deals at all */
-        const bk = bankOf(o.card), sameBank = uniq(pg.offers.filter(t => t.bank === bk)).map(t => ({card: t.product.slice(bk.length).trim(), disc: t.disc})).slice(0, 6);
-        findings.push({...base, url: urlFor(o.card), type: 'missing', offerId: o.id, card: o.card, app: {disc: o.disc, days: o.days}, bank: bk, sameBank}); continue;
+        const bk = bankOf(o.card), sameBank = uniq(pg.offers.filter(t => t.bank === bk)).map(t => ({card: t.product.slice(bk.length).trim(), disc: t.disc, label: t.label || ''})).slice(0, 6);
+        findings.push({...base, url: urlFor(o.card), type: 'missing', offerId: o.id, card: o.card, bank: bk, sameBank}); continue;
       }
       if (d === null) continue;   /* the app's discount isn't a number (e.g. a fixed amount) – can't compare */
       const same = ts.find(t => d === 'bogo' ? BOGO.test(t.title) || t.disc === 50 : t.disc === d);
-      if (!same) { findings.push({...base, url: urlFor(o.card), type: 'changed', field: 'disc', offerId: o.id, card: o.card, app: {disc: o.disc, days: o.days}, tk: info(ts.slice().sort((a, b) => (b.disc || 0) - (a.disc || 0))[0])}); continue }
-      if (same.days && daysKey(same.days) !== daysKey(o.days)) findings.push({...base, url: urlFor(o.card), type: 'changed', field: 'days', offerId: o.id, card: o.card, app: {disc: o.disc, days: o.days}, tk: info(same)});
+      const t = same || ts.slice().sort((a, b) => (b.disc || 0) - (a.disc || 0))[0], fields = [];
+      if (!same) fields.push('disc');   /* includes a bank deal that isn't a percentage */
+      if (t.days && daysKey(t.days) !== daysKey(o.days)) fields.push('days');
+      if (t.cap && capNumber(o.cap) !== t.cap) fields.push('cap');
+      if (fields.length) findings.push({...base, url: urlFor(o.card), type: 'changed', field: fields[0], fields, offerId: o.id, card: o.card, tk: info(t)});
     }
-    const ref = mine[0];   /* offers on your cards here that the app doesn't have */
-    for (const id of want.keys()) {
+    const ref = mine.slice().sort((a, b) => String(b.city || '').length - String(a.city || '').length)[0];   /* the app's own spelling of the place and its branches */
+    for (const id of want.keys()) {   /* offers on your cards here that the app doesn't have */
       if (!known(id) || mine.some(o => o.card === id)) continue;
       for (const t of tk(id)) findings.push({...base, url: urlFor(id), type: 'new', card: id, tk: info(t), like: {name: ref.name, category: ref.category || '', city: ref.city || ''}});
     }
@@ -114,7 +119,7 @@ export function compare(offers, cardMap, pages) {
 }
 /* a finding's key: dismissing it hides it until the bank says something different */
 export function fkey(f) {
-  const s = [f.type, f.field || '', f.offerId || f.card + '@' + f.place, f.tk ? f.tk.disc + '|' + daysKey(f.tk.days) : ''].join('|');
+  const t = f.tk, s = [f.type, (f.fields || [f.field || '']).join('+'), f.offerId || f.card + '@' + f.place, t ? [t.disc, t.label || '', daysKey(t.days), t.cap || ''].join('|') : ''].join('|');
   let h = 0x811c9dc5; for (const c of new TextEncoder().encode(s)) { h ^= c; h = Math.imul(h, 0x01000193) >>> 0 } return h.toString(16);
 }
 
