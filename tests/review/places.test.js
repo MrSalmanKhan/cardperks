@@ -12,4 +12,14 @@ const {chromium}=require('playwright');const L=require('./lib.js');const {seed}=
   A(`${user}: nothing ran`,await p.evaluate(()=>window.__x)===undefined);
   A(`${user}: icon is a 40px tap target`,await p.$$eval('#list a.ig',a=>a.every(x=>x.getBoundingClientRect().width>=40&&x.getBoundingClientRect().height>=40)));
   await p.context().close()}
+ console.log('## S. Logos come from the bank portals');
+ p=await L.open(b,seed(),{user:'editor'});
+ await p.evaluate(()=>{LOGOS={ranchers:{u:'logoImages/a.jpeg'},timhortons:{u:'logoImages/wide.jpeg',w:1},mocca:{f:'old'}};sel=1;dayAll=true;render()});await p.waitForTimeout(300);
+ const lg=await p.$$eval('#list article',a=>a.map(x=>({n:x.querySelector('.name>span:last-child').textContent,src:(x.querySelector('.clg img')||{}).src||'',wide:!!x.querySelector('.clg.lw'),ref:(x.querySelector('.clg img')||{}).referrerPolicy})));
+ A('a place with a logo shows the Peekaboo image',lg.some(l=>l.n==='Ranchers'&&l.src==='https://pkb-imgrepo-v2.peekaboo.guru/logoImages/a.jpeg'&&l.ref==='no-referrer'),lg);
+ A('a wide logo gets the wide badge',lg.some(l=>l.n==='Tim Hortons'&&l.wide),lg);
+ A('an entry without a portal path shows no logo (no local file is used)',lg.filter(l=>l.n==='Mocca').every(l=>!l.src),lg);
+ A('no request goes to a local logos/ folder',!(await p.evaluate(()=>performance.getEntriesByType('resource').some(r=>/\/logos\/[^/]+\.webp/.test(r.name)))));
+ A('Surprise me never offers an expired deal',await p.evaluate(()=>{items.forEach(i=>{i.until='2020-01-01'});const e=surPool().length;items.forEach(i=>{i.until=''});return e===0&&surPool().length>0}));
+ await p.context().close();
  console.log(`\n${L.pass}/${L.n} checks passed`);if(L.fails&&L.fails.length){console.log('FAILED:\n - '+L.fails.join('\n - '));process.exit(1)}await b.close()})();

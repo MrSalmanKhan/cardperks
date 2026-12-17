@@ -7,7 +7,7 @@ Bank-card discounts for Lahore, by weekday, place and card. A single static page
 |---|---|
 | `index.html` | The whole app (HTML, CSS, JS). No build step. |
 | `geo.json` | Pre-computed coordinates. `m` = merchant + address (Google Places), `a` = address, `n` = branch name (older OpenStreetMap results, used as fallback). |
-| `logos.json`, `logos/` | Merchant logos shown on offer cards and map pins. `logos.json` maps a merchant name (letters and digits only) to a file in `logos/` (`w` = wide logo) or to a small brand icon. Logos come from each place's own website or Wikimedia; places without one show a coloured initial. |
+| `logos.json`, `places.json` | Place logos and Instagram handles (see "Place logos and Instagram links"). `logos.json` maps a place's key (letters and digits of its name) to the path of its logo on Peekaboo's image host (`w` = wide logo); places without one show a coloured initial. |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Offline support and "Add to Home screen". |
 | `vendor/` | Leaflet, Leaflet.markercluster, @googlemaps/markerclusterer (self-hosted). |
 | `firestore.rules`, `firebase.json` | Firestore security rules (see below). |
@@ -23,7 +23,7 @@ Bank-card discounts for Lahore, by weekday, place and card. A single static page
 | `users` | `{name}` per editor, shown next to "Added by". Written by the app when an editor signs in; email addresses are never stored here. |
 | `meta/editors` | `emails`: the editors' email addresses, **in lower case**. Change it in the Firebase console. |
 
-Writes are checked by the security rules in `firestore.rules`, not by the page: anyone signed in can read, and only editors can write. The rules also refuse an offer without a name or discount.
+Writes are checked by the security rules in `firestore.rules`, not by the page: anyone signed in can read the offers, cards and wallets, and only editors can write them or read the editor list. The rules also refuse an offer without a name or discount.
 
 ### Publishing the rules
 You don't publish the rules by hand. When `firestore.rules` changes on `main`, the **Firestore rules** GitHub Action (`.github/workflows/firestore-rules.yml`) tests them on the Firestore emulator and, if the tests pass, publishes them to the live database. Pull requests that change the rules run the tests only. To publish again without a change, open **Actions → Firestore rules → Run workflow**.
@@ -81,9 +81,12 @@ One-time setup: GitHub needs a key that can read the offers and save the report.
 Unit tests: `cd freshness && npm test`.
 
 ## Place logos and Instagram links
-`logos/` and `logos.json` hold each place's logo; `places.json` maps a place to its Instagram handle (`{"ranchers": {"ig": "ranchers.pk"}}`, keyed by the letters and digits of its name). The app shows the logo on the place's card and an Instagram icon next to Share, linking to `instagram.com/<handle>`; only plain handles are ever used for links.
+Every place's logo is the one its bank portal shows, loaded straight from Peekaboo's image host (`pkb-imgrepo-v2.peekaboo.guru`); nothing is copied into the repo. `logos.json` maps the place's key to `{"u": "<path on the image host>"}` (plus `"w": 1` for a wide wordmark, which is shown in a wide badge); `places.json` maps a place to its Instagram handle (`{"ranchers": {"ig": "ranchers.pk"}}`). The app shows the logo on the place's card and map pin and an Instagram icon next to Share, linking to `instagram.com/<handle>`; only plain handles are ever used for links. If an image fails to load, the badge is left blank instead of showing a broken icon.
 
-`freshness/place-info.mjs` fills both from the banks' portals (the same data the freshness check reads): it downloads the portal's logo for every place that has none, shrinks it to 96 px (150 × 64 if wide) and saves it as webp, and records a profile link for every place whose portal entry has one. Logos you added yourself and handles you entered are never replaced, and a logo the portal gives to three or more different places is skipped as a placeholder. Run it with `cd freshness && npm install --no-save sharp && node place-info.mjs --dry` (add `APP_DATA=<export.json>` to read offers from an export instead of Firestore), then without `--dry`, and commit the result. Bump the `?v=` numbers for `logos.json` / `places.json` in `index.html` and `sw.js` when the files change.
+`freshness/place-info.mjs` rebuilds both files from the banks' portals (the same data the freshness check reads). A logo that a portal gives to three or more different places is skipped as a placeholder. Run it with `cd freshness && npm install --no-save sharp && APP_DATA=<export.json> node place-info.mjs`, and commit the result. Bump the `?v=` numbers for `logos.json` / `places.json` in `index.html` and `sw.js` when the files change.
+
+## Tidying the database
+`freshness/tidy-db.mjs` (workflow **Tidy database**, run from the Actions tab) gives old offers the `card` the app always assumed, removes the unused `verified` flag, drops unknown card ids from wallets and lists offers that repeat the same card, place, discount and days. Run it once without "Make the changes" to see what it would do.
 
 ## Importing a card's deals
 `freshness/import-card.mjs` adds a bank card's Lahore deals from the bank's Peekaboo portal, in two steps:

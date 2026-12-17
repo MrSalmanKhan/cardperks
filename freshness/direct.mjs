@@ -59,11 +59,12 @@ export function openDirect(keys, {city = 'Lahore', concurrency = 3, gapMs = 250,
         try {
           const r = await fetch(sdk + EP[ep], {method: 'POST', signal: AbortSignal.timeout(timeoutMs), body: JSON.stringify({...base, ...body}),
             headers: {accept: 'application/json, text/plain, */*', 'content-type': 'application/json;charset=UTF-8', origin: k.origin, referer: k.referer, ownerkey: k.ownerkey, medium: k.medium, version: k.version}});
-          if (r.status === 429 || r.status >= 500) { await sleep(4000 * (attempt + 1)); continue }
+          if (r.status === 429 || r.status >= 500) { if (attempt === 2) throw new Error('HTTP ' + r.status); await sleep(4000 * (attempt + 1)); continue }
           if (!r.ok) throw new Error('HTTP ' + r.status);
           return JSON.parse(await r.text());
         } catch (e) { if (attempt === 2) throw e; await sleep(2000) }
       }
+      throw new Error('portal unavailable (HTTP 429/5xx)');
     } finally { await sleep(gapMs); free() }
   }
   const item = e => ({name: String(e.name || ''), slug: String(e.slug || ''), tags: (e.tags || []).map(t => t && t.tag).filter(Boolean), logo: String(e.logo || ''), instagram: String(e.instagram || '')});

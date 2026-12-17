@@ -1,0 +1,31 @@
+# Tidy the database: fills in missing fields on old offers, drops unused ones, prunes wallets (see freshness/tidy-db.mjs).
+# Run it from the Actions tab. Leave "Make the changes" unticked first to see what it would change.
+name: Tidy database
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: 'Make the changes (otherwise only report them)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  tidy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: '22' }
+      - run: npm install --no-audit --no-fund
+        working-directory: freshness
+      - name: Tidy
+        working-directory: freshness
+        env:
+          FRESHNESS_SERVICE_ACCOUNT: ${{ secrets.FRESHNESS_SERVICE_ACCOUNT }}
+          APPLY: ${{ inputs.apply }}
+        run: node tidy-db.mjs "$([ "$APPLY" = true ] && echo apply || echo report)"

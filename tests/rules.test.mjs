@@ -31,6 +31,7 @@ test('unverified email is not an editor',async()=>{await assertFails(setDoc(doc(
 test('blank or spaces-only name or discount is refused',async()=>{const f=db('ed',ED);
  await assertFails(setDoc(doc(f,'discounts/x'),{...offer,name:'   '}));await assertFails(setDoc(doc(f,'discounts/x'),{...offer,disc:''}));
  await assertFails(setDoc(doc(f,'discounts/x'),{disc:'10%'}))});
+test('only editors can read the editor list',async()=>{await assertFails(getDoc(doc(db('v',VIEW),'meta/editors')));await assertSucceeds(getDoc(doc(db('ed',ED),'meta/editors')))});
 test('editor list cannot be changed from the app',async()=>{await assertFails(setDoc(doc(db('ed',ED),'meta/editors'),{emails:['me@x.com']}))});
 test('users: an editor writes only their own name',async()=>{const f=db('ed',ED);
  await assertSucceeds(setDoc(doc(f,'users/ed'),{name:'Ed'}));await assertFails(setDoc(doc(f,'users/someone'),{name:'Ed'}));
