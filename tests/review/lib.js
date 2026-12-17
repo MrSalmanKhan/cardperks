@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');const H=require('./harness.js');
+exports.assert=(name,ok,info)=>{exports.n=(exports.n||0)+1;if(ok){exports.pass=(exports.pass||0)+1;return}exports.fails=(exports.fails||[]);exports.fails.push(name+(info!==undefined?' → '+JSON.stringify(info):''));console.log('  ✗ FAIL:',name,info!==undefined?JSON.stringify(info):'')};
+exports.open=async(b,seed,o={})=>{const p=await H.open(b,{seed,user:o.user,ctxOpt:Object.assign({viewport:{width:390,height:844},isMobile:true,hasTouch:true},o.ctx||{})});await p.waitForTimeout(500);return p};
+exports.sheet=async p=>{await p.click('#frGo');await p.waitForTimeout(250)};
+exports.card=(p,key)=>p.locator(`[data-card="${key}"]`);
+exports.writes=p=>p.evaluate(()=>__writes.filter(w=>w[1]!=='users'&&!(w[1]==='freshness'))) ;
+exports.allWrites=p=>p.evaluate(()=>__writes.slice());
+exports.state=p=>p.evaluate(()=>({todo:frTodo().length,shown:frShown().length,dlg:$('frDlg').open,form:$('dlg').open,bar:$('frBar').hidden?0:$('frBar').textContent,ui:[...frUi.entries()].map(([k,v])=>k+':'+v.mode)}));
+exports.doc=(p,cn,id)=>p.evaluate(([c,i])=>JSON.parse(JSON.stringify((__store[c]||{})[i]||null)),[cn,id]);
+exports.text=async(p,key)=>(await exports.card(p,key).innerText()).replace(/\s+/g,' ').trim();
+exports.has=(t,x)=>t.replace(/\s+/g,'').toLowerCase().includes(String(x).replace(/\s+/g,'').toLowerCase());

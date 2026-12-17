@@ -1,0 +1,26 @@
+# Tests the review sheet (tests/review) in a real browser whenever the app or the tests change.
+name: Review tests
+
+on:
+  push:
+    branches: [main]
+    paths: [index.html, 'tests/review/**', .github/workflows/review-tests.yml]
+  pull_request:
+    paths: [index.html, 'tests/review/**', .github/workflows/review-tests.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults: { run: { working-directory: tests/review } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: '22' }
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
