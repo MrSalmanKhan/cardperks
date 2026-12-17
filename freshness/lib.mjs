@@ -89,8 +89,17 @@ export const appOffer = (id, d) => ({id, name: String(d.name || ''), card: Strin
 export const capNumber = c => { const m = String(c || '').replace(/,/g, '').match(/(\d+(?:\.\d+)?)/); return m ? +m[1] : 0 };
 export function compare(offers, cardMap, pages) {
   const want = new Map(Object.entries(cardMap).map(([id, p]) => [id, norm(p)])), bankOf = id => bankOfProduct(cardMap[id]);
-  const findings = [], byPlace = new Map();
-  for (const o of offers) { if (!want.has(o.card)) continue; const k = placeKey(merchantName(o.name)); if (!byPlace.has(k)) byPlace.set(k, []); byPlace.get(k).push(o) }
+  const findings = [], byPlace = new Map(), parentPct = new Map();   /* parentPct: place|card -> the best discount the app has there */
+  for (const o of offers) {
+    if (!want.has(o.card)) continue; const k = placeKey(merchantName(o.name)); if (!byPlace.has(k)) byPlace.set(k, []); byPlace.get(k).push(o);
+    const d = appDisc(o.disc), p = d === 'bogo' ? 50 : d, pk = k + '|' + o.card; if (p != null && p > (parentPct.get(pk) || 0)) parentPct.set(pk, p);
+  }
+  /* the bank lists some places per outlet ("The Roof - Defence Raya Golf & Country Club"); if the app has an offer for the same card at the
+     parent place with at least that discount (e.g. one club-wide offer), the outlet is already covered */
+  const coveredByParent = (name, card, disc) => {
+    const parts = merchantName(name).split(/\s+[-–]\s+/); if (parts.length < 2 || disc == null) return false;
+    const have = parentPct.get(placeKey(parts[parts.length - 1]) + '|' + card); return have != null && have >= disc;
+  };
   for (const [k, mine] of byPlace) {
     const pg = pages.get(k); if (!pg) continue;
     const known = id => pg.checked.has(bankOf(id)), urlFor = id => pg.bankUrl[bankOf(id)] || '';
@@ -118,7 +127,7 @@ export function compare(offers, cardMap, pages) {
     const ref = mine.slice().sort((a, b) => String(b.city || '').length - String(a.city || '').length)[0];   /* the app's own spelling of the place and its branches */
     for (const id of want.keys()) {   /* offers on your cards here that the app doesn't have */
       if (!known(id) || mine.some(o => o.card === id)) continue;
-      for (const t of tk(id)) findings.push({...base, url: urlFor(id), type: 'new', card: id, tk: info(t), like: {name: ref.name, category: ref.category || '', city: ref.city || ''}});
+      for (const t of tk(id)) if (!coveredByParent(base.name, id, t.disc)) findings.push({...base, url: urlFor(id), type: 'new', card: id, tk: info(t), like: {name: ref.name, category: ref.category || '', city: ref.city || ''}});
     }
   }
   for (const f of findings) f.key = fkey(f);

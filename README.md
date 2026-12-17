@@ -57,6 +57,8 @@ Each card on the review sheet shows exactly what differs, and acts right there. 
 - Cards react live when another editor changes an offer: a finding disappears once the offer matches the bank, and a half-fixed one shows only what's left.
 - Filter chips (Update / Delete / Add) narrow the list; links to the bank's page open in a new tab.
 
+The bank lists some places per outlet ("The Roof - Defence Raya Golf & Country Club"). If the app already has an offer for the same card at the parent place ("Defence Raya Golf & Country Club") with at least the outlet's discount, the outlet is not reported as new.
+
 Expiry dates are never flagged or changed. Updates change only discount, days and max discount; names, categories, branches and addresses are never touched by an update.
 
 How it works:
