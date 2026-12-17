@@ -16,6 +16,13 @@ test('app place names find the portal places',()=>{
  assert.deepEqual(ids('The Point'),[],'"Pointbreak" is not "The Point"');assert.deepEqual(ids('Nowhere Diner'),[]);
  assert.ok(nameKeys('Salt & Pepper').includes('saltandpepper')&&nameKeys('Salt & Pepper').includes('saltpepper'));
 });
+test('loose matching: a bank that names the place more briefly',()=>{
+ const ix=placeIndex([[12,{name:'Fuchsia',slug:'fuchsia'}],[13,{name:'Kababjees',slug:'kababjees'}],[14,{name:'Spice',slug:'spice'}],[15,{name:'Desi Table',slug:'desi-table'}]]);
+ assert.deepEqual(findPlaces(ix,'Fuchsia Kitchen').map(r=>r.id),[],'strict: no match');assert.deepEqual(findPlaces(ix,'Fuchsia Kitchen',{loose:true}).map(r=>r.id),['12']);
+ assert.deepEqual(findPlaces(ix,'Kababjees Pizza',{loose:true}).map(r=>r.id),['13']);assert.deepEqual(findPlaces(ix,'Desi Table Lahore',{loose:true}).map(r=>r.id),['15']);
+ assert.deepEqual(findPlaces(ix,'Spice Bazaar',{loose:true}).map(r=>r.id),[],'a short generic bank name (under 6 letters) is never a stand-in');
+ assert.deepEqual(findPlaces(ix,'Fuchsiana',{loose:true}).map(r=>r.id),[],'whole words only');
+});
 test('days are read from offer titles',()=>{
  assert.deepEqual(parseDays('50% off on Every Monday, Tuesday & Wednesday'),[0,1,2]);assert.deepEqual(parseDays('30% off on Every Monday to Friday'),[0,1,2,3,4]);
  assert.deepEqual(parseDays('20% off on weekends'),[5,6]);assert.deepEqual(parseDays('15% off on Fri - Sun'),[4,5,6]);assert.deepEqual(parseDays('40% off all days'),[]);
@@ -93,6 +100,12 @@ test('logo/info keys and Instagram handles',()=>{
  assert.equal(infoKey("Hardee's"),'hardees');assert.equal(infoKey('Hardee’s'),'hardees');assert.equal(infoKey('Grazers Cafe (campaign)'),'grazerscafe');assert.equal(infoKey('Sugar & Dough - Defence Raya'),'sugaranddoughdefenceraya'.replace('and',''));
  assert.equal(instagramHandle('https://instagram.com/LegendsArena.pk'),'LegendsArena.pk');assert.equal(instagramHandle('https://www.instagram.com/fedex/'),'fedex');assert.equal(instagramHandle('https://instagram.com/fedex?igshid=1'),'fedex');assert.equal(instagramHandle('@moccacoffee.gulberg'),'moccacoffee.gulberg');
  for(const bad of ['','https://instagram.com/p/ABC123/','https://instagram.com/reel/x','https://instagram.com/explore/tags/food','https://example.com/fedex','javascript:alert(1)','https://instagram.com/a b','https://instagram.com/'+'x'.repeat(40)])assert.equal(instagramHandle(bad),'',bad);
+});
+test('a chain whose branches have their own days: each of your offers is compared with its best-matching bank deal',()=>{
+ const pages=page([['Bank of Punjab',BOP,[{title:'50% off on Every Friday & Saturday',percentageValue:50,description:'Max Discount cap PKR 6,000/-',associations:[{name:'Mastercard World Credit Card'}]},{title:'50% off on Every Friday',percentageValue:50,description:'Max Discount cap PKR 6,000/-',associations:[{name:'Mastercard World Credit Card'}]}]]]);
+ const mine=[{id:'a',name:'X',card:'bop-world',disc:'50%',days:[4,5],cap:'PKR 6,000'},{id:'b',name:'X',card:'bop-world',disc:'50%',days:[4],cap:'PKR 6,000'}];
+ assert.equal(compare(mine,MAP,pages).filter(x=>x.type==='changed').length,0,'both offers match one of the bank deals');
+ const f=compare([{id:'c',name:'X',card:'bop-world',disc:'50%',days:[1],cap:'PKR 6,000'}],MAP,pages).filter(x=>x.type==='changed');assert.equal(f.length,1,'a day that no bank deal has is still reported');
 });
 test('Buy 1 Get 1 matches a B1G1 or 50% deal',()=>{
  const pages=page([['Bank of Punjab',BOP,[{title:'Buy 1 Get 1 Free',percentageValue:0,associations:[{name:'Mastercard World Credit Card'}]}]]]);

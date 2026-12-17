@@ -38,48 +38,52 @@ const portals = await openReader({city: CITY, hosts: banks.map(b => PORTALS[b]),
 console.log(`reader: ${portals.mode}`);
 
 /* ---- 1. each bank's Lahore lists ---- */
-const lists = {}, all = new Map();
+const bankPlaces = {};   /* bank -> that bank's own places (the same restaurant can have different ids on different portals) */
 for (const bank of banks) {
   const r = await portals.list(PORTALS[bank]);
   if (r.places.size < 10 || r.failed > r.categories / 3) { await portals.close(); fail(`${bank}'s ${CITY} lists could not be read (${r.places.size} places, ${r.failed} of ${r.categories} lists failed) – the portal may have changed. Nothing was saved.`) }
-  lists[bank] = new Set(r.places.keys()); for (const [id, p] of r.places) all.set(id, p);
+  bankPlaces[bank] = new Map(r.places);
   console.log(`${mins()} min: ${bank} lists ${r.places.size} ${CITY} places`);
 }
-const index = placeIndex(all);
+const bankIndex = Object.fromEntries(banks.map(b => [b, placeIndex([...bankPlaces[b].entries()])]));
 
-/* ---- 2. app places -> portal places: the lists first; for the rest, the portal's own search on the place's banks ---- */
-const plan = [], notFound = [];
+/* ---- 2. app places -> each bank's own entry for the place: that bank's list first, then its search (the lists can miss places) ---- */
+const plan = [], notFound = [], absent = [];   /* absent: [place, bank] where the app has offers but the bank has no entry for the place */
 let searched = 0, foundBySearch = 0, searchErrors = 0;
+const shortName = n => merchantName(n).replace(/\(.*?\)/g, ' ').replace(/\s+(lahore|pakistan)\s*$/i, '').replace(/\s+/g, ' ').trim();
 for (const [k, pl] of places) {
   if (ONLY && plan.length >= ONLY) break;
-  let refs = findPlaces(index, pl.name);
-  if (!refs.length) {
-    const q = merchantName(pl.name).replace(/\(.*?\)/g, ' ').replace(/\s+(lahore|pakistan)\s*$/i, '').replace(/\s+/g, ' ').trim();
-    for (const bank of pl.banks) {   /* the lists can miss places that do have deals (seen: Avari, Battle Fuss on Askari) */
-      await sleep(portals.pace); searched++;
-      const hits = await portals.search(PORTALS[bank], q);
-      if (hits === 'error') { searchErrors++; continue }
-      refs = findPlaces(placeIndex(hits), pl.name);
-      if (refs.length) { foundBySearch++; refs.forEach(r => lists[bank].add(r.id)); break }
+  const per = {};   /* bank -> that bank's entries for this place */
+  for (const bank of banks) {
+    let refs = findPlaces(bankIndex[bank], pl.name, {loose: true});
+    if (!refs.length && pl.banks.has(bank)) {
+      const full = shortName(pl.name), first = full.split(' ')[0];
+      for (const q of [...new Set([full, first.length >= 4 ? first : ''])].filter(Boolean)) {
+        await sleep(portals.pace); searched++;
+        const hits = await portals.search(PORTALS[bank], q);
+        if (hits === 'error') { searchErrors++; continue }
+        refs = findPlaces(placeIndex(hits), pl.name, {loose: true});
+        if (refs.length) { foundBySearch++; break }
+      }
     }
+    if (refs.length) per[bank] = refs;
   }
-  if (!refs.length) { notFound.push(merchantName(pl.name)); continue }
-  /* banks to read: those the app has offers from here, and the app's other banks that list it (to find new offers) */
-  const read = new Set([...pl.banks, ...banks.filter(b => refs.some(r => lists[b].has(r.id)))]);
-  plan.push({k, name: pl.name, refs, banks: [...read]});
+  if (!Object.keys(per).length) { notFound.push(merchantName(pl.name)); continue }
+  for (const b of pl.banks) if (!per[b]) absent.push([k, b]);
+  plan.push({k, name: pl.name, per});
 }
-const planned = plan.reduce((t, v) => t + v.banks.length * v.refs.length, 0);
-console.log(`${mins()} min: ${plan.length} places to read (${planned} pages); ${foundBySearch} found by search (${searched} searches, ${searchErrors} failed); not found on the banks' ${CITY} pages: ${notFound.length}`);
+const planned = plan.reduce((t, v) => t + Object.values(v.per).reduce((u, r) => u + r.length, 0), 0);
+console.log(`${mins()} min: ${plan.length} places to read (${planned} pages); ${foundBySearch} found by search (${searched} searches, ${searchErrors} failed); not found on any bank: ${notFound.length}; absent on a bank the app has offers from: ${absent.length}`);
 if (searchErrors > Math.max(5, searched * 0.2)) { await portals.close(); fail(`${searchErrors} of ${searched} portal searches failed. Nothing was saved.`) }
 
-/* ---- 3. the places' pages on each bank (every branch entry of the place) ---- */
+/* ---- 3. the places' pages on each bank (every entry of the place on that bank) ---- */
 const pages = new Map(), stat = {deals: 0, none: 0, error: 0}, failed = [];
 let visits = 0, logged = 0;
 async function readPlace(v) {
-  const pg = {slug: v.refs[0].slug, offers: [], checked: new Set(), bankUrl: {}};
-  for (const bank of v.banks) {
+  const pg = {slug: Object.values(v.per)[0][0].slug, offers: [], checked: new Set(), bankUrl: {}};
+  for (const [bank, refs] of Object.entries(v.per)) {
     let ok = true; const got = [];
-    for (const ref of v.refs) {
+    for (const ref of refs) {
       if (visits >= MAX_VISITS) { ok = false; break } visits++;
       await sleep(portals.pace);
       const r = await portals.deals(PORTALS[bank], ref.id, ref.slug);
@@ -89,6 +93,8 @@ async function readPlace(v) {
     }
     if (ok) { pg.checked.add(bank); pg.offers.push(...got) }   /* a bank counts only if all of the place's pages on it were read */
   }
+  /* a bank the app has offers from, whose list and search have no entry for the place: it has no deals there */
+  for (const [k, b] of absent) if (k === v.k) { pg.checked.add(b); pg.bankUrl[b] = '' }
   if (pg.checked.size) pages.set(v.k, pg);
   if (Math.floor(visits / 100) > logged) { logged = Math.floor(visits / 100); console.log(`${mins()} min: ${visits} pages read (${JSON.stringify(stat)})`) }
 }
@@ -116,8 +122,8 @@ const findings = compare(offers, cardMap, pages);
 await portals.close();
 const count = t => findings.filter(f => f.type === t).length;
 const report = {checkedAt: new Date().toISOString(), source: 'bank-portals', city: CITY, placesChecked: pages.size, placesTotal: places.size,
-  pages: {read: stat.deals + stat.none, withDeals: stat.deals, noDeals: stat.none, failed: stat.error}, banks: Object.fromEntries(banks.map(b => [b, lists[b].size])),
+  pages: {read: stat.deals + stat.none, withDeals: stat.deals, noDeals: stat.none, failed: stat.error}, banks: Object.fromEntries(banks.map(b => [b, bankPlaces[b].size])),
   notFound: notFound.slice(0, 300), failed: failed.slice(0, 300), cardsChecked: Object.keys(cardMap), cardsUnmatched: unmatchedCards, minutes: mins(), findings: JSON.parse(JSON.stringify(findings))};
 await db.doc('freshness/report').set(report);
-summary(`### Freshness check against the banks' ${CITY} pages\n- Banks' ${CITY} lists: ${banks.map(b => `${b} ${lists[b].size}`).join(', ')}\n- Places compared: ${pages.size} of ${places.size} (${foundBySearch} found by search; not found on the banks' ${CITY} pages: ${notFound.length})\n- Bank pages read: ${stat.deals + stat.none} (with deals ${stat.deals}, none ${stat.none}; failed ${stat.error}) – ${mins()} min in all, reader: ${portals.mode} (${portals.stats.direct} direct calls, ${portals.stats.fallback} fell back to the browser)\n- Cards compared: ${Object.keys(cardMap).length}${unmatchedCards.length ? ` (not in freshness/cards.json: ${unmatchedCards.map(c => c.name).join(', ')})` : ''}\n- Findings: ${findings.length} – changed ${count('changed')}, no longer listed ${count('missing')}, new ${count('new')}`);
+summary(`### Freshness check against the banks' ${CITY} pages\n- Banks' ${CITY} lists: ${banks.map(b => `${b} ${bankPlaces[b].size}`).join(', ')}\n- Places compared: ${pages.size} of ${places.size} (${foundBySearch} found by search; not found on the banks' ${CITY} pages: ${notFound.length})\n- Bank pages read: ${stat.deals + stat.none} (with deals ${stat.deals}, none ${stat.none}; failed ${stat.error}) – ${mins()} min in all, reader: ${portals.mode} (${portals.stats.direct} direct calls, ${portals.stats.fallback} fell back to the browser)\n- Cards compared: ${Object.keys(cardMap).length}${unmatchedCards.length ? ` (not in freshness/cards.json: ${unmatchedCards.map(c => c.name).join(', ')})` : ''}\n- Findings: ${findings.length} – changed ${count('changed')}, no longer listed ${count('missing')}, new ${count('new')}`);
 process.exit(0);

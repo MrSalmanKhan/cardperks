@@ -30,11 +30,14 @@ export function placeIndex(list) {
 /* -> [{id, slug}, …]: every portal entry for this place. Same name: all entries with that name (a chain can have several).
    Otherwise entries whose name starts with the place's name as whole words – banks list some chains per branch,
    e.g. "Cafe Aylanto - Gulberg 3 Lahore". [] if none. */
-export function findPlaces(index, name) {
+export function findPlaces(index, name, {loose = false} = {}) {
   for (const k of nameKeys(name)) { const m = index.idx.get(k); if (m) return [...m].map(([id, p]) => ({id, slug: p.slug})) }
   const w = words(baseName(name)); if (w.trim().length < 4) return [];
   const variants = [w, w.replace(/^ the /, ' ')].filter(x => x.trim().length >= 4);
-  return index.entries.filter(([, p]) => variants.some(v => words(p.name).startsWith(v))).map(([id, p]) => ({id, slug: p.slug}));
+  const hit = index.entries.filter(([, p]) => variants.some(v => words(p.name).startsWith(v))).map(([id, p]) => ({id, slug: p.slug}));
+  if (hit.length || !loose) return hit;
+  /* loose: the bank names the place more briefly ("Fuchsia" for "Fuchsia Kitchen") – its name is the start of ours, as whole words, at least 6 letters */
+  return index.entries.filter(([, p]) => { const pw = words(p.name); return pw.trim().length >= 6 && variants.some(v => v.startsWith(pw)) }).map(([id, p]) => ({id, slug: p.slug}));
 }
 
 /* --- days from an offer title such as "50% off on Every Monday, Tuesday & Wednesday" --- */
@@ -103,7 +106,9 @@ export function compare(offers, cardMap, pages) {
         findings.push({...base, url: urlFor(o.card), type: 'missing', offerId: o.id, card: o.card, bank: bk, sameBank}); continue;
       }
       if (d === null) continue;   /* the app's discount isn't a number (e.g. a fixed amount) – can't compare */
-      const same = ts.find(t => d === 'bogo' ? BOGO.test(t.title) || t.disc === 50 : t.disc === d);
+      /* several bank deals can have this discount (a chain's branches with their own days or caps): compare with the one that matches best */
+      const fit = t => (t.days && daysKey(t.days) === daysKey(o.days) ? 1 : 0) + (t.cap && capNumber(o.cap) === t.cap ? 1 : 0);
+      const same = ts.filter(t => d === 'bogo' ? BOGO.test(t.title) || t.disc === 50 : t.disc === d).sort((a, b) => fit(b) - fit(a))[0];
       const t = same || ts.slice().sort((a, b) => (b.disc || 0) - (a.disc || 0))[0], fields = [];
       if (!same) fields.push('disc');   /* includes a bank deal that isn't a percentage */
       if (t.days && daysKey(t.days) !== daysKey(o.days)) fields.push('days');
