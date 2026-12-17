@@ -1,7 +1,7 @@
 // Unit tests for the freshness watcher helpers:  npm test   (in this folder)
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {branchesText,branchText,appOffer,category,categoryFromText,isOnline,terms,nameKeys,placeIndex,findPlaces,parseDays,daysKey,appDisc,bankOfProduct,portalOffers,compare,fkey,capNumber} from './lib.mjs';
+import {infoKey,instagramHandle,branchesText,branchText,appOffer,category,categoryFromText,isOnline,terms,nameKeys,placeIndex,findPlaces,parseDays,daysKey,appDisc,bankOfProduct,portalOffers,compare,fkey,capNumber} from './lib.mjs';
 
 test('app place names find the portal places',()=>{
  const ix=placeIndex([[74446,{name:'Pizza Hut Pakistan',slug:'pizza-hut-pakistan'}],[282,{name:"Hardee's",slug:'hardee-s'}],[1,{name:'Charles & Keith',slug:'charles-keith'}],
@@ -88,6 +88,11 @@ test('an added offer lists the bank\'s branches for that deal, keeping the app\'
  assert.equal(branchesText([],'Branches: Liberty'),'');assert.equal(branchText({name:'A;(B)',address:'C (D)'}),'A B (C D)');
  const o=portalOffers('Bank of Punjab',[{title:'30%',percentageValue:30,targetBranches:{'11':'A','12':'B'},associations:[{name:'Mastercard World Credit Card'}]}],'u');
  assert.deepEqual(o[0].branchIds,['11','12']);assert.deepEqual(portalOffers('Bank of Punjab',[{title:'30%',percentageValue:30,associations:[{name:'X'}]}],'u')[0].branchIds,[]);
+});
+test('logo/info keys and Instagram handles',()=>{
+ assert.equal(infoKey("Hardee's"),'hardees');assert.equal(infoKey('Hardee’s'),'hardees');assert.equal(infoKey('Grazers Cafe (campaign)'),'grazerscafe');assert.equal(infoKey('Sugar & Dough - Defence Raya'),'sugaranddoughdefenceraya'.replace('and',''));
+ assert.equal(instagramHandle('https://instagram.com/LegendsArena.pk'),'LegendsArena.pk');assert.equal(instagramHandle('https://www.instagram.com/fedex/'),'fedex');assert.equal(instagramHandle('https://instagram.com/fedex?igshid=1'),'fedex');assert.equal(instagramHandle('@moccacoffee.gulberg'),'moccacoffee.gulberg');
+ for(const bad of ['','https://instagram.com/p/ABC123/','https://instagram.com/reel/x','https://instagram.com/explore/tags/food','https://example.com/fedex','javascript:alert(1)','https://instagram.com/a b','https://instagram.com/'+'x'.repeat(40)])assert.equal(instagramHandle(bad),'',bad);
 });
 test('Buy 1 Get 1 matches a B1G1 or 50% deal',()=>{
  const pages=page([['Bank of Punjab',BOP,[{title:'Buy 1 Get 1 Free',percentageValue:0,associations:[{name:'Mastercard World Credit Card'}]}]]]);

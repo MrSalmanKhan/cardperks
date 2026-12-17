@@ -22,7 +22,7 @@ const mk=o=>openDirect(keys,{sdk:`http://localhost:${srv.address().port}/`,gapMs
 
 test('lists: every category, paged until the total, with the portal key and the city sent',async()=>{
  seen.length=0;const r=await mk({}).list('bop-web');
- assert.equal(r.categories,2);assert.equal(r.failed,0);assert.deepEqual([...r.places.keys()].sort(),['1','2','3','4','5']);assert.deepEqual(r.places.get('1'),{name:'Place 1',slug:'place-1',tags:['BBQ']});
+ assert.equal(r.categories,2);assert.equal(r.failed,0);assert.deepEqual([...r.places.keys()].sort(),['1','2','3','4','5']);assert.deepEqual(r.places.get('1'),{name:'Place 1',slug:'place-1',tags:['BBQ'],logo:'',instagram:''});
  const l=seen.filter(x=>x.ep==='list');assert.ok(l.every(x=>x.headers.ownerkey==='KEY1'&&x.body.fksyd==='Lahore'&&x.body.n4ja3s==='Pakistan'));
  assert.equal(l.filter(x=>x.body.j87asn==='1').length,1,'one call of 200 covers 5 places');
 });

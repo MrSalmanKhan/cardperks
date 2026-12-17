@@ -178,3 +178,14 @@ export function branchesText(bankBranches, appCity) {
   const out = (bankBranches || []).map(b => mine.get(key(b.name)) || branchText(b));
   return out.length ? 'Branches: ' + [...new Set(out)].join('; ') : '';
 }
+
+/* ---------- logos and Instagram (place-info.mjs) ---------- */
+/* the key the app uses for a place's logo and info: letters and digits of its name (see geoNorm / mName in index.html) */
+export const infoKey = n => String(n || '').replace(/\s*\(campaign\)\s*$/i, '').trim().toLowerCase().replace(/’/g, "'").replace(/[^a-z0-9]/g, '');
+/* an Instagram profile link or @handle -> the handle, or '' (posts, reels, tags and anything else are not profiles) */
+export function instagramHandle(v) {
+  const s = String(v || '').trim(); if (!s) return '';
+  const m = s.match(/^https?:\/\/(?:www\.)?instagram\.com\/([A-Za-z0-9._]{1,30})\/?(?:\?.*)?$/i) || s.match(/^@?([A-Za-z0-9._]{1,30})$/);
+  const h = m ? m[1] : '';
+  return /^(p|reel|reels|explore|stories|tv|accounts|about|direct)$/i.test(h) || /^\.|\.$/.test(h) ? '' : h;
+}
