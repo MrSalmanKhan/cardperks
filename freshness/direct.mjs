@@ -87,6 +87,20 @@ export function openDirect(keys, {city = 'Lahore', concurrency = 3, gapMs = 250,
       }
       return {places, categories: cats.length, failed};
     },
+    /* the places that have deals for one card (its association type id, e.g. 859), paged like the category lists */
+    async listCard(host, typeId) {
+      const places = new Map();
+      try {
+        for (let off = 0; off < 5000;) {
+          const j = await call(host, 'list', {angaks: 'all', j87asn: '_all', makthya: 'trending', mnakls: 200, opmsta: off, kaiwnua: String(typeId)});
+          if (!Array.isArray(j)) throw new Error('unexpected list answer');
+          j.forEach(e => places.set(String(e.entityId), item(e)));
+          off += j.length; const total = j[0] && j[0].total;
+          if (!j.length || (total != null && off >= total) || (total == null && j.length < 200)) break;
+        }
+      } catch (e) { return 'error' }
+      return places;
+    },
     /* a place's deals for the city (and, optionally, its branches) */
     async deals(host, id, name, {branches = false, title} = {}) {
       const url = `https://${host}.peekaboo.guru/${slug}/detail/${id}/${name}`;
