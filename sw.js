@@ -4,7 +4,7 @@
    - geo.json / logos.json / places.json are served from cache and refreshed in the background.
    Firestore, sign-in and Google Maps traffic is never touched (Firestore has its own offline storage).
    Bump V when files under vendor/ or icons/ change. Add ?nosw to the page URL to switch this off. */
-const V='cp-v17';
+const V='cp-v18';
 /* geo.json / logos.json are listed with the same ?v= the page asks for (loadGeo / loadLogos in index.html), so these copies are the ones used; keep the two in step */
 const PRECACHE=['./','manifest.webmanifest','logos.json?v=7','places.json?v=1','geo.json?v=10','icons/icon-192.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>Promise.all(PRECACHE.map(u=>c.add(u).catch(()=>{})))))});
