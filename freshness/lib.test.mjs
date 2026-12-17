@@ -1,7 +1,7 @@
 // Unit tests for the freshness watcher helpers:  npm test   (in this folder)
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {category,categoryFromText,isOnline,terms,nameKeys,placeIndex,findPlaces,parseDays,daysKey,appDisc,bankOfProduct,portalOffers,compare,fkey,capNumber} from './lib.mjs';
+import {appOffer,category,categoryFromText,isOnline,terms,nameKeys,placeIndex,findPlaces,parseDays,daysKey,appDisc,bankOfProduct,portalOffers,compare,fkey,capNumber} from './lib.mjs';
 
 test('app place names find the portal places',()=>{
  const ix=placeIndex([[74446,{name:'Pizza Hut Pakistan',slug:'pizza-hut-pakistan'}],[282,{name:"Hardee's",slug:'hardee-s'}],[1,{name:'Charles & Keith',slug:'charles-keith'}],
@@ -73,6 +73,13 @@ test('compare: caps, and a bank deal that is not a percentage',()=>{
  assert.deepEqual(by.a.fields,['cap']);assert.equal(by.a.tk.cap,3000);assert.deepEqual(by.b.fields,['cap'],'no cap in the app, a cap at the bank');
  assert.deepEqual(by.c.fields,['disc']);assert.equal(by.c.tk.disc,null);assert.equal(by.c.tk.label,'Up to Rs.10,000/- off');assert.equal(by.c.tk.notes,'Gym membership');
  assert.equal(compare([{id:'a',name:'X',card:'bop-world',disc:'50%',days:[],cap:'3000'}],MAP,pages).filter(x=>x.type==='changed').length,0,'same cap, written differently');
+});
+test('the loader keeps every compared field (a missing cap once flagged 94 false alerts)',()=>{
+ const o=appOffer('x',{name:'Ranchers',card:'bop-world',disc:'50%',days:[1],cap:'PKR 6,000 per transaction',category:'Restaurant',city:'Branches: Johar Town',extra:'ignored'});
+ assert.deepEqual(o,{id:'x',name:'Ranchers',card:'bop-world',disc:'50%',days:[1],cap:'PKR 6,000 per transaction',category:'Restaurant',city:'Branches: Johar Town'});
+ assert.deepEqual(appOffer('y',{name:'A'}),{id:'y',name:'A',card:'bop-world',disc:'',days:[],cap:'',category:'',city:''});
+ const pages=page([['Bank of Punjab',BOP,[{title:'50% off',percentageValue:50,description:'Max Discount cap PKR 6,000/-',associations:[{name:'Mastercard World Credit Card'}]}]]]);
+ assert.equal(compare([appOffer('a',{name:'X',card:'bop-world',disc:'50%',cap:'PKR 6,000 per transaction'})],MAP,pages).filter(x=>x.type==='changed').length,0,'a matching cap through the loader gives no finding');
 });
 test('Buy 1 Get 1 matches a B1G1 or 50% deal',()=>{
  const pages=page([['Bank of Punjab',BOP,[{title:'Buy 1 Get 1 Free',percentageValue:0,associations:[{name:'Mastercard World Credit Card'}]}]]]);

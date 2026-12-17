@@ -81,6 +81,8 @@ export function portalOffers(bank, deals, url) {
 /* --- compare. offers: the app's offers [{id,name,card,disc,days,category,city}]; cardMap: app card id -> "<bank> <card name>";
        pages: placeKey -> {slug, offers, checked: Set of banks whose page was read, bankUrl: {bank: url}}. Returns findings.
        A bank is compared only where its page was read: other banks are unknown, so they give no findings. --- */
+/* an app offer (a Firestore document) as the comparison reads it: every field it compares must be here, or it looks empty */
+export const appOffer = (id, d) => ({id, name: String(d.name || ''), card: String(d.card || 'bop-world'), disc: String(d.disc || ''), days: Array.isArray(d.days) ? d.days : [], cap: String(d.cap || ''), category: String(d.category || ''), city: String(d.city || '')});
 export const capNumber = c => { const m = String(c || '').replace(/,/g, '').match(/(\d+(?:\.\d+)?)/); return m ? +m[1] : 0 };
 export function compare(offers, cardMap, pages) {
   const want = new Map(Object.entries(cardMap).map(([id, p]) => [id, norm(p)])), bankOf = id => bankOfProduct(cardMap[id]);
