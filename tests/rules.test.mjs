@@ -2,7 +2,7 @@
 import {test,before,after,beforeEach} from 'node:test';
 import {readFileSync} from 'node:fs';
 import {initializeTestEnvironment,assertFails,assertSucceeds} from '@firebase/rules-unit-testing';
-import {doc,getDoc,setDoc,deleteDoc,serverTimestamp,increment} from 'firebase/firestore';
+import {doc,getDoc,setDoc,updateDoc,deleteDoc,serverTimestamp,increment} from 'firebase/firestore';
 
 let env;
 const ED={email:'editor@example.com',email_verified:true},ED2={email:'other.editor@example.com',email_verified:true},VIEW={email:'viewer@example.com',email_verified:true};
@@ -37,7 +37,7 @@ test('visits: people record their own visit, the owner alone reads them all',asy
  const v=db('v',VIEW),mine=doc(v,'visits/v');
  await assertSucceeds(setDoc(mine,{name:'Vi Ewer',first:serverTimestamp(),last:serverTimestamp(),count:1,device:'Android'}));
  await assertSucceeds(getDoc(mine));
- await assertSucceeds(setDoc(mine,{name:'Vi Ewer',first:(await getDoc(mine)).data().first,last:serverTimestamp(),count:increment(1),device:'Android'}));
+ await assertSucceeds(updateDoc(mine,{name:'Vi Ewer',last:serverTimestamp(),count:increment(1),device:'Android'}));   /* what the app does for a returning visitor */
  await assertFails(getDoc(doc(db('ed',ED),'visits/v')));await assertFails(getDoc(doc(db('v2',VIEW),'visits/v')));await assertFails(getDoc(doc(db(),'visits/v')));
  await assertSucceeds(getDoc(doc(db('own',{email:'owner@example.com',email_verified:true}),'visits/v')))});
 test('visits: no one else\'s record, no jumps in the count, no extra fields, no deletes',async()=>{
@@ -47,7 +47,7 @@ test('visits: no one else\'s record, no jumps in the count, no extra fields, no 
  await assertFails(setDoc(doc(v,'visits/v'),{name:'X',first:now(),last:now(),count:1,email:'a@b.c'}));
  await assertFails(setDoc(doc(v,'visits/v'),{name:'x'.repeat(81),first:now(),last:now(),count:1}));
  await assertSucceeds(setDoc(doc(v,'visits/v'),{name:'X',first:now(),last:now(),count:1}));
- await assertFails(setDoc(doc(v,'visits/v'),{name:'X',first:now(),last:now(),count:1}));   /* the count must go up by one and keep the first visit */
+ await assertFails(updateDoc(doc(v,'visits/v'),{last:now(),count:1}));await assertFails(updateDoc(doc(v,'visits/v'),{first:now(),last:now(),count:increment(1)}));   /* the count goes up by one and the first visit stays */
  await assertFails(deleteDoc(doc(v,'visits/v')))});
 test('editor list cannot be changed from the app',async()=>{await assertFails(setDoc(doc(db('ed',ED),'meta/editors'),{emails:['me@x.com']}))});
 test('users: an editor writes only their own name',async()=>{const f=db('ed',ED);
