@@ -69,6 +69,16 @@ One-time setup: GitHub needs a key that can read the offers and save the report.
 
 Unit tests: `cd freshness && npm test`.
 
+## Importing a card's deals
+`freshness/import-card.mjs` adds a bank card's Lahore deals from the bank's Peekaboo portal, in two steps:
+1. **Plan** (on any computer with Node and Playwright): reads the card's list on the portal (the page you get by choosing the card, e.g. `meezan-web.peekaboo.guru/lahore/places/_all/all?…&associationTypeId=1740&card=mastercard-world-debit-card`) and every place's page, and writes the offers in the app's format: discount, days, cap, end date, branches with addresses, terms. Places the app already has keep their name and category, so the new offers join the same card. Branch coordinates go into `geo.json`, so the places appear on the map. Deals without Lahore branches (airlines, online shops) are marked "Online".
+   ```
+   cd freshness && LIST_URL='…' BANK='Meezan Bank' CARD_NAME='Mastercard World Debit Card' APP_CARD=meezan-world-debit APP_CARD_NAME='Meezan Bank Mastercard World Debit Card' APP_CARD_SHORT='Meezan World' APP_CARD_KIND=Debit node import-card.mjs plan imports/meezan-world-debit.json
+   ```
+2. **Apply**, after reviewing the plan and committing it under `freshness/imports/`: **Actions → Import card deals → Run workflow** with the plan's path. It adds the card and the offers to Firestore with the `FRESHNESS_SERVICE_ACCOUNT` key. Offers have fixed ids (`imp-<bank>-<place>-<deal>`) and existing documents are never overwritten, so running it again adds nothing twice. Each offer keeps the bank page it came from (`source`).
+
+Add the card to `freshness/cards.json` too, so the freshness watcher checks it.
+
 ## Data export (encrypted)
 The **Data export** GitHub Action (`.github/workflows/data-export.yml`) lets a Claude session (or you) read the app's data without making it public: it reads offers, cards, wallets, editor display names and the freshness report with the `FRESHNESS_SERVICE_ACCOUNT` key, encrypts them for an RSA public key given when it is started, and saves only the encrypted files, deleted after one day. The editor email list is not included. Because this repository is public, the data is never printed or saved unencrypted.
 

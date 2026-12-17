@@ -8,7 +8,7 @@
 // Settings for plan (env): LIST_URL (the card's list on the portal), BANK ("Meezan Bank"), CARD_NAME (as the portal names
 // it), APP_CARD (app card id), APP_CARD_NAME, APP_CARD_SHORT, APP_CARD_KIND (Debit/Credit), CITY (default Lahore).
 import {readFileSync, writeFileSync} from 'node:fs';
-import {norm, placeKey, merchantName, nameKeys, parseDays, category, terms} from './lib.mjs';
+import {norm, placeKey, merchantName, nameKeys, parseDays, category, categoryFromText, isOnline, terms} from './lib.mjs';
 
 const [cmd, file] = process.argv.slice(2);
 if (!['plan', 'apply'].includes(cmd) || !file) { console.error('usage: node import-card.mjs plan|apply <plan.json>'); process.exit(1) }
@@ -51,15 +51,17 @@ if (cmd === 'plan') {
     if (r.status === 'error') { failed.push(ent.name); continue }
     const mine = (r.deals || []).filter(d => (d.associations || []).some(a => norm(a.name) === norm(CARD_NAME)));
     if (!mine.length) { skipped.push(`${ent.name}: no deal for this card on its page`); continue }
-    const app = appPlaceFor(ent.name), name = app ? app.name : ent.name, cat = app && app.category ? app.category : category(ent.tags);
+    const app = appPlaceFor(ent.name), name = app ? app.name : ent.name;
+    const fromTags = category(ent.tags), cat = app && app.category ? app.category : fromTags !== 'Other' ? fromTags : categoryFromText(ent.name, mine.map(d => d.description).join(' '));
     if (appOffers.some(o => (o.card || 'bop-world') === APP_CARD && placeKey(merchantName(o.name)) === placeKey(merchantName(name)))) { skipped.push(`${name}: the app already has a ${card.short} offer here`); continue }
     for (const d of mine) {
       const want = d.targetBranches && typeof d.targetBranches === 'object' ? new Set(Object.keys(d.targetBranches)) : null;
       const brs = r.branches.filter(b => !want || !want.size || want.has(b.id));
       const days = parseDays(d.title) || [], cap = (String(d.description || '').match(/\bcap(?:ped)?\b[^0-9\n]{0,25}?([\d,]{3,})/i) || String(d.description || '').match(/\bmax(?:imum)?\.?\s+discount\b[^0-9\n]{0,25}?([\d,]{3,})/i) || [])[1];
       const end = String(d.endDate || '').slice(0, 10), disc = d.percentageValue > 0 ? d.percentageValue + '%' : String(d.title || '').replace(/\s+on\s+.*$/i, '').trim();
-      const data = {name, category: cat, disc, days, cap: cap ? 'PKR ' + Number(cap.replace(/,/g, '')).toLocaleString('en-US') : '', until: /^20[2-8]\d-\d\d-\d\d$/.test(end) ? end : '', mode: '',
-        city: brs.length ? 'Branches: ' + brs.map(branchText).join('; ') : '', notes: terms(d.description), card: APP_CARD, source: r.url};
+      const notes = terms(d.description);
+      const data = {name, category: cat, disc, days, cap: cap ? 'PKR ' + Number(cap.replace(/,/g, '')).toLocaleString('en-US') : '', until: /^20[2-8]\d-\d\d-\d\d$/.test(end) ? end : '', mode: !brs.length && isOnline(name, d.description) ? 'Online' : '',
+        city: brs.length ? 'Branches: ' + brs.map(branchText).join('; ') : '', notes, card: APP_CARD, source: r.url};
       const dupKey = [placeKey(merchantName(name)), disc, days.join(',')].join('|'), prev = planned.get(dupKey);
       if (prev) { const have = new Set(prev.data.city.replace(/^Branches:\s*/, '').split('; ').filter(Boolean)); brs.map(branchText).forEach(b => have.add(b)); prev.data.city = have.size ? 'Branches: ' + [...have].join('; ') : ''; continue }   /* a chain's branch pages repeat the deal */
       planned.set(dupKey, {id: `imp-${short}-${id}-${d.dealId}`, data});

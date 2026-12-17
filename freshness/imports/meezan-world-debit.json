@@ -1,0 +1,3075 @@
+{
+ "createdAt": "2026-12-16T23:22:33.208Z",
+ "city": "Lahore",
+ "source": "https://meezan-web.peekaboo.guru/lahore/places/_all/all?ai=2107&associationTypeId=1740&card=mastercard-world-debit-card",
+ "card": {
+  "id": "meezan-world-debit",
+  "name": "Meezan Bank Mastercard World Debit Card",
+  "short": "Meezan World",
+  "bank": "Meezan Bank",
+  "kind": "Debit"
+ },
+ "cardMapping": "Meezan Bank Mastercard World Debit Card",
+ "offers": [
+  {
+   "id": "imp-meezan-166-15313157",
+   "data": {
+    "name": "Pie in the Sky",
+    "category": "Restaurant",
+    "disc": "30%",
+    "days": [],
+    "cap": "PKR 2,500",
+    "until": "2027-04-30",
+    "mode": "",
+    "city": "Branches: DHA Phase 5 Outlet (DHA Phase 5, Commercial Area Lahore); DHA Phase 6 Outlet (APlaza # 114 Block MB Phase 6-C Pie in the Sky, DHA Lahore); Garden Town (Bahoo Total Parco Filling Station, Garden Town Lahore); MMALAM Road Total Parco, MM Alam Road (Star Mart, Star Oil Filling Station, Block B2 Block B 2 Gulberg III, Lahore, Punjab, Pakistan)",
+    "notes": "Maximum Four discounted transaction allowed per card per month, (No Daily Limit); Discount applicable on all bakery items; Discount will not be applicable on customized Cakes; X-Products (X-Products are third party products); Not combinable with other offers",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/166/pie-in-the-sky"
+   }
+  },
+  {
+   "id": "imp-meezan-10-14799295",
+   "data": {
+    "name": "Bar.B.Q Tonight",
+    "category": "Restaurant",
+    "disc": "20%",
+    "days": [],
+    "cap": "PKR 8,000",
+    "until": "2026-12-31",
+    "mode": "",
+    "city": "Branches: DHA Lahore Branch (Z-27 Commercial Area Phase 3 DHA, Lahore - Pakistan); Emporium Mall Lahore Branch (2nd Floor, Emporium Mall, Abdul Haque Road, Johar Town, Lahore - Pakistan); Gulberg Lahore Branch (7A/3, Mehmood Ali Kasoori Road, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/10/barbq-tonight"
+   }
+  },
+  {
+   "id": "imp-meezan-1432-10017414",
+   "data": {
+    "name": "Rinas kitchenette",
+    "category": "Restaurant",
+    "disc": "30%",
+    "days": [],
+    "cap": "PKR 8,000",
+    "until": "2026-12-31",
+    "mode": "",
+    "city": "Branches: DHA Lahore Branch (Commercial Block 238 Y, DHA, Lahore - Pakistan); Dolmen Mall Lahore Branch (Rina's Kitchenette, Dolmen Mall, Sector A, DHA Phase 6, Lahore - Pakistan); Gulberg 2 Lahore Branch (64 Fountain Avenue, Main Boulevard, Block-H, Gulberg 2, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/1432/rinas-kitchenette"
+   }
+  },
+  {
+   "id": "imp-meezan-5048-10017462",
+   "data": {
+    "name": "Gaia Japanese Fusion",
+    "category": "Restaurant",
+    "disc": "30%",
+    "days": [],
+    "cap": "PKR 10,000",
+    "until": "2027-03-31",
+    "mode": "",
+    "city": "Branches: DHA Phase 5 Lahore Branch (Gaia Japanese Fusion - CCA, 142, Sector C, DHA Phase 5, Lahore - Pakistan); DHA Phase 6 Lahore Branch (Gaia Japanese Fusion Restaurant, CP# 115, New Fairways Raya, DHA Phase 6, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/5048/gaia-japanese-fusion"
+   }
+  },
+  {
+   "id": "imp-meezan-609-14340044",
+   "data": {
+    "name": "Arcadian Cafe",
+    "category": "Café",
+    "disc": "30%",
+    "days": [],
+    "cap": "PKR 8,000",
+    "until": "2026-12-31",
+    "mode": "",
+    "city": "Branches: DHA Phase 6 Lahore Branch (Arcadian Cafe - Fairways commercial, CP 05, Defence Raya Golf Resort, Sector M, DHA Phase 6, Lahore - Pakistan); Gulberg 2 Lahore Branch (Sir Syed Rd, Block K, Gulberg 2, Lahore - Pakistan); Packages Mall Lahore Branch (Shop No.G021, Ground Floor, Packages Mall, Walton Road, Lahore - Pakistan)",
+    "notes": "Discount applicable on Ala-Carte and Hi-Tea; Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/609/arcadian-cafe"
+   }
+  },
+  {
+   "id": "imp-meezan-11604-9896172",
+   "data": {
+    "name": "The Poet Boutique Restaurant",
+    "category": "Restaurant",
+    "disc": "30%",
+    "days": [],
+    "cap": "PKR 8,000",
+    "until": "2026-12-31",
+    "mode": "",
+    "city": "Branches: Lake City Lahore Branch (The Poet Boutique Restaurant - Lake City Roundabout, Block M 1, Lake City, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/11604/the-poet-boutique-restaurant"
+   }
+  },
+  {
+   "id": "imp-meezan-813-10009897",
+   "data": {
+    "name": "Costa Coffee Pakistan",
+    "category": "Café",
+    "disc": "30%",
+    "days": [],
+    "cap": "PKR 8,000",
+    "until": "2026-12-31",
+    "mode": "",
+    "city": "Branches: Bahria Town Lahore Branch (Attock Petroleum - 29/A, Rafi Block Bahria Town, Lahore - Pakistan); DHA Phase 6 Lahore Branch (Costa Coffee Pakistan - 23 Fairways Commercial, Defence Raya Golf Resort Sector M DHA Phase 6, Lahore - Pakistan); Gulberg 3 Lahore Branch (Gaba St, Block K, Block D1 Gulberg 3, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/813/costa-coffee-pakistan"
+   }
+  },
+  {
+   "id": "imp-meezan-6944-10017377",
+   "data": {
+    "name": "Tuscany Courtyard Lahore",
+    "category": "Restaurant",
+    "disc": "30%",
+    "days": [],
+    "cap": "PKR 8,000",
+    "until": "2027-03-31",
+    "mode": "",
+    "city": "Branches: MM Alam Rd Lahore Branch (Tuscany Courtyard Lahore -16-C-1 MM Alam Road, Block C1, Gulberg 3, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/6944/tuscany-courtyard-lahore"
+   }
+  },
+  {
+   "id": "imp-meezan-13-10179154",
+   "data": {
+    "name": "Kababjees",
+    "category": "Restaurant",
+    "disc": "25%",
+    "days": [],
+    "cap": "PKR 2,000",
+    "until": "2026-12-31",
+    "mode": "",
+    "city": "Branches: Askari XI Lahore Branch (Plote No # 4 Near Nawaz Sharif Interchange, Ring Road Service Lane, Bedian Rd, Askari XI, Lahore, Punjab, Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/13/kababjees"
+   }
+  },
+  {
+   "id": "imp-meezan-67509-8959753",
+   "data": {
+    "name": "Masalawala",
+    "category": "Restaurant",
+    "disc": "30%",
+    "days": [],
+    "cap": "PKR 2,000",
+    "until": "2026-12-31",
+    "mode": "",
+    "city": "Branches: Gulberg 3 Lahore Branch (Masalawala - 9-e-2 Gulberg 3 Main Boulevard, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/67509/masalawala"
+   }
+  },
+  {
+   "id": "imp-meezan-1-14191804",
+   "data": {
+    "name": "Chaaye Khana",
+    "category": "Bakery",
+    "disc": "25%",
+    "days": [],
+    "cap": "PKR 8,000",
+    "until": "2026-12-31",
+    "mode": "",
+    "city": "Branches: Johar Town Lahore Branch (304-Iqbal Avenue Main Khayaban-e- Jinnah Johar Town, Lahore - Pakistan); Lake City Lahore Branch (C43-30, Main Boulevard, Lake City, Downtown, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/1/chaaye-khana"
+   }
+  },
+  {
+   "id": "imp-meezan-70606-10697323",
+   "data": {
+    "name": "The Caraval All Day Buffet",
+    "category": "Restaurant",
+    "disc": "25%",
+    "days": [],
+    "cap": "PKR 2,000",
+    "until": "2026-12-31",
+    "mode": "",
+    "city": "Branches: MM Alam Rd Lahore Branch (1st Floor, 118 P Block MM Alam Rd, Block P Gulberg 2, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/70606/the-caraval-all-day-buffet"
+   }
+  },
+  {
+   "id": "imp-meezan-28481-11019744",
+   "data": {
+    "name": "Juicy Chuck",
+    "category": "Restaurant",
+    "disc": "20%",
+    "days": [],
+    "cap": "PKR 2,000",
+    "until": "2026-12-31",
+    "mode": "",
+    "city": "Branches: Lake City Lahore Branch (Block M-7 Lake City, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/28481/juicy-chuck"
+   }
+  },
+  {
+   "id": "imp-meezan-6-14340157",
+   "data": {
+    "name": "Cafe Aylanto",
+    "category": "Café",
+    "disc": "30%",
+    "days": [],
+    "cap": "PKR 8,000",
+    "until": "2027-04-30",
+    "mode": "",
+    "city": "Branches: Gulberg 3 Lahore Branch (12-C/1, M.M. Alam Road, Block C1, Gulberg 3, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/6/cafe-aylanto"
+   }
+  },
+  {
+   "id": "imp-meezan-10191-14131862",
+   "data": {
+    "name": "DVAGO",
+    "category": "Restaurant",
+    "disc": "15%",
+    "days": [],
+    "cap": "PKR 1,000",
+    "until": "2026-12-31",
+    "mode": "",
+    "city": "Branches: Allama Iqbal Town Lahore Branch (Opposite to Farooq Hospital Plot No.9, Hunza Block, Allama Iqbal Town, Lahore - Pakistan); Garhi Shahu Lahore Branch (DVAGO - Near Siddique Fish Corner, Shop SE-6R-82 B/2, Garhi Shahu, Lahore - Pakistan); Kahna Lahore Branch (Adjacent to Govt Hospital Kahna Indus Hospital , Main Ferozepur Road, Kahna, Lahore - Pakistan); Quaid-e-Azam Industrial Estate Lahore Branch (1st Floor,102-M, Quaid-e-Azam Industrial Estate, Lahore - Pakistan)",
+    "notes": "Discount applicable only on medicines; Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/10191/dvago"
+   }
+  },
+  {
+   "id": "imp-meezan-49666-16569862",
+   "data": {
+    "name": "MINES",
+    "category": "Retail",
+    "disc": "20%",
+    "days": [],
+    "cap": "",
+    "until": "2027-09-04",
+    "mode": "Online",
+    "city": "",
+    "notes": "Link: https://mines.pk; Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/49666/mines"
+   }
+  },
+  {
+   "id": "imp-meezan-760-15585497",
+   "data": {
+    "name": "Emirates",
+    "category": "Travel",
+    "disc": "10%",
+    "days": [],
+    "cap": "",
+    "until": "2027-05-31",
+    "mode": "Online",
+    "city": "",
+    "notes": "10% saving on Saver, Flex and Flex Plus fares in Economy Cabin, 2% saving on Premium Economy Cain, 10% saving on Saver, Flex, Flex Plus fares in Business Cabin, and 5% saving on Flex and Flex Plus fares in First Cabin; The offer is not applicable on infant fare; The Promotion is valid for bookings made online on selective Meezan MasterCard / Visa or / and World Debit Cards; The Promotion is only valid for bookings made latest by 31st May 2027 and the initial travel by date being latest by 01st Dec, 2026; This discount is only valid for travel originating out of Pakistan to EK online network across the globe",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/760/emirates"
+   }
+  },
+  {
+   "id": "imp-meezan-200-14868797",
+   "data": {
+    "name": "foodpanda",
+    "category": "Services",
+    "disc": "PKR 300/- off",
+    "days": [],
+    "cap": "",
+    "until": "2026-12-31",
+    "mode": "Online",
+    "city": "",
+    "notes": "Promo code: MC300; Discount: PKR 300; Minimum order value: PKR 1800; Transaction limit per customer per month: 3; Use an eligible Meezan Bank Mastercard as your payment method",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/200/foodpanda"
+   }
+  },
+  {
+   "id": "imp-meezan-929-15448134",
+   "data": {
+    "name": "Subway",
+    "category": "Restaurant",
+    "disc": "15%",
+    "days": [],
+    "cap": "PKR 2,000",
+    "until": "2027-06-12",
+    "mode": "",
+    "city": "Branches: Hotel One Lahore Branch (Shop# 02, Hotel One, Kasuri Road, Gulberg III, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/929/subway"
+   }
+  },
+  {
+   "id": "imp-meezan-329-13158939",
+   "data": {
+    "name": "Burger Lab",
+    "category": "Restaurant",
+    "disc": "20%",
+    "days": [],
+    "cap": "PKR 5,000",
+    "until": "2027-10-31",
+    "mode": "",
+    "city": "Branches: Johar Town Lahore Branch (10-A Abdul Haque Road, Block G, Phase 1, Johar Town, Lahore - Pakistan); Bahria Town Lahore Branch (Burger Lab - 35-C, Commercial Sector C, Bahria Town, Lahore - Pakistan); DHA Phase 6 Lahore Branch (38 CCA, Commercial Center, DHA Phase 6, Lahore - Pakistan); Emporium Mall Lahore Branch (Emporium Mall, Food Court, 2nd Floor, Johar Town, Lahore - Pakistan); Gulberg Lahore Branch (219 Kalma Chowk Flyover, Block L Block E 2 Gulberg III, Lahore, 54000, Pakistan); MM Alam Rd Lahore Branch (Shop1 KD Plaza @100, MM Alam Road, Block B2, Gulberg III, Lahore - Pakistan); Model Town Lahore Branch (Shop# GF10, New Liberty Tower, Model Town, Lahore - Pakistan); Packages Mall Lahore Branch (Packages Mall, Main Walton Road, Lahore - Pakistan); Valencia Lahore Branch (Block K 1, Valencia, Lahore, 54800, Pakistan); Z Block DHA Lahore Branch (14C, Commercial Area, Z Block DHA Street 8, Sector Z, DHA, Phase 3, Lahore - Pakistan)",
+    "notes": "Discount is valid on Standards Menu and Dine-in only; Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/329/burger-lab"
+   }
+  },
+  {
+   "id": "imp-meezan-72-14867920",
+   "data": {
+    "name": "Roasters Coffee House & Grill",
+    "category": "Restaurant",
+    "disc": "30%",
+    "days": [],
+    "cap": "PKR 2,500",
+    "until": "2027-03-31",
+    "mode": "",
+    "city": "Branches: Gulberg 3 Lahore Branch (Main Boulevard Gulberg, Block E 2, Gulberg 3, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/72/roasters-coffee-house--grill"
+   }
+  },
+  {
+   "id": "imp-meezan-9971-15386868",
+   "data": {
+    "name": "Sariya's Sip n Bite",
+    "category": "Restaurant",
+    "disc": "20%",
+    "days": [],
+    "cap": "PKR 2,000",
+    "until": "2027-06-01",
+    "mode": "",
+    "city": "Branches: Bahria Town Lahore Branch (Sariya's Sip n Bite - PSO Pump, Executive Lodges Sector B, Bahria Town, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/9971/sariyas-sip-n-bite"
+   }
+  },
+  {
+   "id": "imp-meezan-11566-12826370",
+   "data": {
+    "name": "Asian Wok",
+    "category": "Restaurant",
+    "disc": "30%",
+    "days": [],
+    "cap": "PKR 5,000",
+    "until": "2027-08-31",
+    "mode": "",
+    "city": "Branches: DHA Phase 6 Lahore Branch (Commercial Plaza CP 066, Defence Raya Golf and Country Club, DHA Phase 6, Lahore - Pakistan); Gulberg 3 Lahore Branch (Plot No. 13-A-3, Mehmood Kasuri Road, Gulberg III, Lahore.)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/11566/asian-wok"
+   }
+  },
+  {
+   "id": "imp-meezan-619-11087063",
+   "data": {
+    "name": "YUM Chinese & Thai",
+    "category": "Restaurant",
+    "disc": "30%",
+    "days": [],
+    "cap": "PKR 8,000",
+    "until": "2026-12-31",
+    "mode": "",
+    "city": "Branches: Dolmen Mall Lahore Branch (Dolmen Mall, Sector A, DHA Phase 6, Lahore - Pakistan); DHA Phase 3 Lahore Branch (YUM Chinese & Thai - 72 Z, Phase 3, DHA, Lahore - Pakistan); Gulberg 2 Lahore Branch (YUM Chinese & Thai - 24-K Sir Syed Road, Gulberg 2, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/619/yum-chinese--thai"
+   }
+  },
+  {
+   "id": "imp-meezan-1666-11087522",
+   "data": {
+    "name": "Spice Bazaar",
+    "category": "Restaurant",
+    "disc": "30%",
+    "days": [],
+    "cap": "PKR 8,000",
+    "until": "2026-12-31",
+    "mode": "",
+    "city": "Branches: DHA Phase 6 Lahore Branch (Spice Bazaar - 58 MB, Main Boulevard, Sector H, DHA Phase 6, Lahore - Pakistan); Dolmen Mall Lahore Branch (Dolmen Mall, Sector A, DHA Phase 6, Lahore - Pakistan); M M Alam Rd Lahore Branch (Spice Bazaar - 1, T Block, Gulberg, Lahore Off M M Alam Road, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/1666/spice-bazaar"
+   }
+  },
+  {
+   "id": "imp-meezan-4944-11087591",
+   "data": {
+    "name": "English Tea House",
+    "category": "Café",
+    "disc": "25%",
+    "days": [],
+    "cap": "PKR 5,000",
+    "until": "2026-12-31",
+    "mode": "",
+    "city": "Branches: DHA Lahore Branch (68-Z, Street 22, Sector Z, DHA, Phase 3, Lahore - Pakistan); Gulberg 2 Lahore Branch (24 K Sir Syed Road, Block K, Gulberg 2, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/4944/english-tea-house"
+   }
+  },
+  {
+   "id": "imp-meezan-8194-11087545",
+   "data": {
+    "name": "Chashni",
+    "category": "Restaurant",
+    "disc": "25%",
+    "days": [],
+    "cap": "PKR 5,000",
+    "until": "2026-12-31",
+    "mode": "",
+    "city": "Branches: Allama Iqbal International Airport Lahore Branch (Domestic Departure Lounge, Allama Iqbal International Airport, Lahore - Pakistan); Allama Iqbal Town Lahore Branch (25 Hunza Block, Service Rd, Allama Iqbal Town, Lahore - Pakistan); DHA Phase 3 Lahore Branch (Chashni - 138 Y Street 10, Sector Y DHA Phase 3, Lahore - Pakistan); DHA Phase 6 Lahore Branch (Chasni - 36 Main Blvd, Sector B, DHA Phase 6, Lahore - Pakistan); Jail Rd Lahore Branch (Chashni - 10 Jail Rd, Jubilee Town, Lahore - Pakistan); Lake City Lahore Branch (Chasni - Plot No.C 43-25, Canal Commercial Street 44, Block M 3 A, Lake City, Lahore - Pakistan); Model Town Link Rd Lahore Branch (Imtiaz Plaza, Opp. Raja Sahib, Model Tn. Link Road, Lahore - Pakistan); Tipu Rd Lahore Branch (Chashni - 1T, Off MM Alam Road, Tipu Rd, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/8194/chashni"
+   }
+  },
+  {
+   "id": "imp-meezan-70649-16805350",
+   "data": {
+    "name": "The Last Tribe",
+    "category": "Restaurant",
+    "disc": "30%",
+    "days": [],
+    "cap": "PKR 3,000",
+    "until": "2027-09-30",
+    "mode": "",
+    "city": "Branches: Model Town Link Rd Lahore Branch (The Last Tribe - Metro Cash And Carry, Model Town Link Rd, Block G Model Town, Lahore - Pakistan); Dolmen Mall Lahore Branch (The Last Tribe - Food Court, Plot#158, Sector A, DHA, Phase 6, Lahore - Pakistan); MM Alam Rd Lahore Branch (96 Mall, MM Alam Rd, Block B2, Gulberg 3, Lahore - Pakistan); Pine Ave Lahore Branch (Pine Ave, Wocland Villas, Block N, Valencia, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/70649/the-last-tribe"
+   }
+  },
+  {
+   "id": "imp-meezan-306-13779216",
+   "data": {
+    "name": "Dr Essa Laboratory & Diagnostic Centre",
+    "category": "Health",
+    "disc": "20%",
+    "days": [],
+    "cap": "",
+    "until": "2026-12-31",
+    "mode": "",
+    "city": "Branches: DHA Lahore Branch (Lalik Chowk, Civic Centre Commercial Area Sector T DHA Phase 2, Lahore - Pakistan); Durand Rd Lahore Branch (Durand Road, Garhi Shahu, Lahore - Pakistan); Gulberg 5 Lahore Branch (Arcade No. 2, High-Q Tower, Plot No. 1, Gulberg 5, Jail Road, Lahore - Pakistan); Imperial Garden Lahore Branch (Plaza No. 60-S, Imperial Garden Block, Paragon City, Lahore - Pakistan); Mozang Rd Lahore Branch (Aap ka Clinic - 49 Mozang Road, Mozang Chungi, Lahore - Pakistan); Askari X Lahore Branch (Basement Punjab Cash and Carry, Boots Medical Center, Sector C, Block-E Askari X Lahore - Pakistan); Canal Bank Rd Lahore Branch (22-G1, Canal Bank Road, Johar Town, Lahore - Pakistan); PECO Rd Lahore Branch (PECO Road, Kot Lakhpat, Pindi Stop, Lahore - Pakistan); Queens Rd Lahore Branch (Opp. Gangaram Hospital, Shahrah-e-Fatima Jinnah, Queen's Road, Jubilee Town, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/306/dr-essa-laboratory--diagnostic-centre"
+   }
+  },
+  {
+   "id": "imp-meezan-74209-14847656",
+   "data": {
+    "name": "The Place - Defence Raya Golf & Country Club",
+    "category": "Restaurant",
+    "disc": "40%",
+    "days": [],
+    "cap": "PKR 4,000",
+    "until": "2027-04-09",
+    "mode": "",
+    "city": "Branches: DHA Phase 6 Lahore Branch (Plaza no 113-A, Fairways Commercial, DHA Phase 6, Lahore - Pakistan)",
+    "notes": "Offer is valid for only DRGCC Members; Discounts on all restaurants only for members capped with one transaction allowed per card per day per restaurant for seven days a week; Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/74209/the-place---defence-raya-golf--country-club"
+   }
+  },
+  {
+   "id": "imp-meezan-74205-14847648",
+   "data": {
+    "name": "Golfer’s Lounge - Defence Raya Golf & Country Club",
+    "category": "Restaurant",
+    "disc": "40%",
+    "days": [],
+    "cap": "PKR 4,000",
+    "until": "2027-04-09",
+    "mode": "",
+    "city": "Branches: DHA Phase 6 Lahore Branch (Plaza No.113-A, Fairways Commercial, DHA Phase 6, Lahore - Pakistan)",
+    "notes": "Offer is valid for only DRGCC Members; Discounts on all restaurants only for members capped with one transaction allowed per card per day per restaurant for seven days a week; Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/74205/golfer’s-lounge---defence-raya-golf--country-club"
+   }
+  },
+  {
+   "id": "imp-meezan-74204-14847646",
+   "data": {
+    "name": "The Roof - Defence Raya Golf & Country Club",
+    "category": "Restaurant",
+    "disc": "40%",
+    "days": [],
+    "cap": "PKR 4,000",
+    "until": "2027-04-09",
+    "mode": "",
+    "city": "Branches: DHA Phase 6 Lahore Branch (Plaza no 113-A, Fairways Commercial, DHA Phase 6, Lahore - Pakistan)",
+    "notes": "Offer is valid for only DRGCC Members; Discounts on all restaurants only for members capped with one transaction allowed per card per day per restaurant for seven days a week; Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/74204/the-roof---defence-raya-golf--country-club"
+   }
+  },
+  {
+   "id": "imp-meezan-74210-14847658",
+   "data": {
+    "name": "Family Lounge - Defence Raya Golf & Country Club",
+    "category": "Restaurant",
+    "disc": "40%",
+    "days": [],
+    "cap": "PKR 4,000",
+    "until": "2027-04-09",
+    "mode": "",
+    "city": "Branches: DHA Phase 6 Lahore Branch (Plaza no 113-A, Fairways Commercial, DHA Phase 6, Lahore - Pakistan)",
+    "notes": "Offer is valid for only DRGCC Members; Discounts on all restaurants only for members capped with one transaction allowed per card per day per restaurant for seven days a week; Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/74210/family-lounge---defence-raya-golf--country-club"
+   }
+  },
+  {
+   "id": "imp-meezan-74211-14847660",
+   "data": {
+    "name": "Roof View Garden - Defence Raya Golf & Country Club",
+    "category": "Restaurant",
+    "disc": "40%",
+    "days": [],
+    "cap": "PKR 4,000",
+    "until": "2027-04-09",
+    "mode": "",
+    "city": "Branches: DHA Phase 6 Lahore Branch (Plaza no 113-A, Fairways Commercial, DHA Phase 6, Lahore - Pakistan)",
+    "notes": "Offer is valid for only DRGCC Members; Discounts on all restaurants only for members capped with one transaction allowed per card per day per restaurant for seven days a week; Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/74211/roof-view-garden---defence-raya-golf--country-club"
+   }
+  },
+  {
+   "id": "imp-meezan-74207-14847652",
+   "data": {
+    "name": "Sugar & Dough - Defence Raya Golf & Country Club",
+    "category": "Bakery",
+    "disc": "40%",
+    "days": [],
+    "cap": "PKR 4,000",
+    "until": "2027-04-09",
+    "mode": "",
+    "city": "Branches: DHA Phase 6 Lahore Branch (Plaza no 113-A, Fairways Commercial, DHA Phase 6, Lahore - Pakistan)",
+    "notes": "Offer is valid for only DRGCC Members; Discounts on all restaurants only for members capped with one transaction allowed per card per day per restaurant for seven days a week; Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/74207/sugar--dough---defence-raya-golf--country-club"
+   }
+  },
+  {
+   "id": "imp-meezan-74208-14847654",
+   "data": {
+    "name": "Slice Juice & Ice-cream Bar - Defence Raya Golf & Country Club",
+    "category": "Restaurant",
+    "disc": "40%",
+    "days": [],
+    "cap": "PKR 4,000",
+    "until": "2027-04-09",
+    "mode": "",
+    "city": "Branches: DHA Phase 6 Lahore Branch (Plaza no 113-A, Fairways Commercial, DHA Phase 6, Lahore - Pakistan)",
+    "notes": "Offer is valid for only DRGCC Members; Discounts on all restaurants only for members capped with one transaction allowed per card per day per restaurant for seven days a week; Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/74208/slice-juice--ice-cream-bar---defence-raya-golf--country-club"
+   }
+  },
+  {
+   "id": "imp-meezan-279-11084460",
+   "data": {
+    "name": "Pizza Max",
+    "category": "Restaurant",
+    "disc": "40%",
+    "days": [],
+    "cap": "PKR 5,000",
+    "until": "2027-02-26",
+    "mode": "",
+    "city": "Branches: DHA Phase 6 Lahore Branch (Building No 119-MB Phase 6-C Measuring 04 Maria Commercial DHA, Lahore Cantt - Pakistan); Abdali Rd Lahore Branch (Islampura, Abdali Road, Krishan Nagar Lahore, Punjab 54000, Pakistan); Allama Iqbal Town Lahore Branch (Shop # 247 B Huma Block Kali Kothi Stop Iqbal Town Near Riaz Falooda, Lahore - Pakistan); Bahria Town Lahore Branch (J-1 G.F Shop 1 Gulbahar Near Talwar Chowk Corner Building Bahria Town, Lahore - Pakistan); Ghee Cooperation Pakistan Housing Society Lahore Branch (Shop No.1,72 Ghee Cooperation, Pakistan Housing Society, Johar Town, Lahore - Pakistan); Gulshan-e-Ravi Lahore Branch (A Block, Gulshan-e-Ravi, Lahore - Pakistan); Shad Bagh Lahore Branch (House #7/2 Qamar Park Tokey wala Chok Shad Bagh Lahore - Pakistan); Shalimar Link Rd Lahore Branch (9 Shalimar Link Road, Muslim Colony, Lahore, Punjab - Pakistan)",
+    "notes": "Discount Not applicable on deals, promotion and other deals & drinks; Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/279/pizza-max"
+   }
+  },
+  {
+   "id": "imp-meezan-279-11084889",
+   "data": {
+    "name": "Pizza Max",
+    "category": "Restaurant",
+    "disc": "20%",
+    "days": [],
+    "cap": "PKR 5,000",
+    "until": "2027-02-26",
+    "mode": "",
+    "city": "Branches: DHA Phase 6 Lahore Branch (Building No 119-MB Phase 6-C Measuring 04 Maria Commercial DHA, Lahore Cantt - Pakistan); Abdali Rd Lahore Branch (Islampura, Abdali Road, Krishan Nagar Lahore, Punjab 54000, Pakistan); Allama Iqbal Town Lahore Branch (Shop # 247 B Huma Block Kali Kothi Stop Iqbal Town Near Riaz Falooda, Lahore - Pakistan); Bahria Town Lahore Branch (J-1 G.F Shop 1 Gulbahar Near Talwar Chowk Corner Building Bahria Town, Lahore - Pakistan); Ghee Cooperation Pakistan Housing Society Lahore Branch (Shop No.1,72 Ghee Cooperation, Pakistan Housing Society, Johar Town, Lahore - Pakistan); Gulshan-e-Ravi Lahore Branch (A Block, Gulshan-e-Ravi, Lahore - Pakistan); Shad Bagh Lahore Branch (House #7/2 Qamar Park Tokey wala Chok Shad Bagh Lahore - Pakistan); Shalimar Link Rd Lahore Branch (9 Shalimar Link Road, Muslim Colony, Lahore, Punjab - Pakistan)",
+    "notes": "Discount Not applicable on deals, promotion and other deals & drinks; Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/279/pizza-max"
+   }
+  },
+  {
+   "id": "imp-meezan-53704-13984976",
+   "data": {
+    "name": "Eggspectation Restaurant Cafe",
+    "category": "Café",
+    "disc": "30%",
+    "days": [],
+    "cap": "PKR 5,000",
+    "until": "2026-12-31",
+    "mode": "",
+    "city": "Branches: DHA Lahore Branch (4th Floor, Fairways Commercial, CP 61, Defence Raya Golf Resort Sector M, DHA Phase 6, Lahore - Pakistan); Dolmen Mall Lahore Branch (Shop no G-32, Dolmen Mall, Sector A DHA Phase 6, Lahore, 54000, Pakistan); Gulberg Lahore Branch (57 Main Boulevard, Gulberg 3, Lahore - Pakistan.); Pine Avenue Rd Lahore Branch (94 Pine Avenue, Vertical 2, Shop No.1, Block B, Khayaban e Amin, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/53704/eggspectation-restaurant-cafe"
+   }
+  },
+  {
+   "id": "imp-meezan-90-16056013",
+   "data": {
+    "name": "Burger O'Clock",
+    "category": "Restaurant",
+    "disc": "30%",
+    "days": [
+     1,
+     2
+    ],
+    "cap": "PKR 2,000",
+    "until": "2026-12-31",
+    "mode": "",
+    "city": "Branches: DHA Phase 4 Lahore Branch (227, DHA Phase 4 Sector FF Dha Phase 4, Lahore - Pakistan); Dolmen Mall Lahore Branch (16- Shop # FC 17, Food Court Area, Dolmen Mall Lahore, Plot# 158, Sector A DHA Phase 6, Lahore); Emporium Mall Lahore Branch (Burger O'Clock - Emporium Mall, Trade Centre Commercial Area Phase 2 Johar Town, Lahore - Pakistan); Gulberg III Lahore Branch (Plot# 95, Mall 95, Block D1 Gulberg III, Lahore, Punjab 54000 Pakistan); Johar Town Lahore Branch (Shop# 406, Block J3, Phase 2, Johar Town, Lahore - Pakistan); Lake City Lahore Branch (Plot# C 43-20, Main boulevard Lake city downtown, Lahore - Pakistan); Packages Mall Lahore Branch (Burger O Clock - Packages Mall Food Court, Main Walton Road, Shahrah-e-Roomi, Nishtar Town, Lahore - Pakistan)",
+    "notes": "One discounted transaction allowed per card per day; Valid for Dine-in and Takeaway only; Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/90/burger-oclock"
+   }
+  },
+  {
+   "id": "imp-meezan-5035-14061593",
+   "data": {
+    "name": "Shell",
+    "category": "Services",
+    "disc": "10%",
+    "days": [],
+    "cap": "",
+    "until": "2026-12-31",
+    "mode": "",
+    "city": "Branches: 20 Lahore - Kasur Rd Lahore Branch (SPL Downtown Service Station - 20 Lahore – Kasur Rd, Jinnah Town, Lahore, Punjab 54605, Pakistan); Abbott Rd Lahore Branch (HP - SPL Abbott Road FS - Abbott Road, Montgomery Park Qila Gujjar Singh, Lahore - Pakistan); Cresent Town Lahore Branch (Multan Road, Cresent Town, Multan Chungi Road, Lahore - Pakistan); Empress Rd Lahore Branch (HP - SPL Shimla Hill FS - Empress Rd, Muhammad Nagar Garhi Shahu, Lahore - Pakistan); Garden Town Lahore Branch (HP - SPL Garden Town Service Station - Main Boulevard Garden Town, Tipu Block Garden Road, Lahore - Pakistan); Gulshan-e-Ravi Lahore Branch (HP - SPL Ravi View Service Station - 2 ‏Main Blvd Gulshan-e-Ravi, Block E, Moon Market, Lahore - Pakistan); Lahore - Kasur Rd Lahore Branch (HP - SPL Allama Iqbal Filling Station - Lahore – Kasur Rd, Jinnah Town, Lahore - Pakistan); Model Town Lahore Branch (HP - SPL Model Town FS - Model Town Ferozepur Link Rd, Block J Model Town, Lahore - Pakistan); Shami Rd Cantt Lahore Branch (Shell Battle Axe, Shami Road, Cantt. Lahore - Pakistan)",
+    "notes": "Discount applicable company operated sites only; Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/5035/shell"
+   }
+  },
+  {
+   "id": "imp-meezan-1524-10214362",
+   "data": {
+    "name": "Jade Cafe",
+    "category": "Café",
+    "disc": "30%",
+    "days": [],
+    "cap": "PKR 8,000",
+    "until": "2026-12-31",
+    "mode": "",
+    "city": "Branches: Johar Town Phase 2 Lahore Branch (51-R1 Block, Phase 2, Johar Town, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/1524/jade-cafe"
+   }
+  },
+  {
+   "id": "imp-meezan-72865-17393809",
+   "data": {
+    "name": "Kanteen",
+    "category": "Restaurant",
+    "disc": "30%",
+    "days": [],
+    "cap": "PKR 6,000",
+    "until": "2027-10-31",
+    "mode": "",
+    "city": "Branches: Dolmen Mall Lahore Branch (Kanteen, 3rd Floor, Food Court, Dolmen Mall, Lahore.- Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/72865/kanteen"
+   }
+  },
+  {
+   "id": "imp-meezan-60329-12826354",
+   "data": {
+    "name": "Fuoco",
+    "category": "Restaurant",
+    "disc": "30%",
+    "days": [],
+    "cap": "PKR 5,000",
+    "until": "2027-09-03",
+    "mode": "",
+    "city": "Branches: Gulberg 2 Lahore Branch (Fuoco - 6-A, 2 College Road, Block Q Gulberg, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/60329/fuoco"
+   }
+  },
+  {
+   "id": "imp-meezan-7016-10150248",
+   "data": {
+    "name": "London Courtyard",
+    "category": "Restaurant",
+    "disc": "25%",
+    "days": [],
+    "cap": "PKR 2,000",
+    "until": "2027-07-31",
+    "mode": "",
+    "city": "Branches: DHA Phase 4 Lahore Branch (London Courtyard - Plaza No 264 - FF Block, Commercial Phase 4, Street 8, Lahore - Pakistan); MM Alam Rd Lahore Branch (London Courtyard 46-1 Block L, MM Alam Road, Gulberg II, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/7016/london-courtyard"
+   }
+  },
+  {
+   "id": "imp-meezan-1223-14277346",
+   "data": {
+    "name": "flydubai",
+    "category": "Travel",
+    "disc": "10%",
+    "days": [],
+    "cap": "",
+    "until": "2027-01-14",
+    "mode": "Online",
+    "city": "",
+    "notes": "10% discount is valid on the base fare only; The promotion is valid on base return fares on Economy and Business Class on flights originating from Pakistan to flydubai network; This promotion is valid when the Customer books flights through www.flydubai.com or flydubai Mobile Application on Android and iOS; The discount is valid on flydubai flights originating from Pakistan; he offer is applicable across the flydubai network, excluding Dubai, Jeddah, and Madinah",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/1223/flydubai"
+   }
+  },
+  {
+   "id": "imp-meezan-61-16090896",
+   "data": {
+    "name": "Gloria Jean's Coffees",
+    "category": "Café",
+    "disc": "25%",
+    "days": [],
+    "cap": "PKR 2,500",
+    "until": "2027-07-09",
+    "mode": "",
+    "city": "Branches: Garden Town Lahore Branch (23-A, Ali Block, Garden Town, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/61/gloria-jeans-coffees"
+   }
+  },
+  {
+   "id": "imp-meezan-61-17865260",
+   "data": {
+    "name": "Gloria Jean's Coffees",
+    "category": "Café",
+    "disc": "20%",
+    "days": [],
+    "cap": "PKR 2,000",
+    "until": "2027-12-06",
+    "mode": "",
+    "city": "Branches: GJC DHA Phase VI Lahore Branch (GJC Phase VI - Shabeer Shareef Road, Commercial Area, DHA Phase VI, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/61/gloria-jeans-coffees"
+   }
+  },
+  {
+   "id": "imp-meezan-65418-17393851",
+   "data": {
+    "name": "The Home Cafe",
+    "category": "Café",
+    "disc": "30%",
+    "days": [],
+    "cap": "PKR 6,000",
+    "until": "2027-10-31",
+    "mode": "",
+    "city": "Branches: Dolmen Mall Lahore Branch (Khaadi Café, Inside KHAADI Experience Hub, F-01, Dolmen Mall Lahore, Lahore - Pakistan); MM Alam Rd Lahore Branch (Khaadi Experience Square, 11-C1, Gulberg 3, Lahore - Pakistan); Packages Mall Lahore Branch (Khaadi Experience Hub, Ground Floor Shop# 39, Packages Mall, Walton Road, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/65418/the-home-cafe"
+   }
+  },
+  {
+   "id": "imp-meezan-72607-10250046",
+   "data": {
+    "name": "ChinaTown - Lahore",
+    "category": "Restaurant",
+    "disc": "30%",
+    "days": [],
+    "cap": "PKR 8,000",
+    "until": "2026-12-31",
+    "mode": "",
+    "city": "Branches: Johar Town Lahore Branch (51-R, 1, Block R 1, Phase 2, Johar Town, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/72607/chinatown---lahore"
+   }
+  },
+  {
+   "id": "imp-meezan-73600-14340053",
+   "data": {
+    "name": "Arcadian Cafe Signature",
+    "category": "Café",
+    "disc": "30%",
+    "days": [],
+    "cap": "PKR 8,000",
+    "until": "2026-12-31",
+    "mode": "",
+    "city": "Branches: Emporium Mall Lahore Branch (Abdul Haque Rd, Trade Centre Commercial Area, Phase 2, Johar Town, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/73600/arcadian-cafe-signature"
+   }
+  },
+  {
+   "id": "imp-meezan-74329-10623994",
+   "data": {
+    "name": "Karak Express - کرَك اسرع ",
+    "category": "Café",
+    "disc": "20%",
+    "days": [],
+    "cap": "",
+    "until": "2026-12-31",
+    "mode": "",
+    "city": "",
+    "notes": "Discount applicable on these locations:; Madinah - Taiba Hotel Commercial Center (Near Haram Gate 331); Madinah - Rawdah Side (Near Haram Gate 306); Madinah - Behind Dar ul Taqwa Hotel (Near Haram Gate 337); Madinah - As Salam Road (Near Haram Gate 315)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/74329/karak-express---کرَك-اسرع-"
+   }
+  },
+  {
+   "id": "imp-meezan-13338-14910969",
+   "data": {
+    "name": "Defence Raya Golf & Country Club",
+    "category": "Sports",
+    "disc": "40%",
+    "days": [],
+    "cap": "PKR 4,000",
+    "until": "2027-04-09",
+    "mode": "",
+    "city": "Branches: DHA Phase 6 Lahore Branch (Plaza no 113-A, Fairways Commercial, DHA Phase 6, Lahore - Pakistan)",
+    "notes": "Offer is Valid on Defence Raya Golf & Country Club Restaurants ( Golfer's Lounge, Family Lounge, Cigar Lounge, The Place, The Roof, Roof View Garden, Sugar & Dough & Slice Juice & Icecream); Offer is valid for only DRGCC Members; Discounts on all restaurants only for members capped with one transaction allowed per card per day per restaurant for seven days a week; Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/13338/defence-raya-golf--country-club"
+   }
+  },
+  {
+   "id": "imp-meezan-13338-14847621",
+   "data": {
+    "name": "Defence Raya Golf & Country Club",
+    "category": "Sports",
+    "disc": "Free 4 Visits",
+    "days": [],
+    "cap": "",
+    "until": "2027-04-09",
+    "mode": "",
+    "city": "Branches: DHA Phase 6 Lahore Branch (Plaza no 113-A, Fairways Commercial, DHA Phase 6, Lahore - Pakistan)",
+    "notes": "Complimentary golf visits applicable for members & non-members includes 9 & 18 Holes; Complimentary golf visits are allowed in week days from Monday to Friday; Incase Golf Course is closed by management this would be applicable on MBL card holders as well; Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/13338/defence-raya-golf--country-club"
+   }
+  },
+  {
+   "id": "imp-meezan-23418-15669719",
+   "data": {
+    "name": "Master Management CIP Lounge",
+    "category": "Travel",
+    "disc": "Complementary Access for Card Holders",
+    "days": [],
+    "cap": "",
+    "until": "2027-05-31",
+    "mode": "",
+    "city": "Branches: Allama Iqbal Intl Airport Lahore Branch (Master Management CIP Lounge - Allama Iqbal International Airport, Lahore - Pakistan)",
+    "notes": "Meezan bank Mastercard World Debit card holders can avail complementary access by using Mastercard Travel Pass app; Download the Mastercard Travel Pass App on your phone; Register your Meezan Mastercard World Debit Card in the app; The app will show your available complimentary lounge visits and participating lounges; Search your destination airport and select the available lounge",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/23418/master-management-cip-lounge"
+   }
+  },
+  {
+   "id": "imp-meezan-80080-12303090",
+   "data": {
+    "name": "Fuchsia Kitchen",
+    "category": "Restaurant",
+    "disc": "30%",
+    "days": [],
+    "cap": "PKR 8,000",
+    "until": "2027-04-30",
+    "mode": "",
+    "city": "Branches: Gulberg Lahore Branch (119 / E 1, Hali Road, Block E1, Gulberg III, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/80080/fuchsia-kitchen"
+   }
+  },
+  {
+   "id": "imp-meezan-16426-14191421",
+   "data": {
+    "name": "Aangan Restaurant & Banquet Hall",
+    "category": "Restaurant",
+    "disc": "25%",
+    "days": [],
+    "cap": "PKR 2,000",
+    "until": "2027-07-31",
+    "mode": "",
+    "city": "Branches: Pine Ave Lahore Branch (Aangan by Lcy Vertical - 94 Pine Ave, Block B, Khayaban E Amin, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/16426/aangan-restaurant--banquet-hall"
+   }
+  },
+  {
+   "id": "imp-meezan-75240-15914306",
+   "data": {
+    "name": "Neapo",
+    "category": "Restaurant",
+    "disc": "30%",
+    "days": [],
+    "cap": "PKR 3,000",
+    "until": "2027-02-10",
+    "mode": "",
+    "city": "Branches: Pine Avenue Lahore Branch (Shop No.6, 94-B Pine Avenue, near Khayaban-e-Amin Interchange Roundabout, Block B, Khayaban-e-Ameen, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt.taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/75240/neapo"
+   }
+  },
+  {
+   "id": "imp-meezan-65870-10942850",
+   "data": {
+    "name": "OKA Pan Asian and Sushi",
+    "category": "Restaurant",
+    "disc": "30%",
+    "days": [],
+    "cap": "PKR 8,000",
+    "until": "2026-12-31",
+    "mode": "",
+    "city": "Branches: DHA Lahore Branch (149, CCA, Commercial Area, Sector C, Phase 5, DHA, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/65870/oka-pan-asian-and-sushi"
+   }
+  },
+  {
+   "id": "imp-meezan-534-17315086",
+   "data": {
+    "name": "FedEx",
+    "category": "Services",
+    "disc": "30%",
+    "days": [],
+    "cap": "",
+    "until": "2027-10-31",
+    "mode": "",
+    "city": "Branches: DHA Phase 2 Lahore Branch (Main Blvd, Sector S, DHA Phase 2, Lahore - Pakistan); Bahar Shah Rd Lahore Branch (3 Bahar Shah Road, Cheema Chowk, Lahore - Pakistan); Gulberg Lahore Branch (Shop No 167 P, Mini Market Gulberg Ii Lahore, 54660); Maulana Shaukat Ali Rd Lahore Branch (42/10,B1 Maulana Shaukat Ali Road Near Jalaluddin Lahore, 54500); Queens Rd Lahore Branch (20-A, Queens Road Opposite Gangaram Hospital Lahore, 54000); Shadman Market Rd Lahore Branch (Main Shadman Market Road, Shadman, Lahore - Pakistan); Y Block Market Lahore Branch (Shop No 14, Lower Ground Floor, Y Block Market, DHA Lahore, 54810)",
+    "notes": "Offer applicable on FedEx outlets only; Offer not applicable on FedEx 10 & 25 kg Box, other Discounted/Mega discounted products and student package; Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/534/fedex"
+   }
+  },
+  {
+   "id": "imp-meezan-622-13017966",
+   "data": {
+    "name": "Tenerife Cafe",
+    "category": "Café",
+    "disc": "20%",
+    "days": [],
+    "cap": "PKR 2,000",
+    "until": "2027-09-28",
+    "mode": "",
+    "city": "Branches: Jail Rd Lahore Branch (11, Jail Road, Main Gulberg, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/622/tenerife-cafe"
+   }
+  },
+  {
+   "id": "imp-meezan-14648-14952596",
+   "data": {
+    "name": "Papa John's Pizza",
+    "category": "Restaurant",
+    "disc": "20%",
+    "days": [],
+    "cap": "PKR 2,500",
+    "until": "2027-09-19",
+    "mode": "",
+    "city": "Branches: Allama Iqbal Town Lahore Branch (Papa John's Pizza - Lhr, 28, College Block Allama Iqbal Town, Lahore - Pakistan); Emporium Mall Lahore Branch (Papa John's Pizza - Shop 212, Food Court, Emporium Mall, Trade Centre Commercial Area,Phase 2 Johar Town, Lahore - Pakistan); Bagh Ali Rd Lahore Branch (24-25 Bagh Ali Road, Cantt, Lahore, 54810, Pakistan); Bahria Town Lahore Branch (Papa John's Pizza - 17A, Gulmahar Block Commercial Area Sector C, Bahria Town, Lahore - Pakistan); DHA Phase 3 Lahore Branch (Phase 3C, 36 Z E Block, Sector Z DHA Cantt, Lahore, 54810, Pakistan); DHA Phase 5 Lahore Branch (Papa John's Pizza - Plaza 95, St 5, Sector E Phase 5, DHA, Lahore - Pakistan); DHA Phase 6 Lahore Branch (Papa John's Pizza - Phase 6, 40 DHA, Main Boulevard, Lahore - Pakistan); Ghazi Rd Lahore Branch (Papa John's Pizza - Akmal, Bhatta Chowk, Lhr New Airport Road, Plot no. E/11-A Main Ghazi Road, C St, Cantt, Lahore - Pakistan); Johar Town Lahore Branch (Block R1, 50, Main Blvd, Phase 2, Johar Town, Lahore - Pakistan); M.M Alam Rd Lahore Branch (MM Alam Rd, Block B1, Gulberg III, Lahore, 54000, Pakistan); Metro Access Rd Lahore Branch (Thokar Niaz Baig, Amarkot, Lahore, 53700, Pakistan); Model Town Lahore Branch (Shop# 6, Metro Cash and Carry, Model Town Link Road, Block G Model Town, Lahore - Pakistan); Packages Mall Lahore Branch (Papa John's Pizza - Shop No.2051, Foodcourt, Packages Mall, Main Walton Rd, Nishtar Town, Lahore - Pakistan); Valencia Town Lahore Branch (Papa John's Pizza - 6-D Commercial Market, Valencia Town, Lahore - Pakistan.)",
+    "notes": "Deal is applicable on Regular Menu; Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/14648/papa-johns-pizza"
+   }
+  },
+  {
+   "id": "imp-meezan-13896-16972311",
+   "data": {
+    "name": "Garmin.pk",
+    "category": "Retail",
+    "disc": "25%",
+    "days": [],
+    "cap": "PKR 10,000",
+    "until": "2027-06-15",
+    "mode": "Online",
+    "city": "",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/13896/garminpk"
+   }
+  },
+  {
+   "id": "imp-meezan-46059-11941741",
+   "data": {
+    "name": "Rafiq Sons",
+    "category": "Retail",
+    "disc": "10%",
+    "days": [],
+    "cap": "",
+    "until": "2027-06-19",
+    "mode": "",
+    "city": "Branches: Dolmen Mall Lahore Branch (Shop Number G-40, Ground Floor, Plot no#158, Dolmen Mall, Lahore - Pakistan); Emporium Mall Lahore Branch (Rafiq Sons - Kiosk No : Kg -04, Ground Floor, Emporium Mall, Lahore - Pakistan); Gold Crest Mall Lahore Branch (Kisok# KZG-14, Ground Floor, Gold crest mall sector DD phase 4, Lahore, 54500, Pakistan); Liberty Market Lahore Branch (24 Gulberg Plaza Liberty Round About, Commercial Area Gulberg III, Lahore, 54660, Pakistan); Packages Mall Lahore Branch (Rafiq Sons - Level 1, Packages Mall, Lahore - Pakistan)",
+    "notes": "Discount Applicable only on (Citizen and Mathey Tissot watches); Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/46059/rafiq-sons"
+   }
+  },
+  {
+   "id": "imp-meezan-27252-14624261",
+   "data": {
+    "name": "Ramada by Wyndham Lahore",
+    "category": "Hotel",
+    "disc": "50%",
+    "days": [],
+    "cap": "PKR 10,000",
+    "until": "2026-12-31",
+    "mode": "",
+    "city": "Branches: Gulberg Lahore Branch (24-N, Gulberg ll, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/27252/ramada-by-wyndham-lahore"
+   }
+  },
+  {
+   "id": "imp-meezan-27252-14624274",
+   "data": {
+    "name": "Ramada by Wyndham Lahore",
+    "category": "Hotel",
+    "disc": "20%",
+    "days": [],
+    "cap": "PKR 10,000",
+    "until": "2026-12-31",
+    "mode": "",
+    "city": "Branches: Gulberg Lahore Branch (24-N, Gulberg ll, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/27252/ramada-by-wyndham-lahore"
+   }
+  },
+  {
+   "id": "imp-meezan-27024-14417681",
+   "data": {
+    "name": "OBAN Hotel",
+    "category": "Hotel",
+    "disc": "30%",
+    "days": [],
+    "cap": "PKR 5,000",
+    "until": "2027-02-17",
+    "mode": "",
+    "city": "Branches: MM Alam Rd Lahore Branch (OBAN Hotel - 81CII, Off MM Alam Road, Gulberg 3, Lahore - Pakistan)",
+    "notes": "Discounts are applicable on Breakfast, Hi-Tea & Buffet, Valid all days; Discount is applicable on Room Rack Rates for Accommodation; Discount is applicable 4 days a week from Monday to Thursday; Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/27024/oban-hotel"
+   }
+  },
+  {
+   "id": "imp-meezan-74489-15314308",
+   "data": {
+    "name": "Manji Dental & Healthcare Centre",
+    "category": "Health",
+    "disc": "50%",
+    "days": [],
+    "cap": "PKR 10,000",
+    "until": "2027-05-20",
+    "mode": "",
+    "city": "Branches: Sir Aga Khan Rd Lahore Branch (16 Sir Aga Khan Road, Garhi Shahu, Lahore - Pakistan)",
+    "notes": "Discount is applicable on all dental services; Discount is not valid on consultation charges; Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/74489/manji-dental--healthcare-centre"
+   }
+  },
+  {
+   "id": "imp-meezan-73171-17188264",
+   "data": {
+    "name": "Sauté",
+    "category": "Restaurant",
+    "disc": "30%",
+    "days": [],
+    "cap": "PKR 3,000",
+    "until": "2027-04-15",
+    "mode": "",
+    "city": "Branches: Gulberg Lahore Branch (101 B1, MM Alam Rd, Block B1, Gulberg III, Lahore, 54000, Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/73171/sauté-"
+   }
+  },
+  {
+   "id": "imp-meezan-27448-12672865",
+   "data": {
+    "name": "Honda Township",
+    "category": "Services",
+    "disc": "20%",
+    "days": [],
+    "cap": "PKR 4,000",
+    "until": "2027-08-27",
+    "mode": "",
+    "city": "Branches: Main Peco Rd Lahore Branch (Main Peco Road, Near Pindi Stop, Kot Lakhpat, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/27448/honda-township"
+   }
+  },
+  {
+   "id": "imp-meezan-41957-12821914",
+   "data": {
+    "name": "Shanghai Oriental Chinese Cuisine",
+    "category": "Restaurant",
+    "disc": "25%",
+    "days": [],
+    "cap": "PKR 1,500",
+    "until": "2027-09-03",
+    "mode": "",
+    "city": "Branches: Abid Majeed Rd Lahore Branch (A-11, 1st Floor, CB Plaza, Abid Majeed Road, Cantt, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/41957/shanghai-oriental-chinese-cuisine"
+   }
+  },
+  {
+   "id": "imp-meezan-79695-14528931",
+   "data": {
+    "name": "Padel Arena",
+    "category": "Sports",
+    "disc": "25%",
+    "days": [],
+    "cap": "PKR 3,000",
+    "until": "2027-03-12",
+    "mode": "",
+    "city": "Branches: Model Town Lahore Branch (Block K21, Club, Model Town, Lahore - Pakistan)",
+    "notes": "Maximum 6 transactions allowed per card per month; Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/79695/padel-arena"
+   }
+  },
+  {
+   "id": "imp-meezan-73865-14503409",
+   "data": {
+    "name": "The Cracking Kernel - Café & Deli",
+    "category": "Café",
+    "disc": "20%",
+    "days": [
+     0,
+     1,
+     2
+    ],
+    "cap": "PKR 2,000",
+    "until": "2027-03-09",
+    "mode": "",
+    "city": "Branches: DHA Phase 5 Lahore Branch (The Cracking Kernel - 1st Floor, 254/5, Sector G, DHA, Phase 5, Lahore - Pakistan)",
+    "notes": "Discount is applicable on Ala carte; Discount is valid 3 days a week from Monday to Wednesday; One transaction is allowed per card per day; Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/73865/the-cracking-kernel---café--deli-"
+   }
+  },
+  {
+   "id": "imp-meezan-11371-17799506",
+   "data": {
+    "name": "Lahore Continental Hotel",
+    "category": "Hotel",
+    "disc": "30%",
+    "days": [],
+    "cap": "",
+    "until": "2027-12-01",
+    "mode": "",
+    "city": "Branches: Masood Anwari Rd Lahore Branch (Commercial Area, 70/71 Masood Anwari Rd, Extension Cavalry Ground, Lahore, 44000, Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/11371/lahore-continental-hotel"
+   }
+  },
+  {
+   "id": "imp-meezan-219-14801810",
+   "data": {
+    "name": "Lahore Gates Cafe - Four Points by Sheraton",
+    "category": "Restaurant",
+    "disc": "20%",
+    "days": [],
+    "cap": "PKR 8,000",
+    "until": "2027-02-20",
+    "mode": "",
+    "city": "Branches: Four Points By Sheraton Lahore (Four Points By Sheraton - 25 Egerton Road, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/219/lahore-gates-cafe---four-points-by-sheraton"
+   }
+  },
+  {
+   "id": "imp-meezan-75453-14503221",
+   "data": {
+    "name": "Crosta",
+    "category": "Restaurant",
+    "disc": "25%",
+    "days": [],
+    "cap": "PKR 2,500",
+    "until": "2027-10-03",
+    "mode": "",
+    "city": "Branches: Aziz Bhatti Rd Lahore Branch (CSD, Aziz Bhatti Road, Cantt, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/75453/crosta"
+   }
+  },
+  {
+   "id": "imp-meezan-76798-16984480",
+   "data": {
+    "name": "DynamicNord Pakistan",
+    "category": "Other",
+    "disc": "25%",
+    "days": [],
+    "cap": "PKR 10,000",
+    "until": "2027-06-15",
+    "mode": "",
+    "city": "",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/76798/dynamicnord-pakistan"
+   }
+  },
+  {
+   "id": "imp-meezan-7546-16120696",
+   "data": {
+    "name": "CP Five Star",
+    "category": "Restaurant",
+    "disc": "25%",
+    "days": [],
+    "cap": "PKR 2,500",
+    "until": "2027-07-14",
+    "mode": "",
+    "city": "Branches: Allah Hoo Chowk Lahore Branch (498-E Allah Hoo Chowk, Block A Phase 1 Johar Town, Lahore - Pakistan); Bahria Town Lahore Branch (Commercial Area Area, Sector C Commercial Area Sector C Bahria Town, Lahore - Pakistan); Bedian Rd Lahore Branch (A Block, 1 Bedian Rd, beside Meezan Bank, Sector A Askari 11, Lahore - Pakistan); DHA Lahore Branch (Defence Rd, DHA Phase 1, Next to yasir Broast, Opposite Gate 1, Block K 1 Valencia, Lahore, Pakistan); Garden Town Lahore Branch (Barkat Market, Main Boulevard Garden Town, Commercial Area Garden Town, Lahore - Pakistan); Girja Chowk Lahore Branch (Bagh Ali Road, Girja Chowk Cantt, Lahore - Pakistan); Gulshan-e-Ravi Lahore Branch (Block A Gulshan-e-Ravi, Lahore - Pakistan); Khayaban-e-Jinnah Lahore Branch (645 Service Rd, Iqbal Avenue Cooperative Housing Society - Phase I Airline Society, Lahore, Pakistan); Shadman Lahore Branch (CP Five Star 18 Main Shadman Market Rd Shadman 1 Shadman, Lahore - Pakistan); Shalimar Link Rd Lahore Branch (Shop# B-161, G.T Road, Opposite New Sabzi Mandi, Shalimar Link Road, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/7546/cp-five-star"
+   }
+  },
+  {
+   "id": "imp-meezan-71421-16976439",
+   "data": {
+    "name": "Coros",
+    "category": "Retail",
+    "disc": "25%",
+    "days": [],
+    "cap": "PKR 10,000",
+    "until": "2027-06-15",
+    "mode": "",
+    "city": "",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/71421/coros"
+   }
+  },
+  {
+   "id": "imp-meezan-5797-14801798",
+   "data": {
+    "name": "Koyla The Barbecue - Four Points by Sheraton",
+    "category": "Restaurant",
+    "disc": "15%",
+    "days": [],
+    "cap": "PKR 8,000",
+    "until": "2027-02-20",
+    "mode": "",
+    "city": "Branches: Four Points by Sheraton Lahore Branch (Four Points by Sheraton, 25 Egerton Road, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/5797/koyla-the-barbecue---four-points-by-sheraton"
+   }
+  },
+  {
+   "id": "imp-meezan-218-14801822",
+   "data": {
+    "name": "Red Lotus - Four Points by Sheraton",
+    "category": "Restaurant",
+    "disc": "20%",
+    "days": [],
+    "cap": "PKR 8,000",
+    "until": "2027-02-20",
+    "mode": "",
+    "city": "Branches: Four Points By Sheraton Lahore (Four Points By Sheraton - 25 Egerton Road, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/218/red-lotus---four-points-by-sheraton"
+   }
+  },
+  {
+   "id": "imp-meezan-220-14801834",
+   "data": {
+    "name": "The Pastry Shop - Four Points by Sheraton",
+    "category": "Café",
+    "disc": "20%",
+    "days": [],
+    "cap": "PKR 8,000",
+    "until": "2027-02-20",
+    "mode": "",
+    "city": "Branches: Four Points By Sheraton Lahore Branch (Four Points By Sheraton - 25 Egerton Road, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/220/the-pastry-shop---four-points-by-sheraton"
+   }
+  },
+  {
+   "id": "imp-meezan-74577-16133282",
+   "data": {
+    "name": "Khan Lab & Diagnostic Center",
+    "category": "Health",
+    "disc": "15%",
+    "days": [],
+    "cap": "",
+    "until": "2027-07-14",
+    "mode": "",
+    "city": "Branches: Shadman II Lahore Branch (138-Habitat Villas, Jail Road, beside Cricket House, Shadman II, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/74577/khan-lab--diagnostic-center"
+   }
+  },
+  {
+   "id": "imp-meezan-82643-13950899",
+   "data": {
+    "name": "Birdsoles",
+    "category": "Retail",
+    "disc": "15%",
+    "days": [],
+    "cap": "PKR 5,000",
+    "until": "2026-12-31",
+    "mode": "Online",
+    "city": "",
+    "notes": "Valid Online Transaction only; Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/82643/birdsoles"
+   }
+  },
+  {
+   "id": "imp-meezan-28182-14624326",
+   "data": {
+    "name": "Cafe Red - Ramada by Wyndham Lahore",
+    "category": "Café",
+    "disc": "20%",
+    "days": [],
+    "cap": "PKR 10,000",
+    "until": "2026-12-31",
+    "mode": "",
+    "city": "Branches: Ramada by Wyndham Lahore Branch (Cafe Red - Ramada by Wyndham, 24-N, Gulberg 2, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/28182/cafe-red---ramada-by-wyndham-lahore"
+   }
+  },
+  {
+   "id": "imp-meezan-82999-15023952",
+   "data": {
+    "name": "Steak Box",
+    "category": "Restaurant",
+    "disc": "30%",
+    "days": [],
+    "cap": "PKR 3,000",
+    "until": "2027-05-03",
+    "mode": "",
+    "city": "Branches: MM Alam Rd Lahore Branch (105-B-2, LG Floor, Ali Tower, Gulberg 3, MM Alam Road, Lahore, Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/82999/steak-box"
+   }
+  },
+  {
+   "id": "imp-meezan-83624-17178000",
+   "data": {
+    "name": "Salin Care",
+    "category": "Health",
+    "disc": "10%",
+    "days": [],
+    "cap": "PKR 5,000",
+    "until": "2027-10-31",
+    "mode": "Online",
+    "city": "",
+    "notes": "How to Avail International Consultation through the Salin care App; Follow these simple steps to book your international doctor consultation and enjoy a 10% discount with your Meezan Bank Debit Card:; Step 1: Download the Salin Care App; Download the Salin Care App from the Google Play Store or Apple App Store; Step 2: Book an International Consultation",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/83624/salin-care"
+   }
+  },
+  {
+   "id": "imp-meezan-83143-15057274",
+   "data": {
+    "name": "Hezky",
+    "category": "Restaurant",
+    "disc": "20%",
+    "days": [],
+    "cap": "PKR 10,000",
+    "until": "2027-05-06",
+    "mode": "",
+    "city": "Branches: Emporium Mall Lahore Branch (K-31, 2nd Floor, Emporium Mall, Lahore - Pakistan); Packages Mall Lahore Branch (1044, Level 1, Packages Mall, Walton Road, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/83143/hezky"
+   }
+  },
+  {
+   "id": "imp-meezan-83390-16132535",
+   "data": {
+    "name": "18 Grams",
+    "category": "Café",
+    "disc": "25%",
+    "days": [],
+    "cap": "PKR 2,500",
+    "until": "2027-07-19",
+    "mode": "",
+    "city": "Branches: DHA Phase 8 Lahore Branch (103- D Service Road, Commercial Broadway, DHA Phase 8, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/83390/18-grams"
+   }
+  },
+  {
+   "id": "imp-meezan-74476-13017973",
+   "data": {
+    "name": "Toyota Ravi Motors",
+    "category": "Services",
+    "disc": "20%",
+    "days": [],
+    "cap": "",
+    "until": "2027-10-02",
+    "mode": "",
+    "city": "Branches: Thokar Niaz Baig Lahore Branch (Toyota Ravi Motors - Thokar Niaz Baig Multan Rd, Lahore, Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/74476/toyota-ravi-motors"
+   }
+  },
+  {
+   "id": "imp-meezan-74476-13017983",
+   "data": {
+    "name": "Toyota Ravi Motors",
+    "category": "Services",
+    "disc": "5%",
+    "days": [],
+    "cap": "",
+    "until": "2027-10-02",
+    "mode": "",
+    "city": "Branches: Thokar Niaz Baig Lahore Branch (Toyota Ravi Motors - Thokar Niaz Baig Multan Rd, Lahore, Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/74476/toyota-ravi-motors"
+   }
+  },
+  {
+   "id": "imp-meezan-62087-17705786",
+   "data": {
+    "name": "Booking.com",
+    "category": "Travel",
+    "disc": "7%",
+    "days": [],
+    "cap": "PKR 200",
+    "until": "2026-12-31",
+    "mode": "Online",
+    "city": "",
+    "notes": "Get up to 7% in credits on your stay when booking it on the dedicated link on Booking.com!; Valid only on bookings made via Booking com's Mastercard landing page; Users should click on the link instead of using the copy paste technique; Credits will reflect in your booking.com wallet in 70 days after completion of the stay at the accommodation; Redemption Method :",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/62087/bookingcom"
+   }
+  },
+  {
+   "id": "imp-meezan-16693-17708824",
+   "data": {
+    "name": "Avis Car Rental",
+    "category": "Travel",
+    "disc": "35%",
+    "days": [],
+    "cap": "",
+    "until": "2026-12-31",
+    "mode": "Online",
+    "city": "",
+    "notes": "Up to 35% discount on car rentals, complimentary Avis President's Club membership, complimentary upgrade with every rental; Destinations : Europe, Middle-East & Africa, Asia, US and Canada; The discounts do not apply for domestic rentals (i.e, for rentals taking place in the same country the booking is made); Simply visit avisworld.com/mastercardmea and use your World Mastercard® to reserve your vehicle; Go to https://secure-one.avisworld.com/en GB/Avis-Mastercard MEA/Avis Preferred to sign up to Avis President's Club",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/16693/avis-car-rental"
+   }
+  },
+  {
+   "id": "imp-meezan-16693-17708832",
+   "data": {
+    "name": "Avis Car Rental",
+    "category": "Travel",
+    "disc": "10%",
+    "days": [],
+    "cap": "",
+    "until": "2026-12-31",
+    "mode": "Online",
+    "city": "",
+    "notes": "Destinations : Europe, Middle-East & Africa, Asia, US and Canada; The discounts do not apply for domestic rentals (i.e, for rentals taking place in the same country the booking is made); Simply visit avisworld.com/mastercardmea and use your World Mastercard® to reserve your vehicle; Go to https://secure-one.avisworld.com/en GB/Avis-Mastercard MEA/Avis Preferred to sign up to Avis President's Club",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/16693/avis-car-rental"
+   }
+  },
+  {
+   "id": "imp-meezan-72410-17707022",
+   "data": {
+    "name": "Flexiroam",
+    "category": "Travel",
+    "disc": "15%",
+    "days": [],
+    "cap": "",
+    "until": "2026-12-31",
+    "mode": "Online",
+    "city": "",
+    "notes": "With your eligible Mastercard card, you can now enjoy your complimentary global data roaming package:; World Mastercard: 1 GB free roaming data per year (valid for 5 days from the start date of your choice); 15% discount on all subsequent Flexiroam data roaming plans (evergreen); Higher seasonal discounts available; Simply download Flexiroam app, click on the Mastercard banner and redeem your complimentary roaming data today with your eligible Mastercard card",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/72410/flexiroam"
+   }
+  },
+  {
+   "id": "imp-meezan-83746-17918563",
+   "data": {
+    "name": "Jan Shinwari Restaurant",
+    "category": "Restaurant",
+    "disc": "25%",
+    "days": [],
+    "cap": "PKR 2,500",
+    "until": "2027-12-09",
+    "mode": "",
+    "city": "Branches: Tariq Rd Lahore Branch (Roof Top, 79 Liberty Mall, Tariq Road near MM Alam Road, Lahore - Pakistan)",
+    "notes": "Deal is applicable on Regular Menu; Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/83746/jan-shinwari-restaurant"
+   }
+  },
+  {
+   "id": "imp-meezan-83049-14624524",
+   "data": {
+    "name": "The Toast Cafe",
+    "category": "Café",
+    "disc": "20%",
+    "days": [],
+    "cap": "PKR 10,000",
+    "until": "2026-12-31",
+    "mode": "",
+    "city": "Branches: Ramada by Wyndham Lahore Branch (The Toast Cafe, Ramada by Wyndham, 24-N, Gulberg 2, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/83049/the-toast-cafe"
+   }
+  },
+  {
+   "id": "imp-meezan-83213-15387688",
+   "data": {
+    "name": "Silverline Travel & Tours",
+    "category": "Travel",
+    "disc": "7%",
+    "days": [],
+    "cap": "",
+    "until": "2027-06-02",
+    "mode": "",
+    "city": "Branches: DHA Lahore Branch (2nd Floor, Khurshid Plaza, Main Boulevard DHA, Lahore - Pakistan)",
+    "notes": "Discount is applicable on Hajj, Umrah & Tour Packages; Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/83213/silverline-travel--tours"
+   }
+  },
+  {
+   "id": "imp-meezan-83396-16117243",
+   "data": {
+    "name": "Garden Kitchen",
+    "category": "Restaurant",
+    "disc": "25%",
+    "days": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "cap": "PKR 4,000",
+    "until": "2027-07-13",
+    "mode": "",
+    "city": "Branches: Central Park Housing Society Lahore Branch (Adjacent Gate # 03 Central Park Housing Society, 07 KM from Ring Road Ferozepur Road Interchange, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/83396/garden-kitchen"
+   }
+  },
+  {
+   "id": "imp-meezan-82976-14414948",
+   "data": {
+    "name": "Sultan Yakhni Pulao",
+    "category": "Restaurant",
+    "disc": "30%",
+    "days": [],
+    "cap": "PKR 3,000",
+    "until": "2027-03-01",
+    "mode": "",
+    "city": "Branches: Johar Town Lahore Branch (65 Johar, Block R1, Phase 2 Town, Lahore, 54000, Pakistan)",
+    "notes": "Discount is not applicable on Rice menu & Rice Plater Deals; Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/82976/sultan-yakhni-pulao"
+   }
+  },
+  {
+   "id": "imp-meezan-33563-14125152",
+   "data": {
+    "name": "Royal Swiss Lahore",
+    "category": "Hotel",
+    "disc": "50%",
+    "days": [],
+    "cap": "",
+    "until": "2027-01-13",
+    "mode": "",
+    "city": "Branches: Allama Iqbal International Airport Lahore Branch (Royal Swiss Lahore - Opposite Cargo Complex, Allama Iqbal International Airport, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/33563/royal-swiss-lahore"
+   }
+  },
+  {
+   "id": "imp-meezan-33563-14125182",
+   "data": {
+    "name": "Royal Swiss Lahore",
+    "category": "Hotel",
+    "disc": "25%",
+    "days": [],
+    "cap": "PKR 3,000",
+    "until": "2027-01-13",
+    "mode": "",
+    "city": "Branches: Allama Iqbal International Airport Lahore Branch (Royal Swiss Lahore - Opposite Cargo Complex, Allama Iqbal International Airport, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/33563/royal-swiss-lahore"
+   }
+  },
+  {
+   "id": "imp-meezan-33563-14125162",
+   "data": {
+    "name": "Royal Swiss Lahore",
+    "category": "Hotel",
+    "disc": "20%",
+    "days": [],
+    "cap": "PKR 1,500",
+    "until": "2027-01-13",
+    "mode": "",
+    "city": "Branches: Allama Iqbal International Airport Lahore Branch (Royal Swiss Lahore - Opposite Cargo Complex, Allama Iqbal International Airport, Lahore - Pakistan)",
+    "notes": "Offer valid on Gym, Roof Top Pool, Laundry Services & Salon; Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/33563/royal-swiss-lahore"
+   }
+  },
+  {
+   "id": "imp-meezan-5662-15386946",
+   "data": {
+    "name": "Lung Fung",
+    "category": "Restaurant",
+    "disc": "25%",
+    "days": [],
+    "cap": "PKR 2,500",
+    "until": "2027-06-01",
+    "mode": "",
+    "city": "Branches: Lake City Lahore Branch (Lung Fung Restaurant - C-43 32 Sector Down Town, Lake City, Lahore - Pakistan)",
+    "notes": "Discount is applicable on A la Carte; Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/5662/lung-fung"
+   }
+  },
+  {
+   "id": "imp-meezan-82268-15386976",
+   "data": {
+    "name": "The Padel Club",
+    "category": "Sports",
+    "disc": "40%",
+    "days": [],
+    "cap": "PKR 10,000",
+    "until": "2027-06-01",
+    "mode": "",
+    "city": "Branches: DHA Phase 5 Lahore Branch (Plot, Next to DHA Security Office, Block M, DHA Phase 5, Lahore - Pakistan)",
+    "notes": "Max 6 transactions allowed per card per month; Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/82268/the-padel-club-"
+   }
+  },
+  {
+   "id": "imp-meezan-82633-13943407",
+   "data": {
+    "name": "Momenti Restaurant",
+    "category": "Restaurant",
+    "disc": "25%",
+    "days": [],
+    "cap": "PKR 2,500",
+    "until": "2026-12-22",
+    "mode": "",
+    "city": "Branches: DHA Raya Lahore Branch (31-Fairways Commercial, DHA Raya, Phase 6, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/82633/momenti-restaurant"
+   }
+  },
+  {
+   "id": "imp-meezan-73120-13975423",
+   "data": {
+    "name": "ADORO",
+    "category": "Retail",
+    "disc": "15%",
+    "days": [],
+    "cap": "PKR 7,500",
+    "until": "2027-12-29",
+    "mode": "",
+    "city": "Branches: Dolmen Mall Lahore Branch (2nd Floor, Dolmen Mall, DHA Phase 6, Lahore - Pakistan); Emporium Mall Lahore Branch (Shop # 34 FF, Emporium Mall, Trade Centre Commercial Area, Phase 2, Johar Town, Lahore - Pakistan); Gulberg Lahore Branch (Shop # 24, Commercial Zone, Liberty Market, Gulberg, Lahore - Pakistan); Packages Mall Lahore Branch (Shop # 1018, Packages Mall, Walton Road, Nishtar Town, Lahore - Pakistan)",
+    "notes": "One transaction is allowed per card per day; Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc); https://adoro.com.pk/",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/73120/adoro"
+   }
+  },
+  {
+   "id": "imp-meezan-83659-17622298",
+   "data": {
+    "name": "Brown - Lahore",
+    "category": "Retail",
+    "disc": "20%",
+    "days": [],
+    "cap": "PKR 2,000",
+    "until": "2027-11-15",
+    "mode": "",
+    "city": "Branches: DHA Phase 3 Lahore Branch (309 Z, Sector Z, DHA Phase 3, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/83659/brown---lahore"
+   }
+  },
+  {
+   "id": "imp-meezan-28181-14624313",
+   "data": {
+    "name": "Tajine Restaurant",
+    "category": "Restaurant",
+    "disc": "20%",
+    "days": [],
+    "cap": "PKR 10,000",
+    "until": "2026-12-31",
+    "mode": "",
+    "city": "Branches: Ramada by Wyndham Lahore Branch (Tajine - Ramada by Wyndham - 24-N, Gulberg 2, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/28181/tajine-restaurant"
+   }
+  },
+  {
+   "id": "imp-meezan-74224-16804415",
+   "data": {
+    "name": "Holistic Care Pharmacy",
+    "category": "Health",
+    "disc": "10%",
+    "days": [],
+    "cap": "",
+    "until": "2027-09-29",
+    "mode": "",
+    "city": "Branches: Bahria Town Lahore Branch (Plaza No. 94-A, Chambelli Block, Sector C, Bahria Town, Lahore, 54000, Pakistan); Garden Town Lahore Branch (48-B Babar Block, Garden Town, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/74224/holistic-care-pharmacy"
+   }
+  },
+  {
+   "id": "imp-meezan-83369-17707584",
+   "data": {
+    "name": "Trip.com",
+    "category": "Travel",
+    "disc": "15%",
+    "days": [],
+    "cap": "",
+    "until": "2027-03-31",
+    "mode": "Online",
+    "city": "",
+    "notes": "Use Promo Code : MCTRIP15; Minimum Booking Value USD 165 / AED 600; This offer is applicable on Base Fare of Roundtrip flights, excluding taxes and booking fees; Offer available on Trip.com App only; A minimum booking value applies",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/83369/tripcom"
+   }
+  },
+  {
+   "id": "imp-meezan-82229-15387054",
+   "data": {
+    "name": "Mad Max",
+    "category": "Restaurant",
+    "disc": "25%",
+    "days": [],
+    "cap": "PKR 3,000",
+    "until": "2027-06-01",
+    "mode": "",
+    "city": "Branches: Allama Iqbal Town Lahore Branch (674, Near Gourmet Bakers, Umer Block, Allama Iqbal Town, Lahore - Pakistan)",
+    "notes": "Discount is applicable on Regular Menu; Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/82229/mad-max"
+   }
+  },
+  {
+   "id": "imp-meezan-82862-14303239",
+   "data": {
+    "name": "Sunset Restaurant",
+    "category": "Restaurant",
+    "disc": "20%",
+    "days": [],
+    "cap": "PKR 3,000",
+    "until": "2027-02-09",
+    "mode": "",
+    "city": "Branches: Best Western Premier Hotel Lahore Branch (Sunset Restaurant, Best Western Premier, 110B III, MM Alam Road, Gulberg III, Lahore - Pakistan)",
+    "notes": "Only one transaction is allowed per card per day; Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/82862/sunset-restaurant"
+   }
+  },
+  {
+   "id": "imp-meezan-82861-14303243",
+   "data": {
+    "name": "Shandur Grill",
+    "category": "Restaurant",
+    "disc": "20%",
+    "days": [],
+    "cap": "PKR 3,000",
+    "until": "2027-02-09",
+    "mode": "",
+    "city": "Branches: Best Western Premier Hotel Lahore Branch (Shandur Grill, Best Western Premier, 110B III, MM Alam Road, Gulberg III, Lahore - Pakistan)",
+    "notes": "Only one transaction is allowed per card per day; Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/82861/shandur-grill"
+   }
+  },
+  {
+   "id": "imp-meezan-82640-13943986",
+   "data": {
+    "name": "Fadano",
+    "category": "Retail",
+    "disc": "15%",
+    "days": [],
+    "cap": "PKR 5,000",
+    "until": "2026-12-31",
+    "mode": "Online",
+    "city": "",
+    "notes": "Offer vaild Online and Retail outlets; Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/82640/fadano"
+   }
+  },
+  {
+   "id": "imp-meezan-74206-14847650",
+   "data": {
+    "name": "Cigar Lounge - Defence Raya Golf & Country Club",
+    "category": "Restaurant",
+    "disc": "40%",
+    "days": [],
+    "cap": "PKR 4,000",
+    "until": "2027-04-09",
+    "mode": "",
+    "city": "Branches: DHA Phase 6 Lahore Branch (Plaza no 113-A, Fairways Commercial, DHA Phase 6, Lahore - Pakistan)",
+    "notes": "Offer is valid for only DRGCC Members; Discounts on all restaurants only for members capped with one transaction allowed per card per day per restaurant for seven days a week; Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/74206/cigar-lounge---defence-raya-golf--country-club"
+   }
+  },
+  {
+   "id": "imp-meezan-83530-17085005",
+   "data": {
+    "name": "Sultan Siraye Restaurant",
+    "category": "Restaurant",
+    "disc": "25%",
+    "days": [],
+    "cap": "PKR 5,000",
+    "until": "2027-10-11",
+    "mode": "",
+    "city": "Branches: DHA Phase 5 Lahore Branch (Ground Floor, 18 CCA, Azhra Height, DHA Phase 5, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/83530/sultan-siraye-restaurant"
+   }
+  },
+  {
+   "id": "imp-meezan-6947-17392762",
+   "data": {
+    "name": "Bovinoes",
+    "category": "Restaurant",
+    "disc": "25%",
+    "days": [],
+    "cap": "PKR 2,000",
+    "until": "2027-10-29",
+    "mode": "",
+    "city": "Branches: DHA Lahore Branch (254 Street 1, Sector FF, DHA Phase 4, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/6947/bovinoes"
+   }
+  },
+  {
+   "id": "imp-meezan-83619-17092667",
+   "data": {
+    "name": "Millennium Hotels and Resorts",
+    "category": "Hotel",
+    "disc": "One Complimentary Night Stay",
+    "days": [],
+    "cap": "",
+    "until": "2027-10-12",
+    "mode": "",
+    "city": "",
+    "notes": "Stay 3 nights for the price of 2 (Enjoy one complimentary night when you book an eligible 3-night stay; A minimum stay of 3 consecutive nights is required for the complimentary night offer, The cheapest night of the stay will be complimentary, with a maximum of one complimentary night per booking; MyMillennium Prestige status match is available to eligible World Elite Mastercard® cardholders in the Middle East and Africa",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/83619/millennium-hotels-and-resorts"
+   }
+  },
+  {
+   "id": "imp-meezan-83619-17093287",
+   "data": {
+    "name": "Millennium Hotels and Resorts",
+    "category": "Hotel",
+    "disc": "Complimentary MyMillennium Prestige Status",
+    "days": [],
+    "cap": "",
+    "until": "2027-10-12",
+    "mode": "",
+    "city": "",
+    "notes": "Complimentary MyMillennium Prestige status Eligible World Elite Mastercard® and World Legend Mastercard® cardholders can enjoy Prestige benefits including Room Upgrades, Club Lounge access and 20% off",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/83619/millennium-hotels-and-resorts"
+   }
+  },
+  {
+   "id": "imp-meezan-72221-14303235",
+   "data": {
+    "name": "Best Western Premier Lahore",
+    "category": "Hotel",
+    "disc": "50%",
+    "days": [],
+    "cap": "PKR 3,000",
+    "until": "2027-02-09",
+    "mode": "",
+    "city": "Branches: Gulberg 3 Lahore Branch (Best Western Premier - MM Alam Road, Block B3, Gulberg 3, Lahore - Pakistan)",
+    "notes": "Only one transaction is allowed per card per day; Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/72221/best-western-premier-lahore"
+   }
+  },
+  {
+   "id": "imp-meezan-83097-15200241",
+   "data": {
+    "name": "SUNSET by BLVD Lounge",
+    "category": "Restaurant",
+    "disc": "20%",
+    "days": [],
+    "cap": "PKR 5,000",
+    "until": "2027-05-11",
+    "mode": "",
+    "city": "Branches: Sunset Ave Lahore Branch (Falcon Downtown, Fazaia Housing Society, Allama Iqbal Road, Block A, Sunset Avenue, Lahore - Pakistan)",
+    "notes": "Discount applicable for dine-in only; Discount applicable Monday, Tuesday and Wednesday; Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/83097/sunset-by-blvd-lounge"
+   }
+  },
+  {
+   "id": "imp-meezan-82605-13933090",
+   "data": {
+    "name": "Half Billion",
+    "category": "Restaurant",
+    "disc": "15%",
+    "days": [],
+    "cap": "PKR 2,000",
+    "until": "2026-12-20",
+    "mode": "",
+    "city": "Branches: Falcon Down Town Lahore Branch (CS-42 Plaza, Falcon Down Town, Block A, Fazaia Housing Society, Lahore - Pakistan)",
+    "notes": "Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/82605/half-billion"
+   }
+  },
+  {
+   "id": "imp-meezan-83096-14975161",
+   "data": {
+    "name": "Lafanzo",
+    "category": "Other",
+    "disc": "20%",
+    "days": [],
+    "cap": "",
+    "until": "2026-12-31",
+    "mode": "Online",
+    "city": "",
+    "notes": "Offer valid online only; Please visit https://www.lafanzo.com to avail Meezan Bank 20% discount; Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)",
+    "card": "meezan-world-debit",
+    "source": "https://meezan-web.peekaboo.guru/lahore/detail/83096/lafanzo"
+   }
+  }
+ ],
+ "geo": {
+  "66391964": [
+   31.476046,
+   74.469033,
+   "street"
+  ],
+  "68721277": [
+   31.535403,
+   74.340189,
+   "street"
+  ],
+  "86187643": [
+   31.463923,
+   74.389968,
+   "street"
+  ],
+  "3e55ed23": [
+   31.461519,
+   74.413982,
+   "street"
+  ],
+  "b6b1b1d0": [
+   31.479942,
+   74.451545,
+   "street"
+  ],
+  "75d1fd73": [
+   31.502646,
+   74.324468,
+   "street"
+  ],
+  "f87f9232": [
+   31.509042,
+   74.350548,
+   "street"
+  ],
+  "ba2eb8ed": [
+   31.474753,
+   74.379464,
+   "street"
+  ],
+  "d17ef314": [
+   31.46727,
+   74.265904,
+   "street"
+  ],
+  "540a071a": [
+   31.506947,
+   74.355791,
+   "street"
+  ],
+  "833e3a62": [
+   31.472281,
+   74.37449,
+   "street"
+  ],
+  "cf955e1d": [
+   31.467675,
+   74.435892,
+   "street"
+  ],
+  "67b56f16": [
+   31.527243,
+   74.350471,
+   "street"
+  ],
+  "33a2e363": [
+   31.462967,
+   74.415799,
+   "street"
+  ],
+  "70aa7aef": [
+   31.475123,
+   74.469465,
+   "street"
+  ],
+  "9b5613ec": [
+   31.522517,
+   74.349407,
+   "street"
+  ],
+  "d0fd81ab": [
+   31.47096,
+   74.355979,
+   "street"
+  ],
+  "b1ef480d": [
+   31.353787,
+   74.252146,
+   "street"
+  ],
+  "2b21a195": [
+   31.363019,
+   74.186948,
+   "street"
+  ],
+  "9ba9211d": [
+   31.473516,
+   74.468942,
+   "street"
+  ],
+  "782b3e11": [
+   31.519095,
+   74.346144,
+   "street"
+  ],
+  "d8ae8d1d": [
+   31.516337,
+   74.351706,
+   "street"
+  ],
+  "811bb740": [
+   31.463658,
+   74.433264,
+   "street"
+  ],
+  "4cf6e393": [
+   31.508289,
+   74.338074,
+   "street"
+  ],
+  "45135d14": [
+   31.445656,
+   74.268951,
+   "street"
+  ],
+  "273a35a3": [
+   31.369041,
+   74.256567,
+   "street"
+  ],
+  "f3b7024a": [
+   31.52214,
+   74.35109,
+   "street"
+  ],
+  "9c72acfc": [
+   31.352785,
+   74.251997,
+   "street"
+  ],
+  "c7af6672": [
+   31.51751,
+   74.351653,
+   "street"
+  ],
+  "22733c5d": [
+   31.513179,
+   74.298145,
+   "street"
+  ],
+  "3186852e": [
+   31.562807,
+   74.3469,
+   "street"
+  ],
+  "cd303d21": [
+   31.371419,
+   74.365551,
+   "street"
+  ],
+  "35ddd3c3": [
+   31.446527,
+   74.322842,
+   "street"
+  ],
+  "d71da944": [
+   31.50295,
+   74.356917,
+   "street"
+  ],
+  "7d721845": [
+   31.47508,
+   74.280818,
+   "street"
+  ],
+  "2d2179bc": [
+   31.372104,
+   74.186889,
+   "street"
+  ],
+  "13ca44b0": [
+   31.469385,
+   74.451268,
+   "street"
+  ],
+  "f390302e": [
+   31.46695,
+   74.265167,
+   "street"
+  ],
+  "88d25b7b": [
+   31.505455,
+   74.3321,
+   "street"
+  ],
+  "bf7cf3a5": [
+   31.510077,
+   74.350792,
+   "street"
+  ],
+  "4c08fad6": [
+   31.469873,
+   74.31831,
+   "street"
+  ],
+  "266e45c0": [
+   31.4721,
+   74.354676,
+   "street"
+  ],
+  "ef12d20e": [
+   31.391717,
+   74.256184,
+   "street"
+  ],
+  "c107cb32": [
+   31.474654,
+   74.378782,
+   "street"
+  ],
+  "c9b697c4": [
+   31.527444,
+   74.349454,
+   "street"
+  ],
+  "1cbcd7b6": [
+   31.384442,
+   74.169376,
+   "street"
+  ],
+  "9856ffed": [
+   31.475547,
+   74.470141,
+   "street"
+  ],
+  "c9749e44": [
+   31.506748,
+   74.356552,
+   "street"
+  ],
+  "a37bb699": [
+   31.467038,
+   74.435655,
+   "street"
+  ],
+  "65a50c77": [
+   31.473318,
+   74.378938,
+   "street"
+  ],
+  "725e7137": [
+   31.521527,
+   74.348731,
+   "street"
+  ],
+  "c5b8ee40": [
+   31.475833,
+   74.446296,
+   "street"
+  ],
+  "b0da6706": [
+   31.467145,
+   74.435636,
+   "street"
+  ],
+  "cfac1832": [
+   31.51874,
+   74.355066,
+   "street"
+  ],
+  "48b7ebb9": [
+   31.473439,
+   74.379044,
+   "street"
+  ],
+  "3a8cbea9": [
+   31.521378,
+   74.348798,
+   "street"
+  ],
+  "819c620d": [
+   31.520084,
+   74.41038,
+   "street"
+  ],
+  "62266ee1": [
+   31.515001,
+   74.295948,
+   "street"
+  ],
+  "806b7b8a": [
+   31.472866,
+   74.377162,
+   "street"
+  ],
+  "637a854f": [
+   31.474037,
+   74.443837,
+   "street"
+  ],
+  "7a34ab7a": [
+   31.547218,
+   74.316794,
+   "street"
+  ],
+  "fe229856": [
+   31.369451,
+   74.25342,
+   "street"
+  ],
+  "eb664274": [
+   31.46805,
+   74.317263,
+   "street"
+  ],
+  "de624c4e": [
+   31.518685,
+   74.354774,
+   "street"
+  ],
+  "2e5292ff": [
+   31.471916,
+   74.319813,
+   "street"
+  ],
+  "ec25cbf0": [
+   31.466772,
+   74.43504,
+   "street"
+  ],
+  "fb53d70c": [
+   31.508625,
+   74.350615,
+   "street"
+  ],
+  "c22095c5": [
+   31.394759,
+   74.248569,
+   "street"
+  ],
+  "e545b825": [
+   31.47516,
+   74.402248,
+   "street"
+  ],
+  "c5803d56": [
+   31.561621,
+   74.337444,
+   "street"
+  ],
+  "93452a0b": [
+   31.534669,
+   74.346679,
+   "street"
+  ],
+  "f53274d0": [
+   31.525341,
+   74.452594,
+   "street"
+  ],
+  "b13bc0b9": [
+   31.555647,
+   74.319658,
+   "street"
+  ],
+  "c58cdc7b": [
+   31.53162,
+   74.411254,
+   "street"
+  ],
+  "c1ce6999": [
+   31.518073,
+   74.324326,
+   "street"
+  ],
+  "3d8c4c9e": [
+   31.461433,
+   74.32343,
+   "street"
+  ],
+  "c0a70328": [
+   31.554199,
+   74.320229,
+   "street"
+  ],
+  "f40f9dbd": [
+   31.474966,
+   74.4703,
+   "street"
+  ],
+  "cc100c63": [
+   31.474966,
+   74.4703,
+   "street"
+  ],
+  "18d27162": [
+   31.474966,
+   74.4703,
+   "street"
+  ],
+  "edece0e1": [
+   31.474966,
+   74.4703,
+   "street"
+  ],
+  "bc414655": [
+   31.474966,
+   74.4703,
+   "street"
+  ],
+  "45b71670": [
+   31.474966,
+   74.4703,
+   "street"
+  ],
+  "5fc561e7": [
+   31.474966,
+   74.4703,
+   "street"
+  ],
+  "4ef7198e": [
+   31.480319,
+   74.452302,
+   "street"
+  ],
+  "899bd802": [
+   31.564047,
+   74.290228,
+   "street"
+  ],
+  "8fc73743": [
+   31.524314,
+   74.287927,
+   "street"
+  ],
+  "98fc7c41": [
+   31.377838,
+   74.186559,
+   "street"
+  ],
+  "8f641240": [
+   31.449303,
+   74.26852,
+   "street"
+  ],
+  "eb82edec": [
+   31.549565,
+   74.286443,
+   "street"
+  ],
+  "105b4b8": [
+   31.59891,
+   74.342336,
+   "street"
+  ],
+  "172cad4e": [
+   31.578756,
+   74.381096,
+   "street"
+  ],
+  "1b74036b": [
+   31.47599,
+   74.470034,
+   "street"
+  ],
+  "93861ebc": [
+   31.467178,
+   74.435779,
+   "street"
+  ],
+  "92bb8228": [
+   31.530534,
+   74.35067,
+   "street"
+  ],
+  "fc47c8a1": [
+   31.374488,
+   74.256672,
+   "street"
+  ],
+  "add893ce": [
+   31.46463,
+   74.389545,
+   "street"
+  ],
+  "41cdd746": [
+   31.467551,
+   74.435655,
+   "street"
+  ],
+  "446b68e0": [
+   31.467347,
+   74.265949,
+   "street"
+  ],
+  "273ec488": [
+   31.518866,
+   74.346502,
+   "street"
+  ],
+  "a3fd0ca6": [
+   31.464981,
+   74.254442,
+   "street"
+  ],
+  "15d64cff": [
+   31.36918,
+   74.255492,
+   "street"
+  ],
+  "9f37d726": [
+   31.471636,
+   74.356357,
+   "street"
+  ],
+  "4d638dd0": [
+   31.543171,
+   74.317766,
+   "street"
+  ],
+  "5bff40db": [
+   31.566107,
+   74.32765,
+   "street"
+  ],
+  "244469c9": [
+   31.492384,
+   74.261998,
+   "street"
+  ],
+  "24b0b53a": [
+   31.565898,
+   74.335532,
+   "street"
+  ],
+  "120a05e2": [
+   31.503694,
+   74.3307,
+   "street"
+  ],
+  "d2c9b601": [
+   31.550361,
+   74.280526,
+   "street"
+  ],
+  "b8fd704d": [
+   31.54534,
+   74.31619,
+   "street"
+  ],
+  "6980269d": [
+   31.498067,
+   74.333276,
+   "street"
+  ],
+  "b68c308b": [
+   31.521252,
+   74.368251,
+   "street"
+  ],
+  "e2283899": [
+   31.457933,
+   74.276745,
+   "street"
+  ],
+  "dbfcd5d0": [
+   31.458992,
+   74.438442,
+   "street"
+  ],
+  "e0e5f11f": [
+   31.52491,
+   74.355062,
+   "street"
+  ],
+  "b21a6cb0": [
+   31.520144,
+   74.350607,
+   "street"
+  ],
+  "dcbee853": [
+   31.501952,
+   74.321804,
+   "street"
+  ],
+  "4e1040a5": [
+   31.478405,
+   74.449736,
+   "street"
+  ],
+  "e65e37ac": [
+   31.46716,
+   74.435652,
+   "street"
+  ],
+  "51ae3e12": [
+   31.51781,
+   74.35165,
+   "street"
+  ],
+  "beb95862": [
+   31.472199,
+   74.355656,
+   "street"
+  ],
+  "1c3b1d0": [
+   31.457933,
+   74.276745,
+   "street"
+  ],
+  "b9949afe": [
+   31.467155,
+   74.265622,
+   "street"
+  ],
+  "6d37309f": [
+   31.474966,
+   74.4703,
+   "street"
+  ],
+  "fc072907": [
+   31.520784,
+   74.410497,
+   "street"
+  ],
+  "8fca32d": [
+   31.513898,
+   74.340686,
+   "street"
+  ],
+  "5f303f55": [
+   31.374604,
+   74.25664,
+   "street"
+  ],
+  "494bd39b": [
+   31.375387,
+   74.256673,
+   "street"
+  ],
+  "16cc1070": [
+   31.462818,
+   74.416457,
+   "street"
+  ],
+  "11bdd6ff": [
+   31.475348,
+   74.400533,
+   "street"
+  ],
+  "52dfcf93": [
+   31.54258,
+   74.401107,
+   "street"
+  ],
+  "a3786c99": [
+   31.521858,
+   74.351641,
+   "street"
+  ],
+  "e73816a4": [
+   31.467536,
+   74.307129,
+   "street"
+  ],
+  "1ed17976": [
+   31.554115,
+   74.319475,
+   "street"
+  ],
+  "ac5d4b78": [
+   31.538513,
+   74.3301,
+   "street"
+  ],
+  "f79de937": [
+   31.47351,
+   74.37793,
+   "street"
+  ],
+  "4d672db": [
+   31.533272,
+   74.347602,
+   "street"
+  ],
+  "9f0ffcc4": [
+   31.51051,
+   74.300618,
+   "street"
+  ],
+  "7a4e4cf8": [
+   31.467805,
+   74.266647,
+   "street"
+  ],
+  "3926046a": [
+   31.522229,
+   74.379325,
+   "street"
+  ],
+  "69a92f9f": [
+   31.375152,
+   74.185585,
+   "street"
+  ],
+  "433bd4ac": [
+   31.47432,
+   74.379185,
+   "street"
+  ],
+  "fcdfbb37": [
+   31.46083,
+   74.41303,
+   "street"
+  ],
+  "60faa210": [
+   31.474256,
+   74.444128,
+   "street"
+  ],
+  "23e9f352": [
+   31.48781,
+   74.411983,
+   "street"
+  ],
+  "82fef65c": [
+   31.458739,
+   74.275743,
+   "street"
+  ],
+  "306b41a8": [
+   31.516757,
+   74.352097,
+   "street"
+  ],
+  "9b803975": [
+   31.467385,
+   74.235767,
+   "street"
+  ],
+  "4f45d7a9": [
+   31.471695,
+   74.31991,
+   "street"
+  ],
+  "ef180643": [
+   31.471522,
+   74.355523,
+   "street"
+  ],
+  "6f78ba5c": [
+   31.408989,
+   74.260054,
+   "street"
+  ],
+  "fd9e16a3": [
+   31.467408,
+   74.435507,
+   "street"
+  ],
+  "2fc152e0": [
+   31.467594,
+   74.266188,
+   "street"
+  ],
+  "e98d789a": [
+   31.467699,
+   74.385005,
+   "street"
+  ],
+  "d8617c56": [
+   31.509935,
+   74.341072,
+   "street"
+  ],
+  "f835e2d1": [
+   31.471774,
+   74.354556,
+   "street"
+  ],
+  "730057db": [
+   31.522545,
+   74.356224,
+   "street"
+  ],
+  "397206e8": [
+   31.510424,
+   74.348654,
+   "street"
+  ],
+  "1ec51f68": [
+   31.558717,
+   74.337779,
+   "street"
+  ],
+  "a25d8032": [
+   31.46099,
+   74.413563,
+   "street"
+  ],
+  "3c7b2448": [
+   31.459306,
+   74.328789,
+   "street"
+  ],
+  "67e88957": [
+   31.521845,
+   74.378906,
+   "street"
+  ],
+  "42938d8e": [
+   31.481645,
+   74.315265,
+   "street"
+  ],
+  "ab20a59b": [
+   31.469848,
+   74.403597,
+   "street"
+  ],
+  "ae81383e": [
+   31.50136,
+   74.364054,
+   "street"
+  ],
+  "3b9e3e02": [
+   31.561563,
+   74.329758,
+   "street"
+  ],
+  "9e1830fd": [
+   31.530386,
+   74.3733,
+   "street"
+  ],
+  "4d962dac": [
+   31.469144,
+   74.299113,
+   "street"
+  ],
+  "a3cc882e": [
+   31.373511,
+   74.186761,
+   "street"
+  ],
+  "782c30f6": [
+   31.462256,
+   74.435697,
+   "street"
+  ],
+  "c1d92ad1": [
+   31.392326,
+   74.254426,
+   "street"
+  ],
+  "38af48d5": [
+   31.500575,
+   74.319963,
+   "street"
+  ],
+  "927bda35": [
+   31.521347,
+   74.379909,
+   "street"
+  ],
+  "b2bd942d": [
+   31.549558,
+   74.286344,
+   "street"
+  ],
+  "a343ff57": [
+   31.440661,
+   74.267345,
+   "street"
+  ],
+  "c2cdd370": [
+   31.53876,
+   74.330841,
+   "street"
+  ],
+  "22cae01b": [
+   31.571376,
+   74.38091,
+   "street"
+  ],
+  "94121f52": [
+   31.561555,
+   74.329729,
+   "street"
+  ],
+  "752a7e0a": [
+   31.56149,
+   74.329988,
+   "street"
+  ],
+  "6b5c8a80": [
+   31.561469,
+   74.329775,
+   "street"
+  ],
+  "fa7f793c": [
+   31.52253,
+   74.356344,
+   "street"
+  ],
+  "48a1296e": [
+   31.511395,
+   74.35099,
+   "street"
+  ],
+  "b22be2ad": [
+   31.467582,
+   74.266406,
+   "street"
+  ],
+  "2041d750": [
+   31.470552,
+   74.354382,
+   "street"
+  ],
+  "f4c10dd0": [
+   31.50172,
+   74.428082,
+   "street"
+  ],
+  "d8bffe2": [
+   31.470484,
+   74.23761,
+   "street"
+  ],
+  "6d3ef4a8": [
+   31.510689,
+   74.348221,
+   "street"
+  ],
+  "a59a13d0": [
+   31.522436,
+   74.35646,
+   "street"
+  ],
+  "28e643d3": [
+   31.487897,
+   74.380755,
+   "street"
+  ],
+  "67320e6d": [
+   31.327812,
+   74.384563,
+   "street"
+  ],
+  "da377076": [
+   31.459041,
+   74.276364,
+   "street"
+  ],
+  "b5780956": [
+   31.525127,
+   74.414679,
+   "street"
+  ],
+  "4c4a958b": [
+   31.369097,
+   74.256722,
+   "street"
+  ],
+  "af45df95": [
+   31.454476,
+   74.42085,
+   "street"
+  ],
+  "4f197000": [
+   31.472962,
+   74.469143,
+   "street"
+  ],
+  "2a0bd6cd": [
+   31.467366,
+   74.434943,
+   "street"
+  ],
+  "307df92e": [
+   31.467393,
+   74.265845,
+   "street"
+  ],
+  "213eb6e3": [
+   31.511173,
+   74.344684,
+   "street"
+  ],
+  "4b57df23": [
+   31.471529,
+   74.355511,
+   "street"
+  ],
+  "cb3a4b8e": [
+   31.47528,
+   74.377917,
+   "street"
+  ],
+  "858f5335": [
+   31.52243,
+   74.356488,
+   "street"
+  ],
+  "fbfcd60": [
+   31.370785,
+   74.185465,
+   "street"
+  ],
+  "3134f8d0": [
+   31.499928,
+   74.323022,
+   "street"
+  ],
+  "c696466e": [
+   31.507307,
+   74.279948,
+   "street"
+  ],
+  "92cf0fda": [
+   31.50319,
+   74.349317,
+   "street"
+  ],
+  "3b32cb9e": [
+   31.503264,
+   74.349264,
+   "street"
+  ],
+  "dcfe7c99": [
+   31.474966,
+   74.4703,
+   "street"
+  ],
+  "b59d5041": [
+   31.46229,
+   74.414762,
+   "street"
+  ],
+  "778b3399": [
+   31.463922,
+   74.388589,
+   "street"
+  ],
+  "16a2e722": [
+   31.503227,
+   74.349274,
+   "street"
+  ],
+  "c71584b": [
+   31.369709,
+   74.242939,
+   "street"
+  ],
+  "8207b9cf": [
+   31.368973,
+   74.24151,
+   "street"
+  ]
+ },
+ "skipped": [],
+ "failed": []
+}
