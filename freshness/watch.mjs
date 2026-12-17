@@ -39,20 +39,19 @@ console.log(`reader: ${portals.mode}`);
 
 /* ---- 1. each bank's Lahore lists ---- */
 const bankPlaces = {};   /* bank -> that bank's own places (the same restaurant can have different ids on different portals) */
-for (const bank of banks) {
+await Promise.all(banks.map(async bank => {
   const r = await portals.list(PORTALS[bank]);
   if (r.places.size < 10 || r.failed > r.categories / 3) { await portals.close(); fail(`${bank}'s ${CITY} lists could not be read (${r.places.size} places, ${r.failed} of ${r.categories} lists failed) – the portal may have changed. Nothing was saved.`) }
   bankPlaces[bank] = new Map(r.places);
   console.log(`${mins()} min: ${bank} lists ${r.places.size} ${CITY} places`);
-}
+}));
 const bankIndex = Object.fromEntries(banks.map(b => [b, placeIndex([...bankPlaces[b].entries()])]));
 
 /* ---- 2. app places -> each bank's own entry for the place: that bank's list first, then its search (the lists can miss places) ---- */
 const plan = [], notFound = [], absent = [];   /* absent: [place, bank] where the app has offers but the bank has no entry for the place */
 let searched = 0, foundBySearch = 0, searchErrors = 0;
 const shortName = n => merchantName(n).replace(/\(.*?\)/g, ' ').replace(/\s+(lahore|pakistan)\s*$/i, '').replace(/\s+/g, ' ').trim();
-for (const [k, pl] of places) {
-  if (ONLY && plan.length >= ONLY) break;
+async function resolvePlace([k, pl]) {
   const per = {};   /* bank -> that bank's entries for this place */
   for (const bank of banks) {
     let refs = findPlaces(bankIndex[bank], pl.name, {loose: true});
@@ -68,6 +67,12 @@ for (const [k, pl] of places) {
     }
     if (refs.length) per[bank] = refs;
   }
+  return {k, pl, per};
+}
+const todo = [...places].slice(0, ONLY || undefined), resolved = new Array(todo.length);
+{ let next = 0;   /* several places at a time; results keep the app's order */
+  await Promise.all(Array.from({length: portals.concurrency}, async () => { while (next < todo.length) { const i = next++; resolved[i] = await resolvePlace(todo[i]) } })) }
+for (const {k, pl, per} of resolved) {
   if (!Object.keys(per).length) { notFound.push(merchantName(pl.name)); continue }
   for (const b of pl.banks) if (!per[b]) absent.push([k, b]);
   plan.push({k, name: pl.name, per});
