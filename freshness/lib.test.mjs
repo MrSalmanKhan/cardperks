@@ -1,7 +1,7 @@
 // Unit tests for the freshness watcher helpers:  npm test   (in this folder)
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {infoKey,instagramHandle,branchesText,branchText,appOffer,category,categoryFromText,isOnline,terms,nameKeys,placeIndex,findPlaces,parseDays,daysKey,appDisc,bankOfProduct,portalOffers,compare,fkey,capNumber} from './lib.mjs';
+import {placeKey,infoKey,instagramHandle,branchesText,branchText,appOffer,category,categoryFromText,isOnline,terms,nameKeys,placeIndex,findPlaces,parseDays,daysKey,appDisc,bankOfProduct,portalOffers,compare,fkey,capNumber} from './lib.mjs';
 
 test('app place names find the portal places',()=>{
  const ix=placeIndex([[74446,{name:'Pizza Hut Pakistan',slug:'pizza-hut-pakistan'}],[282,{name:"Hardee's",slug:'hardee-s'}],[1,{name:'Charles & Keith',slug:'charles-keith'}],
@@ -106,6 +106,16 @@ test('a chain whose branches have their own days: each of your offers is compare
  const mine=[{id:'a',name:'X',card:'bop-world',disc:'50%',days:[4,5],cap:'PKR 6,000'},{id:'b',name:'X',card:'bop-world',disc:'50%',days:[4],cap:'PKR 6,000'}];
  assert.equal(compare(mine,MAP,pages).filter(x=>x.type==='changed').length,0,'both offers match one of the bank deals');
  const f=compare([{id:'c',name:'X',card:'bop-world',disc:'50%',days:[1],cap:'PKR 6,000'}],MAP,pages).filter(x=>x.type==='changed');assert.equal(f.length,1,'a day that no bank deal has is still reported');
+});
+test('an outlet of a place the app already covers is not "new"',()=>{
+ const map={'mcb-plat':'MCB Islamic Visa Platinum Debit Card','bop-world':'Bank of Punjab Mastercard World Credit Card'};
+ const mk=(slug,name,disc)=>[placeKey(name),{slug,offers:portalOffers('MCB Islamic',[{title:disc+'% off',percentageValue:disc,associations:[{name:'Visa Platinum Debit Card'}]}],'u'),checked:new Set(['MCB Islamic']),bankUrl:{'MCB Islamic':'u'}}];
+ const pages=new Map([mk('roof','The Roof - Defence Raya Golf & Country Club',40),mk('rl','Red Lotus - Four Points by Sheraton',20),mk('big','Big Roof - Defence Raya Golf & Country Club',60),mk('sesame','Sesame - Breakfast, Brunch & Coffee',25)]);
+ const mine=[{id:'p',name:'Defence Raya Golf & Country Club',card:'mcb-plat',disc:'40%',days:[]},{id:'f',name:'Four Points by Sheraton Lahore',card:'mcb-plat',disc:'Up to 50%',days:[]},
+  {id:'r',name:'The Roof - Defence Raya Golf & Country Club',card:'bop-world',disc:'10%',days:[]},{id:'b',name:'Big Roof - Defence Raya Golf & Country Club',card:'bop-world',disc:'10%',days:[]},
+  {id:'l',name:'Red Lotus - Four Points by Sheraton',card:'bop-world',disc:'10%',days:[]},{id:'s',name:'Sesame - Breakfast, Brunch & Coffee',card:'bop-world',disc:'10%',days:[]}];
+ const f=compare(mine,map,pages).filter(x=>x.type==='new').map(x=>x.name+' / '+x.tk.disc);
+ assert.deepEqual(f.sort(),['Big Roof - Defence Raya Golf & Country Club / 60','Sesame - Breakfast, Brunch & Coffee / 25'],'covered outlets (equal or lower discount than the parent offer) are skipped; a higher discount, or no parent offer, is still reported');
 });
 test('Buy 1 Get 1 matches a B1G1 or 50% deal',()=>{
  const pages=page([['Bank of Punjab',BOP,[{title:'Buy 1 Get 1 Free',percentageValue:0,associations:[{name:'Mastercard World Credit Card'}]}]]]);
