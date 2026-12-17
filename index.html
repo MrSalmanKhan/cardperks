@@ -109,9 +109,9 @@ details[open] summary::after{transform:rotate(90deg)}
 /* form sheet */
 dialog{border:0;padding:0;background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:#000a}
-dialog#dlg,dialog#cardDlg,dialog#surDlg,dialog#frDlg{border-radius:22px;width:min(580px,100vw);max-height:92vh;max-height:92dvh;margin:auto;overflow:hidden;box-shadow:0 24px 70px #0007}
-dialog#dlg[open],dialog#cardDlg[open],dialog#surDlg[open],dialog#frDlg[open]{display:flex}
-@media(max-width:640px){dialog#dlg,dialog#cardDlg,dialog#surDlg,dialog#frDlg{margin:auto 0 0;width:100vw;max-width:100vw;border-radius:22px 22px 0 0;max-height:94vh;max-height:94dvh;animation:up .22s ease-out}}
+dialog#dlg,dialog#cardDlg,dialog#surDlg,dialog#frDlg,dialog#visDlg{border-radius:22px;width:min(580px,100vw);max-height:92vh;max-height:92dvh;margin:auto;overflow:hidden;box-shadow:0 24px 70px #0007}
+dialog#dlg[open],dialog#cardDlg[open],dialog#surDlg[open],dialog#frDlg[open],dialog#visDlg[open]{display:flex}
+@media(max-width:640px){dialog#dlg,dialog#cardDlg,dialog#surDlg,dialog#frDlg,dialog#visDlg{margin:auto 0 0;width:100vw;max-width:100vw;border-radius:22px 22px 0 0;max-height:94vh;max-height:94dvh;animation:up .22s ease-out}}
 @keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
 #f,.cwrap{display:flex;flex-direction:column;min-height:0;width:100%}
 .sh{display:flex;justify-content:space-between;align-items:center;padding:6px 6px 6px 20px;border-bottom:1px solid var(--line)}.sh b{font-size:18px}
@@ -159,6 +159,7 @@ body.lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .orow>summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 2px;cursor:pointer}
 .orow>summary::-webkit-details-marker{display:none}
 .orow .oinfo{flex:1;min-width:0;display:flex;flex-direction:column;font-size:13.5px;font-weight:600;line-height:1.3}
+.vsum{margin:12px 0 4px;color:var(--mute);font-size:13.5px}.vrow{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:11px 0;border-bottom:1px solid var(--line)}.vrow b{font-size:15px}.vrow small{color:var(--mute);font-size:12.5px}.vrow .vr{text-align:right;font-weight:700;font-size:13.5px}
 .orow .oinfo small{color:var(--mute);font-weight:500;font-size:12.5px}
 .orow .odisc{font-weight:800;font-size:17px;white-space:nowrap}
 .orow.best .odisc{color:var(--acc)}.orow.best{background:linear-gradient(90deg,#0f8a4f14,transparent);border-radius:10px}
@@ -174,6 +175,7 @@ body.lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 #gate .glogo{width:72px;height:72px;border-radius:20px;background:#ffffff26;display:grid;place-items:center}
 #gate h1{margin:4px 0 0;font-size:30px;font-weight:800;letter-spacing:-.01em}
 #gate p{margin:0;opacity:.9;font-size:15px;line-height:1.45}
+#gate p.gnote{font-size:12px;opacity:.7}
 #gate button{margin-top:8px;border:0;background:#fff;color:#0b6b3a;font:inherit;font-weight:700;font-size:16px;padding:14px 22px;border-radius:999px;cursor:pointer;min-height:48px;display:inline-flex;align-items:center;gap:10px}
 #gate button:disabled{opacity:.6}
 #gate .gerr{background:#0003;border-radius:12px;padding:10px 12px;font-size:13.5px}
@@ -389,7 +391,7 @@ body.mapmode #surBtn{display:none}
 </div>
 <p class="mapnote" id="mapNote"></p></div>
 </main>
-<div id="gate"><div class="gin"><div class="glogo" aria-hidden="true"><svg width="46" height="46" viewBox="0 0 32 32" fill="none"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cdeedd"/></linearGradient></defs><rect x="2" y="8" width="23" height="16" rx="4" fill="url(#lg2)"/><rect x="2" y="12.500" width="23" height="3.200" fill="#0b6b3a"/><rect x="5" y="18.300" width="5.500" height="3.300" rx="1" fill="#f5b81c"/><rect x="12.500" y="19.300" width="7" height="1.600" rx=".8" fill="#0b6b3a" fill-opacity=".35"/><circle cx="24.500" cy="8.500" r="6.600" fill="#ffc83d" stroke="#fff" stroke-width="1.700"/><path d="M24.50,4.80 L25.44,7.21 L28.02,7.36 L26.02,8.99 L26.67,11.49 L24.50,10.10 L22.33,11.49 L22.98,8.99 L20.98,7.36 L23.56,7.21Z" fill="#fff" stroke="#b8730a" stroke-width=".7" stroke-linejoin="round"/></svg></div><h1>CardPerks</h1><p>Your bank-card discounts, by day and by place. Sign in with Google to continue.</p><button type="button" id="gBtn" disabled>Checking sign-in…</button><div class="gerr" id="gErr" role="alert"></div></div></div>
+<div id="gate"><div class="gin"><div class="glogo" aria-hidden="true"><svg width="46" height="46" viewBox="0 0 32 32" fill="none"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cdeedd"/></linearGradient></defs><rect x="2" y="8" width="23" height="16" rx="4" fill="url(#lg2)"/><rect x="2" y="12.500" width="23" height="3.200" fill="#0b6b3a"/><rect x="5" y="18.300" width="5.500" height="3.300" rx="1" fill="#f5b81c"/><rect x="12.500" y="19.300" width="7" height="1.600" rx=".8" fill="#0b6b3a" fill-opacity=".35"/><circle cx="24.500" cy="8.500" r="6.600" fill="#ffc83d" stroke="#fff" stroke-width="1.700"/><path d="M24.50,4.80 L25.44,7.21 L28.02,7.36 L26.02,8.99 L26.67,11.49 L24.50,10.10 L22.33,11.49 L22.98,8.99 L20.98,7.36 L23.56,7.21Z" fill="#fff" stroke="#b8730a" stroke-width=".7" stroke-linejoin="round"/></svg></div><h1>CardPerks</h1><p>Your bank-card discounts, by day and by place. Sign in with Google to continue.</p><button type="button" id="gBtn" disabled>Checking sign-in…</button><div class="gerr" id="gErr" role="alert"></div><p class="gnote">Signing in records your name and when you last opened the app.</p></div></div>
 <footer id="acct"></footer>
 <div id="instBar" hidden></div>
 <div class="fabs"><button class="fab" id="add">+ Add</button></div>
@@ -425,6 +427,11 @@ body.mapmode #surBtn{display:none}
 <div class="sh"><b id="frTitle">Check offers</b><button type="button" class="x" id="frX" aria-label="Close">✕</button></div>
 <div class="sb" id="frBody"></div><div id="frSay" class="vh" role="status" aria-live="polite"></div>
 <div class="sf" id="frFoot"></div>
+</div></dialog>
+
+<dialog id="visDlg" aria-labelledby="visTitle"><div class="cwrap">
+<div class="sh"><b id="visTitle">Visitors</b><button type="button" class="x" id="visX" aria-label="Close">✕</button></div>
+<div class="sb" id="visBody"></div>
 </div></dialog>
 
 <dialog id="surDlg" aria-labelledby="surTitle"><div class="cwrap">
@@ -1458,7 +1465,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;renderIns
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithRedirect,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,updateDoc,deleteDoc,onSnapshot,getDoc} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,updateDoc,deleteDoc,onSnapshot,getDoc,getDocs,serverTimestamp,increment} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 const cfg={
   apiKey: "AIzaSyAljF-AnBrBfMuMzvzyR3RBI_NK4uNV5n4",
   authDomain: "cardperks-18004.firebaseapp.com",
@@ -1473,7 +1480,7 @@ const auth=getAuth(app);
 let fs;
 try{fs=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()}),ignoreUndefinedProperties:true})}
 catch(e){fs=initializeFirestore(app,{ignoreUndefinedProperties:true})}
-let me=null,editor=false;
+let me=null,editor=false,owner=false;
 const norm=s=>String(s||'').trim().toLowerCase();
 async function loadEditor(u){
  try{const s=await getDoc(doc(fs,'meta','editors'));const l=(s.exists()&&s.data().emails)||[];return u.emailVerified!==false&&l.map(norm).includes(norm(u.email))}
@@ -1493,16 +1500,51 @@ $g('gBtn').onclick=async()=>{
 function renderAcct(){
  const a=$g('acct');a.textContent='';if(!me)return;
  a.append('Signed in as '+(me.displayName||me.email||'you')+(editor?' · can edit':' · view only')+' · ');
+ if(owner){const v=document.createElement('button');v.type='button';v.id='visBtn';v.textContent='👥 Visitors';v.onclick=openVisitors;a.append(v,' · ')}
  const b=document.createElement('button');b.type='button';b.id='outBtn';b.textContent='Sign out';
  b.onclick=async()=>{await signOut(auth);location.reload()};a.append(b);
 }
 let ready;const readyP=new Promise(r=>{ready=r});
 let editorP=Promise.resolve(false);
+/* ---- visits: each signed-in person's own record (name, first and last visit, count, device kind); only the owner can read them all ---- */
+const VISIT_GAP=30*60*1000;
+async function logVisit(u){
+ try{
+  const k='cp-visit-'+u.uid;if(Date.now()-(+localStorage.getItem(k)||0)<VISIT_GAP)return;   /* once per half hour per device */
+  const ref=doc(fs,'visits',u.uid),name=String(u.displayName||'Someone').slice(0,80),ua=navigator.userAgent||'';
+  const device=/android/i.test(ua)?'Android':/iphone|ipad|ipod/i.test(ua)?'iOS':/windows|macintosh|linux|cros/i.test(ua)?'Desktop':'Other';
+  const cur=await getDoc(ref);
+  if(cur.exists())await updateDoc(ref,{name,last:serverTimestamp(),count:increment(1),device});
+  else await setDoc(ref,{name,first:serverTimestamp(),last:serverTimestamp(),count:1,device});
+  localStorage.setItem(k,String(Date.now()));
+ }catch(e){}
+}
+const ago=ms=>{const m=Math.round(ms/6e4);return m<2?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
+async function openVisitors(){
+ const dlg=$g('visDlg'),body=$g('visBody');body.textContent='Loading…';if(!dlg.open)dlg.showModal();
+ try{
+  const s=await getDocs(collection(fs,'visits')),now=Date.now();
+  const rows=s.docs.map(d=>{const x=d.data()||{},t=v=>v&&v.toDate?v.toDate().getTime():0;return {id:d.id,name:String(x.name||'Someone'),first:t(x.first),last:t(x.last),count:+x.count||0,device:String(x.device||'')}}).sort((a,b)=>b.last-a.last);
+  body.textContent='';
+  const sum=document.createElement('p');sum.className='vsum';
+  sum.textContent=rows.length+(rows.length===1?' person':' people')+' · '+rows.filter(r=>now-r.last<864e5).length+' in the last 24 h · '+rows.filter(r=>now-r.last<6048e5).length+' in the last 7 days';body.append(sum);
+  for(const r of rows){
+   const el=document.createElement('div');el.className='vrow';
+   const b=document.createElement('b');b.textContent=r.name+(r.id===me.uid?' (you)':'');
+   const l=document.createElement('span');l.className='vr';l.textContent=r.last?ago(now-r.last):'';l.title=r.last?new Date(r.last).toLocaleString():'';
+   const sm=document.createElement('small');sm.textContent=(r.first?'Since '+new Date(r.first).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'')+(r.device?' · '+r.device:'');
+   const c=document.createElement('small');c.className='vr';c.textContent=r.count+(r.count===1?' visit':' visits');
+   el.append(b,l,sm,c);body.append(el)}
+  if(!rows.length)body.append('No visits recorded yet.');
+ }catch(e){body.textContent='Could not load visitors. '+((e&&e.message)||'')}
+}
+$g('visX').onclick=()=>$g('visDlg').close();
 onAuthStateChanged(auth,u=>{
- if(!u){me=null;editor=false;editorP=Promise.resolve(false);renderAcct();showGate('');return}
- me=u;$g('gate').hidden=true;ready();
+ if(!u){me=null;editor=false;owner=false;editorP=Promise.resolve(false);renderAcct();showGate('');return}
+ me=u;$g('gate').hidden=true;ready();logVisit(u);
  editorP=Promise.race([loadEditor(u),new Promise(r=>setTimeout(()=>r(false),20000))]).then(v=>{editor=v;renderAcct();
-  if(v)setDoc(doc(fs,'users',u.uid),{name:String(u.displayName||'Editor').slice(0,80)}).catch(()=>{});   /* the name other people see next to "Added by" */
+  if(v){setDoc(doc(fs,'users',u.uid),{name:String(u.displayName||'Editor').slice(0,80)}).catch(()=>{});
+   getDoc(doc(fs,'meta','owner')).then(o=>{if(o.exists()&&o.data().uid===u.uid){owner=true;renderAcct()}}).catch(()=>{})}   /* the name other people see next to "Added by" */
   return v});
  renderAcct();
 });

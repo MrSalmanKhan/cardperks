@@ -9,6 +9,8 @@ service cloud.firestore {
       return signedIn() && request.auth.token.email_verified == true
         && request.auth.token.email.lower() in editorEmails();
     }
+    // the owner is the account whose uid is stored in meta/owner (set once with the "Set owner" workflow); only they can read who visited
+    function isOwner() { return signedIn() && get(/databases/$(database)/documents/meta/owner).data.uid == request.auth.uid; }
     function filled(d, k, max) { return (k in d) && d[k] is string && d[k].trim().size() > 0 && d[k].size() <= max; }
 
     // offers: a name and a discount are required (spaces only is not enough)
@@ -45,10 +47,27 @@ service cloud.firestore {
       allow write: if isEditor() && doc == 'dismissed'
         && request.resource.data.keys().hasOnly(['ids']) && request.resource.data.ids is list && request.resource.data.ids.size() <= 5000;
     }
+    // visits/{uid}: one record per signed-in person (name, first and last visit, number of visits, device kind). People write only
+    // their own record and can read it back; the owner reads them all. Nobody can delete or edit another person's.
+    match /visits/{uid} {
+      allow read: if isOwner() || (signedIn() && request.auth.uid == uid);
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'first', 'last', 'count', 'device'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80
+        && request.resource.data.get('device', '') is string && request.resource.data.get('device', '').size() <= 20
+        && request.resource.data.first == request.time && request.resource.data.last == request.time && request.resource.data.count == 1;
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'first', 'last', 'count', 'device'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80
+        && request.resource.data.get('device', '') is string && request.resource.data.get('device', '').size() <= 20
+        && request.resource.data.first == resource.data.first && request.resource.data.last == request.time
+        && request.resource.data.count == resource.data.count + 1;
+      allow delete: if false;
+    }
     // the list of editors (e-mail addresses in lower case) is changed in the Firebase console only,
     // and only editors can read it, so the addresses are not exposed to every signed-in account
     match /meta/{doc} {
-      allow read: if isEditor();
+      allow read: if isEditor();   // meta/owner holds only the owner's uid
       allow write: if false;
     }
   }
