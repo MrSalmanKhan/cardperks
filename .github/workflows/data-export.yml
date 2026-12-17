@@ -37,7 +37,7 @@ jobs:
           set -euo pipefail
           out="$RUNNER_TEMP/export"; mkdir -p "$out"
           node export.mjs "$RUNNER_TEMP/data.json"
-          openssl rand -out "$RUNNER_TEMP/k.bin" 32
+          openssl rand -hex 32 > "$RUNNER_TEMP/k.bin"   # hex text: "-pass file:" only reads the first line, so a raw binary key would be cut short
           openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in "$RUNNER_TEMP/data.json" -out "$out/data.enc" -pass "file:$RUNNER_TEMP/k.bin"
           openssl pkeyutl -encrypt -pubin -inkey "$RUNNER_TEMP/pub.pem" -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -in "$RUNNER_TEMP/k.bin" -out "$out/key.enc"
           rm -f "$RUNNER_TEMP/data.json" "$RUNNER_TEMP/k.bin"

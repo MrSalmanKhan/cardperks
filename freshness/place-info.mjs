@@ -1,13 +1,12 @@
 // Adds logos and Instagram links for the app's places, from the banks' portals (the same data the freshness check reads).
-//   node place-info.mjs [--dry]          needs `npm install --no-save sharp` (image resizing)
+//   node place-info.mjs [--dry]          needs `npm install --no-save sharp` (reads each logo's size)
 // Env: APP_DATA=<export.json> (otherwise the offers are read from Firestore), REPO=<repository root, default ..>, CITY.
-// - Logos: for every place that has no logo file yet (logos.json), the portal's logo is downloaded, shrunk to 96 px
-//   (150 x 64 if it is wide) and saved as logos/<key>.webp with a logos.json entry. Existing entries are never replaced.
-//   Logos shared by three or more different places are placeholders and are skipped.
+// - Logos: every place's logo is the one its bank portal shows (Peekaboo's image host); nothing is copied into the repo.
+//   logos.json maps the place's key to {u: <path on the image host>, w: 1 if the logo is wide}. Places whose portal has no logo,
+//   or only a logo shared by three or more different places (a placeholder), get no entry and show a letter badge.
 // - Instagram: places.json maps the place's key to {ig: <handle>} for every place whose portal entry has a profile link.
 //   Handles you entered yourself are never replaced.
-import {readFileSync, writeFileSync, existsSync, mkdirSync} from 'node:fs';
-import {createHash} from 'node:crypto';
+import {readFileSync, writeFileSync, existsSync} from 'node:fs';
 import path from 'node:path';
 import {placeIndex, findPlaces, merchantName, infoKey, instagramHandle, PORTALS, bankOfProduct} from './lib.mjs';
 import {learnKeys, openDirect} from './direct.mjs';
@@ -46,26 +45,30 @@ for (const [k, n] of places) {
 let igAdded = 0;
 for (const w of want) if (w.ig && !(info[w.k] && info[w.k].ig)) { info[w.k] = {...(info[w.k] || {}), ig: w.ig}; igAdded++ }
 
-/* logos: only places without one; skip logos shared by 3+ places (placeholders) */
-const need = want.filter(w => w.logo && !(logos[w.k] && (logos[w.k].f || logos[w.k].p)));
-const shared = new Map(); for (const w of need) shared.set(w.logo, (shared.get(w.logo) || 0) + 1);
-const sharp = DRY ? null : (await import('sharp')).default;
-const outDir = path.join(REPO, 'logos'); if (!DRY) mkdirSync(outDir, {recursive: true});
-let saved = 0; const skipped = [];
-for (const w of need) {
+/* logos: the portal's own, as a link (skipping placeholders shared by 3+ places) */
+const IMG = 'https://pkb-imgrepo-v2.peekaboo.guru/';
+const shared = new Map(); for (const w of want) if (w.logo) shared.set(w.logo, (shared.get(w.logo) || 0) + 1);
+const sharp = (await import('sharp')).default;
+const next = {}; const skipped = []; let changed = 0;
+for (const w of want) {
+  if (!w.logo) { skipped.push(`${w.n} (no logo)`); continue }
   if (shared.get(w.logo) >= 3) { skipped.push(`${w.n} (shared logo)`); continue }
-  if (DRY) { saved++; continue }
+  if (!w.logo.startsWith(IMG)) { skipped.push(`${w.n} (not on the image host)`); continue }
+  const u = w.logo.slice(IMG.length), old = logos[w.k];
+  if (old && old.u === u) { next[w.k] = old; continue }
   try {
-    await sleep(150);
+    await sleep(100);
     const r = await fetch(w.logo, {signal: AbortSignal.timeout(30000)}); if (!r.ok) throw new Error('HTTP ' + r.status);
     const buf = Buffer.from(await r.arrayBuffer()), meta = await sharp(buf).metadata();
     if (!meta.width || meta.width < 48 || meta.height < 48) throw new Error('too small');
-    const wide = meta.width / meta.height > 1.6, [W, H] = wide ? [150, 64] : [96, 96];
-    const out = await sharp(buf).flatten({background: '#ffffff'}).resize(W, H, {fit: 'contain', background: '#ffffff'}).webp({quality: 82}).toBuffer();
-    writeFileSync(path.join(outDir, w.k + '.webp'), out);
-    logos[w.k] = wide ? {f: w.k, w: 1} : {f: w.k}; saved++;
+    /* the portal's images are squares; a wordmark on white shows as a thin band, so measure the content without its white margins */
+    let ratio = meta.width / meta.height;
+    try { const t = await sharp(buf).flatten({background: '#ffffff'}).trim({background: '#ffffff', threshold: 30}).toBuffer({resolveWithObject: true}); ratio = t.info.width / t.info.height } catch {}
+    next[w.k] = ratio > 1.7 ? {u, w: 1} : {u}; changed++;
   } catch (e) { skipped.push(`${w.n} (${e.message})`) }
 }
+const saved = Object.keys(next).length;
+for (const k of Object.keys(logos)) delete logos[k]; Object.assign(logos, next);
 if (!DRY) { writeFileSync(logosF, JSON.stringify(logos)); writeFileSync(infoF, JSON.stringify(info)) }
 console.log(`${DRY ? '[dry run] ' : ''}places: ${places.size}; matched on the banks' portals: ${want.length}; not matched: ${noMatch.length}`);
-console.log(`logos ${DRY ? 'to add' : 'added'}: ${saved} of ${need.length} places without one (${skipped.length} skipped${skipped.length ? ': ' + skipped.slice(0, 8).join(', ') : ''}); Instagram links added: ${igAdded} (${Object.keys(info).length} in places.json)`);
+console.log(`logos: ${saved} places (${changed} new or changed); ${skipped.length} without one${skipped.length ? ': ' + skipped.slice(0, 8).join(', ') : ''}; Instagram links added: ${igAdded} (${Object.keys(info).length} in places.json)`);

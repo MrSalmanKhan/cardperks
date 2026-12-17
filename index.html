@@ -26,7 +26,7 @@ button{font:inherit;color:inherit}
 .hero{background:linear-gradient(135deg,#0b6b3a,#0f8a4f 60%,#18a35f);color:#fff;padding:14px 0 16px}
 .hero-in{max-width:680px;margin:auto;padding:0 16px;display:flex;align-items:center;gap:14px}
 .logo{width:46px;height:46px;border-radius:14px;background:#ffffff26;display:grid;place-items:center;font-size:24px;flex:none}
-.brand{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.75;margin-bottom:2px}.hero h1{margin:0;font-size:24px;font-weight:800;line-height:1.2;letter-spacing:-.01em}.hero h1.long{font-size:18px}
+.hero h1{margin:0;font-size:24px;font-weight:800;line-height:1.2;letter-spacing:-.01em}.hero h1.long{font-size:18px}
 .sub{opacity:.85;font-size:13px;margin-top:2px}
 main{max-width:680px;margin:0 auto;padding:0 16px 120px;position:relative}
 #bar{position:sticky;top:0;z-index:6;background:var(--bg);margin:0 -16px;padding:8px 16px 6px}
@@ -148,7 +148,7 @@ label{font-size:13px;color:var(--mute);display:block;margin:12px 0 4px}
 .ctag{display:inline-block;padding:0 8px;border-radius:999px;background:hsl(var(--h,150) 55% 90%);color:hsl(var(--h,150) 55% 24%);font-size:10.5px;letter-spacing:.03em;margin-left:6px;vertical-align:1px}
 body.lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .ro .fabs{display:none}
-.rohint{background:#ffffff26;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;margin-left:6px;white-space:nowrap}
+
 @media(min-width:700px){.hero h1{font-size:25px}.hero{padding:28px 0 30px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .more{display:flex;justify-content:center;gap:8px;align-items:center;width:100%;margin:12px 0 20px;padding:14px;border:1px dashed var(--line,#8886);border-radius:14px;background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer}.more em{font-style:normal;color:var(--mute);font-weight:500}
@@ -195,7 +195,6 @@ body.lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .mp::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fff}
 .mp i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 13px/1 system-ui,sans-serif;font-style:normal;flex:none;overflow:hidden}
 .mp i svg{width:16px;height:16px;fill:#fff}
-.mp.dim{opacity:.55}
 .mp.gm{position:relative;left:auto;top:auto;transform:none;margin-bottom:7px}
 #msBack{font-size:26px!important;padding:2px 10px!important}
 .grow{display:flex;align-items:center;gap:10px;width:100%;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:10px 12px;font:inherit;cursor:pointer;text-align:left}
@@ -309,6 +308,7 @@ body.mapmode #mapListBtn{display:inline-flex;align-items:center;gap:6px;position
 /* ---- merchant logos ---- */
 i.lg{background:#fff;border:1px solid #0000001f;overflow:hidden;display:block;position:relative;box-sizing:border-box}
 i.lg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+i.lg.lw img,.clg.lw img{object-fit:cover}   /* a wide wordmark sits in the middle of a square image: fill the wide box with it */
 .mp i.lw{width:56px;border-radius:8px}
 .grow i.lw,.lrow i.lw{width:60px;border-radius:8px}
 .lrow i{margin:0 15px}.lrow i.lw{margin:0}  /* every badge sits in a 60px slot so names line up */
@@ -328,8 +328,6 @@ body.mapmode #frBar{display:none}
 .frow{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--warn);border-radius:14px;padding:12px;margin:0 0 10px}
 .frow.missing{border-left-color:var(--bad)}.frow.new{border-left-color:var(--acc)}.frow.done{border-left-color:var(--line);background:var(--bg)}
 .frow .fh{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}.frow .fh>span{min-width:0;overflow-wrap:anywhere}
-.fk{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:2px 10px;border-radius:999px;margin:8px 0 0}
-.fk.changed{background:var(--warnbg);color:var(--warn)}.fk.missing{background:var(--badbg);color:var(--bad)}.fk.new{background:var(--accbg);color:var(--acc)}
 .diff{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:10px 0 0;font-size:15px;align-items:baseline}
 .diff .dn{color:var(--mute);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
 .diff s{color:var(--mute)}.diff i{font-style:normal;color:var(--mute);margin:0 6px}.diff b{color:var(--acc);font-weight:800}
@@ -404,11 +402,11 @@ body.mapmode #surBtn{display:none}
 <div class="sec">Card</div>
 <select id="fCard" aria-label="Card"></select>
 <div class="sec">Who</div>
-<input id="fName" required placeholder="Restaurant / merchant name" enterkeyhint="next">
+<input id="fName" required maxlength="200" placeholder="Restaurant / merchant name" enterkeyhint="next">
 <div class="chips" id="catChips"></div>
 <input id="fCat" list="cats" placeholder="Category (tap above or type)" style="margin-top:8px"><datalist id="cats"></datalist>
 <div class="sec">Discount</div>
-<input id="fDisc" required placeholder="e.g. 50% or Buy 1 Get 1" enterkeyhint="next">
+<input id="fDisc" required maxlength="100" placeholder="e.g. 50% or Buy 1 Get 1" enterkeyhint="next">
 <div class="chips" id="discChips"></div>
 <div class="sec">Valid on</div>
 <div id="dpick"></div>
@@ -646,7 +644,7 @@ async function getPos(turnOn){
   await loadGeo();
   const p=await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{enableHighAccuracy:false,timeout:15000,maximumAge:60000}));
   userPos={lat:p.coords.latitude,lng:p.coords.longitude};
-  if(turnOn||nearOn){nearOn=true}
+  if((turnOn||nearOn)&&sortMode==='near')nearOn=true
   dmC.clear();
  }catch(e){
   if(turnOn&&!nearOn)sortMode=prevSort;
@@ -683,9 +681,8 @@ function gcard(arr){
  const ud=[...new Set([].concat(...rows.map(i=>i.days)))].sort((a,b)=>a-b);
  const tag=allEv?'🔁 Every day':noneEv?'📌 '+ud.map(d=>DAYS[d]).join(' · ')+' only':'📌 Days vary by card';
  const differ=rows.some(i=>pct(i)!==pct(best));
- const capTxt=c=>c?'Max '+String(c).replace(/\s*per transaction/i,''):'';
  const rowHtml=rows.map((i,n)=>{const dl=daysLeft(i),soon=dl!==null&&dl<=10;
-  return `<details class="orow${differ&&n===0?' best':''}" data-id="${esc(i.id)}"${openIds.has(i.id)?' open':''}><summary><b class="ctag" style="--h:${cardHue(i.card)}">${esc(cardOf(i.card).short)}</b><span class="oinfo"><span>${esc(daysShort(i))}${!allDays(i)&&i.days.includes(td)?' <b class="tn">Today</b>':''}${soon?' ⏳':''}</span>${i.cap?`<small>${esc(capTxt(i.cap))}</small>`:''}</span><span class="odisc">${esc(i.disc)}</span></summary><div class="obody">${offerBody(i)}</div></details>`}).join('');
+  return `<details class="orow${differ&&n===0?' best':''}" data-id="${esc(i.id)}"${openIds.has(i.id)?' open':''}><summary><b class="ctag" style="--h:${cardHue(i.card)}">${esc(cardOf(i.card).short)}</b><span class="oinfo"><span>${esc(daysShort(i))}${!allDays(i)&&i.days.includes(td)?' <b class="tn">Today</b>':''}${soon?' ⏳':''}</span>${i.cap?`<small>${esc(capShort(i.cap))}</small>`:''}</span><span class="odisc">${esc(i.disc)}</span></summary><div class="obody">${offerBody(i)}</div></details>`}).join('');
  return `<article class="card gcard t${t} ${allEv?'ev':'od'}"><div class="dtag ${allEv?'ev':'od'}">${tag}${isToday?' <b class="tn">Today</b>':''}</div>
  <div class="top"><div><div class="cat">${esc(best.category||'Offer')}<b class="ctag n">${rows.length} cards</b></div><div class="name">${cardLogo(best.name)}<span>${esc(best.name)}</span></div>${nearLineG(rows)}</div><div class="big${t?'':' txt'}">${esc(best.disc)}${t?'<small>'+(differ?'best':'off')+'</small>':''}</div></div>
  ${bestLine(rows)}<div class="orows">${rowHtml}</div><div class="gsh">${igLink(best.name)}<button type="button" class="ic" data-act="shareg" data-name="${esc(best.name)}" aria-label="Share ${esc(best.name)}" title="Share this place">${SHARE_SVG}</button></div></article>`;
@@ -774,7 +771,7 @@ let autoLoc=false,locBusy=false,MB=null,mapLibP={},mapFitted=false,mapPins=new M
 const addTag=(t,a)=>new Promise((res,rej)=>{const e=document.createElement(t);Object.assign(e,a);e.onload=res;e.onerror=()=>rej(new Error('lib'));document.head.appendChild(e)});
 const loadOnce=(k,f)=>mapLibP[k]||(mapLibP[k]=f().catch(e=>{delete mapLibP[k];throw e}));
 let PINFO={};   /* places.json: {<place key>: {ig: Instagram handle}} */
-const loadLogos=()=>logoP||(logoP=Promise.all([fetch('logos.json?v=7').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('places.json?v=1').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([l,i])=>{LOGOS=l;PINFO=i||{}}));
+const loadLogos=()=>logoP||(logoP=Promise.all([fetch('logos.json?v=8').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('places.json?v=1').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([l,i])=>{LOGOS=l;PINFO=i||{}}));
 const loadLeaflet=()=>loadOnce('l',()=>addTag('link',{rel:'stylesheet',href:'vendor/leaflet/leaflet.css'}).then(()=>addTag('link',{rel:'stylesheet',href:'vendor/markercluster/MarkerCluster.css'})).then(()=>addTag('script',{src:'vendor/leaflet/leaflet.js'})).then(()=>addTag('script',{src:'vendor/markercluster/leaflet.markercluster.js'})));
 const loadGoogle=()=>loadOnce('g',()=>new Promise((res,rej)=>{
  window.gm_authFailure=()=>{gmFail=true;window.dispatchEvent(new Event('gmfail'))};
@@ -784,17 +781,18 @@ const loadGoogle=()=>loadOnce('g',()=>new Promise((res,rej)=>{
  setTimeout(()=>rej(new Error('g timeout')),15000);
 }).then(()=>Promise.all([google.maps.importLibrary('maps'),google.maps.importLibrary('marker')])).then(()=>addTag('script',{src:'vendor/markerclusterer/index.min.js'})));
 const mName=n=>String(n||'').replace(/\s*\(campaign\)\s*$/i,'').trim();
-const logoOf=name=>{const lg=LOGOS&&LOGOS[geoNorm(mName(name))];return lg&&lg.f?lg:null};
+const LOGO_HOST='https://pkb-imgrepo-v2.peekaboo.guru/';   /* logos are the banks' own Peekaboo images; logos.json holds each one's path */
+const logoOf=name=>{const lg=LOGOS&&LOGOS[geoNorm(mName(name))];return lg&&lg.u?lg:null};
+const logoImg=(lg,w,h)=>`<img src="${LOGO_HOST}${esc(lg.u)}" alt="" width="${w}" height="${h}" referrerpolicy="no-referrer" decoding="async" onerror="this.hidden=true">`;
 const SHARE_SVG='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.5 7.5L12 3l4.5 4.5M5 12v6.5A2.5 2.5 0 007.5 21h9a2.5 2.5 0 002.5-2.5V12"/></svg>';
 const IG_SVG='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/></svg>';
 function igLink(name){   /* a link to the place's Instagram profile, if places.json has one (only plain handles are used) */
  const h=PINFO[geoNorm(mName(name))],ig=h&&String(h.ig||'');
  return ig&&/^[A-Za-z0-9._]{1,30}$/.test(ig)?`<a class="ig" href="https://www.instagram.com/${esc(ig)}/" target="_blank" rel="noopener noreferrer" aria-label="${esc(mName(name))} on Instagram" title="Instagram: @${esc(ig)}">${IG_SVG}</a>`:''}
-const cardLogo=name=>{const lg=logoOf(name);return lg?`<span class="clg${lg.w?' lw':''}"><img src="logos/${esc(lg.f)}.webp" alt="" width="${lg.w?62:34}" height="34" loading="lazy" decoding="async"></span>`:''};
+const cardLogo=name=>{const lg=logoOf(name);return lg?`<span class="clg${lg.w?' lw':''}">${logoImg(lg,lg.w?62:34,34).replace('<img ','<img loading="lazy" ')}</span>`:''};
 function mapBadge(name){
  const k=geoNorm(mName(name)),lg=LOGOS&&LOGOS[k];
- if(lg&&lg.f)return `<i class="lg${lg.w?' lw':''}"><img src="logos/${esc(lg.f)}.webp" alt="" width="${lg.w?56:26}" height="26" decoding="async"></i>`;
- if(lg)return `<i style="background:#${esc(lg.c)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${esc(lg.p)}"/></svg></i>`;
+ if(lg&&lg.u)return `<i class="lg${lg.w?' lw':''}">${logoImg(lg,lg.w?56:26,26)}</i>`;
  let h=7;for(const ch of k)h=(h*31+ch.charCodeAt(0))%360;
  return `<i style="background:hsl(${h} 52% 38%)">${esc((mName(name).match(/[A-Za-z0-9]/)||['•'])[0].toUpperCase())}</i>`;
 }
@@ -829,16 +827,16 @@ function spreadPins(pins){
  L.forEach((p,i)=>{p.mlng=X[i]/(M*cl);p.mlat=Y[i]/M});
 }
 function buildPins(){
- const arr=items.filter(i=>inSel(i)&&(dayAll||onDay(i,sel))&&match(i)),pins=new Map();let hidden=0;
+ const arr=items.filter(i=>inSel(i)&&(dayAll||onDay(i,sel))&&match(i)),pins=new Map();
  arr.forEach(i=>{
   const bs=branchGeo(i).filter(b=>MAP_PREC.has(b.p));
-  if(!bs.length){hidden++;return}
+  if(!bs.length)return
   const seen=new Set();
   bs.forEach(b=>{const k=placeKey(mName(i.name))+'@'+b.lat.toFixed(4)+','+b.lng.toFixed(4);if(seen.has(k))return;seen.add(k);
    let p=pins.get(k);if(!p){p={key:k,lat:b.lat,lng:b.lng,name:mName(i.name),branch:b.n,items:[]};pins.set(k,p)}p.items.push(i)});
  });
  spreadPins(pins);
- return {pins,total:arr.length,hidden};
+ return {pins,total:arr.length};
 }
 const pinDisc=p=>{let b=p.items[0];p.items.forEach(i=>{if(pct(i)>pct(b))b=i});return pctRaw(b)>=0?pctRaw(b)+'%':String(b.disc||'Offer').slice(0,9)};
 const pinInner=p=>`${mapBadge(p.name)}<span>${esc(pinDisc(p))}</span>`;
@@ -889,7 +887,9 @@ function makeGoogle(){
   onMove(f){map.addListener('bounds_changed',f);map.addListener('idle',f)},
   resize(){G.event.trigger(map,'resize')}};
 }
-async function ensureBackend(){
+let MBP=null;
+function ensureBackend(){return MB?Promise.resolve(MB):(MBP||(MBP=buildBackend().finally(()=>{MBP=null})))}
+async function buildBackend(){
  if(MB)return MB;
  if(GMAPS.key&&!gmFail){
   try{await loadGoogle();MB=makeGoogle();if(!gmFail){MB.addLocate($('mapLoc'));MB.onMove(listSoon);return MB}}catch(e){gmFail=true}
@@ -1072,9 +1072,8 @@ let frCol=null,frReport=null,frDismissed=new Set(),frFilter='all',frAllAsk=false
 const frUi=new Map(),frTimers=new Map();   /* frUi: finding key → {mode:'confirm'|'busy'|'done'|'error', kind, msg, undo} */
 const frDays=d=>d==null?'':(!d.length||d.length===7)?'every day':d.map(x=>DAYS[x]).join(', ');
 const frDate=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+', '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};
-const frBankDisc=t=>t.disc!=null?t.disc+'%':(t.label||t.title||'');
+const frBankDisc=t=>String(t.disc!=null?t.disc+'%':(t.label||t.title||'')).slice(0,100);
 const frNorm=x=>String(x||'').toLowerCase().replace(/[^a-z0-9%]+/g,'');
-const capVal=x=>{const m=String(x||'').replace(/,/g,'').match(/(\d+(?:\.\d+)?)/);return m?+m[1]:0};
 const frCapTxt=n=>'PKR '+Number(n).toLocaleString('en-US');
 const frFields=f=>f.fields||[f.field==='days'?'days':f.field==='cap'?'cap':'disc'];   /* reports made before "fields" existed */
 const frOffer=f=>f.offerId?items.find(x=>x.id===f.offerId):null;
@@ -1084,7 +1083,7 @@ function frDiffs(it,f){
  for(const k of frFields(f)){
   if(k==='disc'){const to=frBankDisc(t),diff=t.disc!=null?pct(it)!==t.disc:frNorm(it.disc)!==frNorm(to);if(diff&&to)out.push({k,name:'Discount',from:it.disc||'none',to,val:to})}
   else if(k==='days'){if(t.days!=null&&dk(it.days)!==dk(t.days))out.push({k,name:'Days',from:frDays(it.days),to:frDays(t.days),val:t.days})}
-  else if(k==='cap'){if(t.cap&&capVal(it.cap)!==t.cap)out.push({k,name:'Max discount',from:it.cap||'none',to:frCapTxt(t.cap),val:frCapTxt(t.cap)})}}
+  else if(k==='cap'){if(t.cap&&capNum(it)!==t.cap)out.push({k,name:'Max discount',from:it.cap||'none',to:frCapTxt(t.cap),val:frCapTxt(t.cap)})}}
  return out}
 const frHas=f=>items.some(x=>x.card===f.card&&placeKey(mName(x.name))===placeKey(mName(f.name)));
 function frOpen(f){   /* still to do: not hidden by "Keep mine", and the offer doesn't already match */
@@ -1161,12 +1160,12 @@ function frDraw(want){   /* want: [key, do] to focus afterwards; otherwise the f
  body.innerHTML=html;body.scrollTop=keep;
  $('frFoot').innerHTML=frAllAsk&&todo.length?`<span class="fq">Keep your version of all ${todo.length}?</span><button type="button" class="btn g" data-fr-all="no">Cancel</button><button type="button" class="btn" data-fr-all="yes">Yes, keep all</button>`
   :`${todo.length>1?'<button type="button" class="btn g" data-fr-all="ask">Keep all mine</button>':''}<button type="button" class="btn" data-fr-close>Done</button>`;
- const t=want||was;if(t){const el=body.querySelector(`[data-fr="${t[0]}"][data-do="${t[1]}"]`)||(want?null:null);if(el)el.focus()}}
+ const t=want||was;if(t){const el=body.querySelector(`[data-fr="${t[0]}"][data-do="${t[1]}"]`);if(el)el.focus()}}
 function frSet(key,st,want){if(st)frUi.set(key,st);else frUi.delete(key);clearTimeout(frTimers.get(key));frDraw(want)}
 function frDone(f,msg,undo){   /* the card stays, compact, with Undo for a while, then goes */
  frSet(f.key,{mode:'done',kind:frKind(f),msg,undo},[f.key,'undo']);frSay(msg);
  frTimers.set(f.key,setTimeout(()=>{const u=frUi.get(f.key);if(u&&u.mode==='done'){frUi.delete(f.key);frDraw();renderSoon()}},frDoneMs));renderSoon()}
-const frWrite=fn=>Promise.race([fn().then(()=>'ok'),new Promise(res=>setTimeout(()=>res('slow'),frWriteMs))]);   /* offline writes finish when the connection is back */
+const frWrite=fn=>{const w=fn().then(()=>'ok');let late=false;const t=Promise.race([w,new Promise(res=>setTimeout(()=>{late=true;res('slow')},frWriteMs))]);w.catch(e=>{if(late){toast('That change was not saved: '+frErr(e));renderSoon()}});return t};   /* offline writes finish when the connection is back */
 const frErr=e=>{const m=String((e&&e.message)||e||'');return /permission|denied|forbidden|unauthor/i.test(m)?'You have view-only access.':/not.?found|no document/i.test(m)?'That offer no longer exists.':'Couldn’t save: '+m}
 async function frSaveDismissed(){try{await frCol.doc('dismissed').set({ids:[...frDismissed].slice(-5000)});return true}catch(e){toast('Couldn’t save: '+frErr(e));return false}}
 async function frKeep(f){
@@ -1232,7 +1231,7 @@ function surNear(rows){   /* nearest branch with exact coordinates among a place
  rows.forEach(i=>branchGeo(i).forEach(g=>{const d=hav(userPos.lat,userPos.lng,g.lat,g.lng);if(!b||d<b.d)b={d,n:g.n,p:g.p,lat:g.lat,lng:g.lng}}));return b}
 function surPool(){
  const t=todayIdx(),m=new Map();
- items.forEach(i=>{if(!inSel(i)||!onDay(i,t)||(surWhat==='food'&&!isFood(i.category)))return;const k=placeKey(mName(i.name));let a=m.get(k);if(!a)m.set(k,a=[]);a.push(i)});
+ items.forEach(i=>{if(!inSel(i)||!onDay(i,t)||!validToday(i)||(surWhat==='food'&&!isFood(i.category)))return;const k=placeKey(mName(i.name));let a=m.get(k);if(!a)m.set(k,a=[]);a.push(i)});
  let ps=[...m.entries()].map(([k,rows])=>({k,rows,best:rows.slice().sort(byPct)[0],near:surNear(rows)}));
  if(userPos&&GEO.a&&surKm)ps=ps.filter(p=>p.near&&p.near.d<=surKm);
  return ps}
@@ -1413,13 +1412,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 }
 async function detectWrite(db){
  try{if(userApi&&userApi.can){const c=await userApi.can('data.write');if(c===true||c===false)return c}}catch(e){}
- // platform didn't say: try one tiny harmless write to a private access-check document
- try{
-  const r=await Promise.race([
-   db.collection('_access').doc(myId||'anon').set({ok:true}).then(()=>'ok',()=>'denied'),
-   new Promise(res=>setTimeout(()=>res('timeout'),8000))]);
-  return r!=='denied';
- }catch(e){return false}
+ return false;   /* the platform did not say: treat as view-only */
 }
 let legacyMe=null,migrated=false;
 function migrateBy(){

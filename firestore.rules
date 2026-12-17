@@ -45,9 +45,10 @@ service cloud.firestore {
       allow write: if isEditor() && doc == 'dismissed'
         && request.resource.data.keys().hasOnly(['ids']) && request.resource.data.ids is list && request.resource.data.ids.size() <= 5000;
     }
-    // the list of editors is changed in the Firebase console only
+    // the list of editors (e-mail addresses in lower case) is changed in the Firebase console only,
+    // and only editors can read it, so the addresses are not exposed to every signed-in account
     match /meta/{doc} {
-      allow read: if signedIn();
+      allow read: if isEditor();
       allow write: if false;
     }
   }
