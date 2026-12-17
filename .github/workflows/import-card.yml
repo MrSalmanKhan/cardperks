@@ -1,0 +1,36 @@
+# Import card deals: adds a reviewed plan (made with `node freshness/import-card.mjs plan …`, saved under freshness/imports/)
+# to Firestore: the card, then the offers. Offers have fixed ids and existing documents are never overwritten,
+# so running it again adds nothing twice. Start it from the Actions tab ("Run workflow") with the plan's path.
+name: Import card deals
+
+on:
+  workflow_dispatch:
+    inputs:
+      plan:
+        description: 'Plan file, e.g. freshness/imports/meezan-world-debit.json'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: '22' }
+      - name: Check the plan path
+        env: { PLAN: '${{ inputs.plan }}' }
+        run: |
+          case "$PLAN" in freshness/imports/*.json) ;; *) echo "::error::The plan must be a file under freshness/imports/"; exit 1;; esac
+          [ -f "$PLAN" ] || { echo "::error::$PLAN does not exist on this branch"; exit 1; }
+      - run: npm install --no-audit --no-fund --omit=optional
+        working-directory: freshness
+      - name: Add to Firestore
+        working-directory: freshness
+        env:
+          FRESHNESS_SERVICE_ACCOUNT: ${{ secrets.FRESHNESS_SERVICE_ACCOUNT }}
+          PLAN: '${{ inputs.plan }}'
+        run: node import-card.mjs apply "../$PLAN"

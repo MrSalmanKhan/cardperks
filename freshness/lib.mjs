@@ -117,3 +117,44 @@ export function fkey(f) {
   const s = [f.type, f.field || '', f.offerId || f.card + '@' + f.place, f.tk ? f.tk.disc + '|' + daysKey(f.tk.days) : ''].join('|');
   let h = 0x811c9dc5; for (const c of new TextEncoder().encode(s)) { h ^= c; h = Math.imul(h, 0x01000193) >>> 0 } return h.toString(16);
 }
+
+/* ---------- for importing a card's deals (import-card.mjs) ---------- */
+/* --- category from the portal's tags (only for places the app doesn't have yet) --- */
+const MEAL = ['bbq', 'pakistani', 'chinese', 'steaks', 'burgers', 'pizza', 'seafood', 'fast food', 'lunch', 'dinner', 'italian', 'japanese', 'thai', 'continental', 'buffet', 'biryani', 'turkish', 'sushi', 'pasta', 'afghani', 'sandwiches', 'soup', 'fries', 'breakfast', 'brunch', 'snacks'];
+export function category(tags) {
+  const T = tags.map(t => String(t).toLowerCase()), has = (...a) => T.some(t => a.includes(t));
+  if (has('hotels', 'hotel', 'resorts')) return 'Hotel';
+  if (has('travel', 'airline', 'transportation', 'tours')) return 'Travel';
+  if (has('labs', 'pharmacy', 'online pharmacy', 'blood banks', 'health', 'dental', 'hospital', 'clinic', 'optical')) return 'Health';
+  if (has('salon', 'spa', 'beauty', 'makeup', 'skin care')) return 'Beauty';
+  if (has('education', 'school', 'university')) return 'Education';
+  if (has('accessories', 'footwear', 'bags', 'watches', 'jewelry', "women's wear", "men's wear", 'e-store', 'clothing', 'fashion', 'electronics', 'home decor', 'furniture')) return 'Retail';
+  if (has('gym', 'sports', 'padel', 'fitness')) return 'Sports';
+  if (has('bakery', 'cakes', 'sweets')) return 'Bakery';
+  if (has('coffee', 'tea', 'cafe') && !has(...MEAL)) return 'Café';
+  if (has(...MEAL, 'beverages', 'dessert', 'shakes', 'ice cream', 'dine-in', 'order-now', 'food ordering')) return 'Restaurant';
+  if (has('automakers', 'courier', 'wedding halls', 'event planner', 'club', 'play area')) return 'Services';
+  return 'Other';
+}
+/* when the tags don't say: the place's name and the deal's terms */
+export function categoryFromText(name, notes) {
+  const n = String(name || '').toLowerCase(), t = String(notes || '').toLowerCase();
+  if (/\b(cafe|café|coffee|tea|karak)\b/.test(n)) return 'Café';
+  if (/\b(restaurant|grill|kitchen|bbq|tikka|dhaba|biryani|burger|pizza|steak|sushi|lounge)\b/.test(n) || /\b(menu|dine[- ]?in|dining|food)\b/.test(t)) return 'Restaurant';
+  if (/\b(hotel|hotels|resort|resorts|inn|suites)\b/.test(n) || /\bnight stay|room\b/.test(t)) return 'Hotel';
+  if (/\b(trip|travel|tours?|airline|airways|booking|roam|rental)\b/.test(n) || /\b(flight|booking|roaming|hotel booking)\b/.test(t)) return 'Travel';
+  if (/\b(care|clinic|lab|labs|pharmacy|medical|health|dental|hospital)\b/.test(n) || /\bconsultation|doctor\b/.test(t)) return 'Health';
+  if (/\b(store|shop|wear|fashion|shoes|sole|soles)\b/.test(n) || /\bonline only|visit https?:|promo code|checkout\b/.test(t)) return 'Retail';
+  return 'Other';
+}
+/* "Online" for deals the bank lists without Lahore branches, when the terms or the business say so */
+export const isOnline = (name, notes) => /\b(online|website|app\b|promo code|e-?store|\.com|\.pk)\b/i.test(String(notes || '') + ' ' + String(name || ''));
+
+/* terms: the deal's bullet points, minus the cap (its own field) and the bank's standard legal text */
+const BOILER = /payment shall be made|reserves? the right|alliance partner|liable|liability|terminate|withdraw|sunwai|complain|terms (and|&) conditions|t\s*&\s*c|discretion|entitled|without (any )?prior notice|responsib|promotion schemes|right to refuse|charged back|statement of (the )?customer/i;
+export function terms(desc) {
+  return String(desc || '').split(/\n|•|\*/).map(l => l.trim().replace(/^[-–]\s*/, '').replace(/\bRs\.\s*/gi, 'Rs ').replace(/\.$/, '').trim()
+      .replace(/^(this )?(offer|discount)s? (is|are) not valid (in conjunction )?with (any )?other.*$/i, 'Not combinable with other offers')
+      .replace(/\b(govt|etc|incl|approx|excl|nos?|max|min|qty|pcs)\.(?=\s|\)|$)/gi, '$1').replace(/\.(?=\s|\))\s*/g, ', ').replace(/,\s*\)/g, ')').replace(/\s*,\s*$/, ''))   /* no full stops inside a line: the app splits terms at ". " */
+    .filter(l => l && l.length < 220 && !/\bcap\b|max(imum)?\.?\s+discount/i.test(l) && !BOILER.test(l)).slice(0, 5).join('; ');
+}

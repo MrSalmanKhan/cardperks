@@ -1,7 +1,7 @@
 // Unit tests for the freshness watcher helpers:  npm test   (in this folder)
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {nameKeys,placeIndex,findPlaces,parseDays,daysKey,appDisc,bankOfProduct,portalOffers,compare,fkey} from './lib.mjs';
+import {category,categoryFromText,isOnline,terms,nameKeys,placeIndex,findPlaces,parseDays,daysKey,appDisc,bankOfProduct,portalOffers,compare,fkey} from './lib.mjs';
 
 test('app place names find the portal places',()=>{
  const ix=placeIndex([[74446,{name:'Pizza Hut Pakistan',slug:'pizza-hut-pakistan'}],[282,{name:"Hardee's",slug:'hardee-s'}],[1,{name:'Charles & Keith',slug:'charles-keith'}],
@@ -66,4 +66,16 @@ test('branch pages that repeat the same deals give one finding',()=>{
 test('Buy 1 Get 1 matches a B1G1 or 50% deal',()=>{
  const pages=page([['Bank of Punjab',BOP,[{title:'Buy 1 Get 1 Free',percentageValue:0,associations:[{name:'Mastercard World Credit Card'}]}]]]);
  assert.equal(compare([{id:'x',name:'X',card:'bop-world',disc:'Buy 1 Get 1',days:[]}],MAP,pages).length,0);
+});
+test('import: categories from portal tags, and clean terms',()=>{
+ assert.equal(category(['Bakery','Cakes','Dine-in']),'Bakery');assert.equal(category(['Coffee','Tea']),'Café');assert.equal(category(['Coffee','Burgers']),'Restaurant');
+ assert.equal(category(['Hotels','Buffet']),'Hotel');assert.equal(category(['Labs']),'Health');assert.equal(category(['Footwear','Bags']),'Retail');assert.equal(category(['Airline']),'Travel');assert.equal(category([]),'Other');
+ assert.equal(terms('* Payment shall be made through Meezan Bank Debit Card\n* Maximum Four discounted transaction allowed per card per month. (No Daily Limit)\n* This offer is not valid in conjunction with any other promotions and discount program.\n* Discount will not be applicable on govt. taxes (like GST etc.)\n* Max discount cap Rs. 2,500\n* Meezan Bank reserves the right to discontinue'),
+  'Maximum Four discounted transaction allowed per card per month, (No Daily Limit); Not combinable with other offers; Discount will not be applicable on govt taxes (like GST etc)');
+});
+test('import: category from the name and terms when tags don\'t say; online deals',()=>{
+ assert.equal(categoryFromText('The Toast Cafe',''),'Café');assert.equal(categoryFromText('Shandur Grill',''),'Restaurant');assert.equal(categoryFromText('Mad Max','Discount is applicable on Regular Menu'),'Restaurant');
+ assert.equal(categoryFromText('Millennium Hotels and Resorts','Stay 3 nights'),'Hotel');assert.equal(categoryFromText('Trip.com','Use Promo Code'),'Travel');assert.equal(categoryFromText('Salin Care','International Consultation'),'Health');
+ assert.equal(categoryFromText('Lafanzo','Offer valid online only; Please visit https://www.lafanzo.com'),'Retail');assert.equal(categoryFromText('DynamicNord Pakistan','25% off'),'Other');
+ assert.ok(isOnline('Lafanzo','Offer valid online only'));assert.ok(isOnline('Booking.com',''));assert.ok(!isOnline('Emirates','Valid at sales offices'));
 });
