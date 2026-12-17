@@ -39,7 +39,6 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: '22' }
       - run: npm install --no-audit --no-fund
-      - run: npx playwright install --with-deps chromium
-      - run: npm run watch
+      - run: npm run watch   # the browser is installed on demand, only if the fallback is needed
         env:
           FRESHNESS_SERVICE_ACCOUNT: ${{ secrets.FRESHNESS_SERVICE_ACCOUNT }}

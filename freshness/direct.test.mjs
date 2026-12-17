@@ -2,7 +2,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import {openDirect} from './direct.mjs';
+import {openDirect,learnKeysPlain} from './direct.mjs';
 
 const EP={categories:'kcjaastndoeauisgjod78oqnkkasrd7asAsky5',list:'uljin2s3nitoi89njkhklgkj5',deals:'ksbolruuahrndcjchshjhejgjhasdo787kjieo767kjsgeskoyfgwwhkl6',branches:'kbprosamdmnioblcruahnhdcjhs_ahajlhljlgjhaskjgl5'};
 const seen=[];let mode={};
@@ -50,5 +50,18 @@ test('branches: read from the place record, this city only',async()=>{
 test('search and a list that fails',async()=>{
  const s=await mk({}).search('bop-web','Nine');assert.deepEqual([...s.keys()],['9']);
  mode={fail:true};assert.equal(await mk({timeoutMs:2000}).search('bop-web','x'),'error');const l=await mk({timeoutMs:2000}).list('bop-web');assert.equal(l.places.size,0);assert.ok(l.failed>=1);mode={};
+});
+test('keys are learned without a browser from the portal\'s config script, and an unreadable portal is left out',async()=>{
+ const KEY='0123456789abcdef0123456789abcdef',CFG='a'.repeat(64)+'.js';
+ const site=http.createServer((q,r)=>{
+  if(q.url==='/ok/'||q.url==='/ok'){r.writeHead(200,{'content-type':'text/html'});return r.end(`<html><script src="/runtime~main.1234.js"></script><script src="/${CFG}"></script></html>`)}
+  if(q.url==='/'+CFG){r.writeHead(200);return r.end(`window.CONFIG = {\n  "TITLE": "x",\n  "OWNER_KEY": "${KEY}",\n}`)}
+  if(q.url==='/nokey/'){r.writeHead(200,{'content-type':'text/html'});return r.end('<html><script src="/main.js"></script></html>')}
+  r.writeHead(404);r.end()});
+ await new Promise(r=>site.listen(0,r));const base=`http://localhost:${site.address().port}`;
+ // the fake portal answers at <base>/ok/ , <base>/nokey/ , <base>/gone/
+ const keys=await learnKeysPlain(['ok','nokey','gone'],{site:h=>`${base}/${h}`.replace(/\/$/,'')});
+ assert.deepEqual(Object.keys(keys),['ok']);assert.equal(keys.ok.ownerkey,KEY);assert.equal(keys.ok.medium,'IFRAME');assert.equal(keys.ok.version,'1.0.0');assert.equal(keys.ok.origin,`${base}/ok`);
+ site.close();
 });
 test.after(()=>srv.close());

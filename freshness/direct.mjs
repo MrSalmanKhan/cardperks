@@ -8,6 +8,24 @@ const SDK = 'https://secure-sdk.peekaboo.guru/';
 const EP = {categories: 'kcjaastndoeauisgjod78oqnkkasrd7asAsky5', list: 'uljin2s3nitoi89njkhklgkj5', deals: 'ksbolruuahrndcjchshjhejgjhasdo787kjieo767kjsgeskoyfgwwhkl6', branches: 'kbprosamdmnioblcruahnhdcjhs_ahajlhljlgjhaskjgl5'};
 const slugify = n => String(n).toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
+/* learn each portal's key without a browser: the portal's page names a small static config script that holds it ("OWNER_KEY").
+   Hosts it can't read are simply left out, and learnKeys() (the browser) is used for them. `site` gives a portal's address. */
+export async function learnKeysPlain(hosts, {site = h => `https://${h}.peekaboo.guru`, timeoutMs = 20000} = {}) {
+  const keys = {};
+  for (const host of hosts) {
+    try {
+      const get = async u => { const r = await fetch(u, {signal: AbortSignal.timeout(timeoutMs), headers: {'user-agent': 'Mozilla/5.0 (compatible; freshness-check/1.0)'}}); if (!r.ok) throw new Error('HTTP ' + r.status); return r.text() };
+      const base = site(host), html = await get(base + '/');
+      const cfg = [...html.matchAll(/<script[^>]+src="([^"]*?[0-9a-f]{32,}\.js)"/g)].map(m => m[1]);   /* the config script has a long hashed name */
+      for (const src of cfg) {
+        const m = (await get(new URL(src, base + '/').href)).match(/"OWNER_KEY"\s*:\s*"([0-9a-f]{32})"/);
+        if (m) { keys[host] = {ownerkey: m[1], medium: 'IFRAME', version: '1.0.0', origin: base, referer: base + '/'}; break }
+      }
+    } catch (e) { /* left out */ }
+  }
+  return keys;
+}
+
 /* learn each portal's headers once: open its home page in the browser and read the headers of its first data call */
 export async function learnKeys(hosts, {city = 'Lahore', timeoutMs = 30000} = {}) {
   const {chromium} = await import('playwright');   /* loaded only when a key has to be learned, so the unit tests need no browser package */
