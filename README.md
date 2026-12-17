@@ -85,6 +85,11 @@ Every place's logo is the one its bank portal shows, loaded straight from Peekab
 
 `freshness/place-info.mjs` rebuilds both files from the banks' portals (the same data the freshness check reads). A logo that a portal gives to three or more different places is skipped as a placeholder. Run it with `cd freshness && npm install --no-save sharp && APP_DATA=<export.json> node place-info.mjs`, and commit the result. Bump the `?v=` numbers for `logos.json` / `places.json` in `index.html` and `sw.js` when the files change.
 
+## Visitors (owner only)
+Every signed-in person gets one record in `visits/<their uid>`: display name, first and last visit, number of visits and a device kind (Android, iOS, Desktop). It is written when the app opens, at most once per half hour per device; no email, location or page history is stored, and the sign-in screen says so. People can write and read only their own record; the **owner** (the uid stored in `meta/owner`) can read all of them and sees a **👥 Visitors** button next to "Sign out", with who visited, how long ago, since when and how often. Other editors do not see it.
+
+Set the owner once: Firebase console → Authentication → Users → copy your **User UID**, then run the **Set owner** workflow (Actions tab) with it. Changing the owner later needs the "Replace" option. The rules are in `firestore.rules` (`isOwner()`, `visits`) and tested in `tests/rules.test.mjs`.
+
 ## Tidying the database
 `freshness/tidy-db.mjs` (workflow **Tidy database**, run from the Actions tab) gives old offers the `card` the app always assumed, removes the unused `verified` flag, drops unknown card ids from wallets and lists offers that repeat the same card, place, discount and days. Run it once without "Make the changes" to see what it would do.
 

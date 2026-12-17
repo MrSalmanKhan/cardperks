@@ -1,0 +1,35 @@
+# Set the owner: the one account that can open the Visitors list in the app (writes meta/owner, see freshness/set-owner.mjs).
+# Run it from the Actions tab with the owner's user UID (Firebase console -> Authentication -> Users -> "User UID").
+name: Set owner
+
+on:
+  workflow_dispatch:
+    inputs:
+      uid:
+        description: 'The owner''s user UID'
+        required: true
+      replace:
+        description: 'Replace an owner that is already set'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  owner:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: '22' }
+      - run: npm install --no-audit --no-fund
+        working-directory: freshness
+      - name: Set the owner
+        working-directory: freshness
+        env:
+          FRESHNESS_SERVICE_ACCOUNT: ${{ secrets.FRESHNESS_SERVICE_ACCOUNT }}
+          OWNER_UID: ${{ inputs.uid }}
+          REPLACE: ${{ inputs.replace && '1' || '' }}
+        run: node set-owner.mjs "$OWNER_UID"

@@ -2,7 +2,7 @@
 import {test,before,after,beforeEach} from 'node:test';
 import {readFileSync} from 'node:fs';
 import {initializeTestEnvironment,assertFails,assertSucceeds} from '@firebase/rules-unit-testing';
-import {doc,getDoc,setDoc,deleteDoc} from 'firebase/firestore';
+import {doc,getDoc,setDoc,updateDoc,deleteDoc,serverTimestamp,increment} from 'firebase/firestore';
 
 let env;
 const ED={email:'editor@example.com',email_verified:true},ED2={email:'other.editor@example.com',email_verified:true},VIEW={email:'viewer@example.com',email_verified:true};
@@ -13,6 +13,7 @@ before(async()=>{env=await initializeTestEnvironment({projectId:'demo-cardperks'
 after(async()=>{await env.cleanup()});
 beforeEach(async()=>{await env.clearFirestore();await env.withSecurityRulesDisabled(async c=>{const f=c.firestore();
  await setDoc(doc(f,'meta/editors'),{emails:['editor@example.com','other.editor@example.com']});
+ await setDoc(doc(f,'meta/owner'),{uid:'own'});
  await setDoc(doc(f,'discounts/d1'),offer);
  await setDoc(doc(f,'wallets/legacy'),{name:'Salman',cards:['bop-world']});
  await setDoc(doc(f,'wallets/mine'),{name:'Family',cards:[],owner:'ed'})})});
@@ -32,6 +33,22 @@ test('blank or spaces-only name or discount is refused',async()=>{const f=db('ed
  await assertFails(setDoc(doc(f,'discounts/x'),{...offer,name:'   '}));await assertFails(setDoc(doc(f,'discounts/x'),{...offer,disc:''}));
  await assertFails(setDoc(doc(f,'discounts/x'),{disc:'10%'}))});
 test('only editors can read the editor list',async()=>{await assertFails(getDoc(doc(db('v',VIEW),'meta/editors')));await assertSucceeds(getDoc(doc(db('ed',ED),'meta/editors')))});
+test('visits: people record their own visit, the owner alone reads them all',async()=>{
+ const v=db('v',VIEW),mine=doc(v,'visits/v');
+ await assertSucceeds(setDoc(mine,{name:'Vi Ewer',first:serverTimestamp(),last:serverTimestamp(),count:1,device:'Android'}));
+ await assertSucceeds(getDoc(mine));
+ await assertSucceeds(updateDoc(mine,{name:'Vi Ewer',last:serverTimestamp(),count:increment(1),device:'Android'}));   /* what the app does for a returning visitor */
+ await assertFails(getDoc(doc(db('ed',ED),'visits/v')));await assertFails(getDoc(doc(db('v2',VIEW),'visits/v')));await assertFails(getDoc(doc(db(),'visits/v')));
+ await assertSucceeds(getDoc(doc(db('own',{email:'owner@example.com',email_verified:true}),'visits/v')))});
+test('visits: no one else\'s record, no jumps in the count, no extra fields, no deletes',async()=>{
+ const v=db('v',VIEW),now=()=>serverTimestamp();
+ await assertFails(setDoc(doc(v,'visits/other'),{name:'X',first:now(),last:now(),count:1}));
+ await assertFails(setDoc(doc(v,'visits/v'),{name:'X',first:now(),last:now(),count:5}));
+ await assertFails(setDoc(doc(v,'visits/v'),{name:'X',first:now(),last:now(),count:1,email:'a@b.c'}));
+ await assertFails(setDoc(doc(v,'visits/v'),{name:'x'.repeat(81),first:now(),last:now(),count:1}));
+ await assertSucceeds(setDoc(doc(v,'visits/v'),{name:'X',first:now(),last:now(),count:1}));
+ await assertFails(updateDoc(doc(v,'visits/v'),{last:now(),count:1}));await assertFails(updateDoc(doc(v,'visits/v'),{first:now(),last:now(),count:increment(1)}));   /* the count goes up by one and the first visit stays */
+ await assertFails(deleteDoc(doc(v,'visits/v')))});
 test('editor list cannot be changed from the app',async()=>{await assertFails(setDoc(doc(db('ed',ED),'meta/editors'),{emails:['me@x.com']}))});
 test('users: an editor writes only their own name',async()=>{const f=db('ed',ED);
  await assertSucceeds(setDoc(doc(f,'users/ed'),{name:'Ed'}));await assertFails(setDoc(doc(f,'users/someone'),{name:'Ed'}));
