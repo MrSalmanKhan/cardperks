@@ -78,6 +78,11 @@ One-time setup: GitHub needs a key that can read the offers and save the report.
 
 Unit tests: `cd freshness && npm test`.
 
+## Place logos and Instagram links
+`logos/` and `logos.json` hold each place's logo; `places.json` maps a place to its Instagram handle (`{"ranchers": {"ig": "ranchers.pk"}}`, keyed by the letters and digits of its name). The app shows the logo on the place's card and an Instagram icon next to Share, linking to `instagram.com/<handle>`; only plain handles are ever used for links.
+
+`freshness/place-info.mjs` fills both from the banks' portals (the same data the freshness check reads): it downloads the portal's logo for every place that has none, shrinks it to 96 px (150 × 64 if wide) and saves it as webp, and records a profile link for every place whose portal entry has one. Logos you added yourself and handles you entered are never replaced, and a logo the portal gives to three or more different places is skipped as a placeholder. Run it with `cd freshness && npm install --no-save sharp && node place-info.mjs --dry` (add `APP_DATA=<export.json>` to read offers from an export instead of Firestore), then without `--dry`, and commit the result. Bump the `?v=` numbers for `logos.json` / `places.json` in `index.html` and `sw.js` when the files change.
+
 ## Importing a card's deals
 `freshness/import-card.mjs` adds a bank card's Lahore deals from the bank's Peekaboo portal, in two steps:
 1. **Plan** (on any computer with Node and Playwright): reads the card's list on the portal (the page you get by choosing the card, e.g. `meezan-web.peekaboo.guru/lahore/places/_all/all?…&associationTypeId=1740&card=mastercard-world-debit-card`) and every place's page, and writes the offers in the app's format: discount, days, cap, end date, branches with addresses, terms. Places the app already has keep their name and category, so the new offers join the same card. Branch coordinates go into `geo.json`, so the places appear on the map. Deals without Lahore branches (airlines, online shops) are marked "Online".

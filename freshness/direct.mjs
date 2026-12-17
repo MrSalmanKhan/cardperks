@@ -48,7 +48,7 @@ export function openDirect(keys, {city = 'Lahore', concurrency = 3, gapMs = 250,
       }
     } finally { await sleep(gapMs); free() }
   }
-  const item = e => ({name: String(e.name || ''), slug: String(e.slug || ''), tags: (e.tags || []).map(t => t && t.tag).filter(Boolean)});
+  const item = e => ({name: String(e.name || ''), slug: String(e.slug || ''), tags: (e.tags || []).map(t => t && t.tag).filter(Boolean), logo: String(e.logo || ''), instagram: String(e.instagram || '')});
   return {
     call,
     /* every place with deals in the city: each category's list, in pages of 200 until `total` is reached */
