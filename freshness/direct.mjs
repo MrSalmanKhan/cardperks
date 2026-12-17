@@ -3,7 +3,6 @@
 // it is learned once per bank by opening the portal in the headless browser (portal.mjs) and watching its first call.
 // Roughly 1 s per call (a browser visit takes ~6 s). Same result shape as portal.mjs: {status:'deals'|'none'|'error', deals, branches, url}.
 // Unofficial interface: any unexpected answer is reported as 'error' (never as "no deals"), and the job falls back to the browser reader.
-import {chromium} from 'playwright';
 
 const SDK = 'https://secure-sdk.peekaboo.guru/';
 const EP = {categories: 'kcjaastndoeauisgjod78oqnkkasrd7asAsky5', list: 'uljin2s3nitoi89njkhklgkj5', deals: 'ksbolruuahrndcjchshjhejgjhasdo787kjieo767kjsgeskoyfgwwhkl6', branches: 'kbprosamdmnioblcruahnhdcjhs_ahajlhljlgjhaskjgl5'};
@@ -11,6 +10,7 @@ const slugify = n => String(n).toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
 /* learn each portal's headers once: open its home page in the browser and read the headers of its first data call */
 export async function learnKeys(hosts, {city = 'Lahore', timeoutMs = 30000} = {}) {
+  const {chromium} = await import('playwright');   /* loaded only when a key has to be learned, so the unit tests need no browser package */
   const browser = await chromium.launch(process.env.PW_CHROMIUM_PATH ? {executablePath: process.env.PW_CHROMIUM_PATH} : {});
   const keys = {};
   try {
