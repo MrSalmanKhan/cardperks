@@ -7,6 +7,11 @@ on:
   schedule:
     - cron: '0 2 * * *'   # 07:00 in Lahore (UTC+5); GitHub may start scheduled runs a few minutes late
   workflow_dispatch:
+    inputs:
+      scope:
+        description: 'Also write what each offer applies to ("Applies to Room Rack Rates") into the offers'
+        type: boolean
+        default: false
   pull_request:
     paths: ['freshness/**', .github/workflows/freshness.yml]
 
@@ -41,4 +46,5 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npm run watch   # the browser is installed on demand, only if the fallback is needed
         env:
+          APPLY_SCOPE: ${{ inputs.scope && '1' || '' }}
           FRESHNESS_SERVICE_ACCOUNT: ${{ secrets.FRESHNESS_SERVICE_ACCOUNT }}

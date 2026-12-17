@@ -85,7 +85,7 @@ export function portalOffers(bank, deals, url) {
        pages: placeKey -> {slug, offers, checked: Set of banks whose page was read, bankUrl: {bank: url}}. Returns findings.
        A bank is compared only where its page was read: other banks are unknown, so they give no findings. --- */
 /* an app offer (a Firestore document) as the comparison reads it: every field it compares must be here, or it looks empty */
-export const appOffer = (id, d) => ({id, name: String(d.name || ''), card: String(d.card || 'bop-world'), disc: String(d.disc || ''), days: Array.isArray(d.days) ? d.days : [], cap: String(d.cap || ''), category: String(d.category || ''), city: String(d.city || '')});
+export const appOffer = (id, d) => ({id, name: String(d.name || ''), card: String(d.card || 'bop-world'), disc: String(d.disc || ''), days: Array.isArray(d.days) ? d.days : [], cap: String(d.cap || ''), category: String(d.category || ''), city: String(d.city || ''), notes: String(d.notes || '')});
 export const capNumber = c => { const m = String(c || '').replace(/,/g, '').match(/(\d+(?:\.\d+)?)/); return m ? +m[1] : 0 };
 export function compare(offers, cardMap, pages) {
   const want = new Map(Object.entries(cardMap).map(([id, p]) => [id, norm(p)])), bankOf = id => bankOfProduct(cardMap[id]);
@@ -191,6 +191,42 @@ export function branchesText(bankBranches, appCity) {
   const mine = new Map(strip(appCity).map(e => [key(e), e]));
   const out = (bankBranches || []).map(b => mine.get(key(b.name)) || branchText(b));
   return out.length ? 'Branches: ' + [...new Set(out)].join('; ') : '';
+}
+
+/* ---------- what an offer applies to ("50% off on Room Rack Rates" -> "Room Rack Rates") ---------- */
+const DAYW = '(?:mon|tues?|wednes|thurs?|fri|satur|sun)day', DAYS_RE = new RegExp(`(?:\\s*,?\\s*(?:and\\s+|on\\s+)?(?:every\\s+)?(?:everyday|every\\s*day|daily|weekdays?|weekends?|${DAYW}s?)(?:\\s*(?:,|&|and|to|-)\\s*${DAYW}s?)*)+[\\s.]*$`, 'i');
+const GENERIC = /^(on\s+)?all\s+(services|items|products|menu|menu\s+items|offers|purchases|orders)$|^(the\s+)?(total\s+|entire\s+|whole\s+|full\s+|food\s+|net\s+|your\s+)?(bill|bills|menu|everything|all\s+items?|all\s+products|items?|orders?|purchases?|payments?|transactions?)$/i;
+export function scopeOf(title) {
+  let t = String(title || '').replace(/\s+/g, ' ').trim();
+  const m = t.match(/^(?:get\s+|instant\s+)?(?:flat\s+|up\s*to\s+|upto\s+)?(?:\d+(?:\.\d+)?\s*%|rs\.?\s*[\d,]+\/?-?)\s*(?:extra\s+)?(?:off|discount)\s+on\s+(.+)$/i)
+    || t.match(/^(?:buy\s*(?:1|one)\s*get\s*(?:1|one)(?:\s*free)?|b1g1|bogo)\s+on\s+(.+)$/i);
+  if (!m) return '';
+  t = m[1].replace(DAYS_RE, '').replace(/^(?:the\s+)?/i, '').replace(/[\s,&.-]+$/, '').trim();   /* "Dine-in on Every Tuesday" -> "Dine-in"; the days are the offer's days, not its scope */
+  if (!t || t.length < 3 || t.length > 80 || /^every\s/i.test(t) || GENERIC.test(t) || new RegExp('^' + DAYW + '$', 'i').test(t)) return '';
+  return t;
+}
+const scopeKey = x => String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+/* the offer's notes with "Applies to <scope>" first; unchanged if it is already there or the notes already say it */
+export function withScope(notes, scope) {
+  notes = String(notes || '').trim(); if (!scope) return notes;
+  if (/^applies to /i.test(notes) || scopeKey(notes).includes(scopeKey(scope))) return notes;
+  return 'Applies to ' + scope + (notes ? '; ' + notes : '');
+}
+/* the scope of each app offer, from the bank deal that matches it (same card, same discount; days and cap break ties).
+   An offer whose best matches disagree about the scope, or that matches no deal, gets none: nothing is guessed. Returns {offerId: scope} */
+export function scopes(offers, cardMap, pages) {
+  const want = new Map(Object.entries(cardMap).map(([id, p]) => [id, norm(p)])), out = {};
+  for (const o of offers) {
+    if (!want.has(o.card)) continue; const pg = pages.get(placeKey(merchantName(o.name))); if (!pg || !pg.checked.has(bankOfProduct(cardMap[o.card]))) continue;
+    const ts = pg.offers.filter(t => norm(t.product) === want.get(o.card)), d = appDisc(o.disc);
+    const same = ts.filter(t => d === null ? false : d === 'bogo' ? BOGO.test(t.title) || t.disc === 50 : t.disc === d);
+    const pool = same.length ? same : d === null && ts.length === 1 ? ts : [];
+    if (!pool.length) continue;
+    const fit = t => (t.days && daysKey(t.days) === daysKey(o.days) ? 1 : 0) + (t.cap && capNumber(o.cap) === t.cap ? 1 : 0), top = Math.max(...pool.map(fit));
+    const sc = new Set(pool.filter(t => fit(t) === top).map(t => scopeOf(t.title)));
+    if (sc.size === 1) { const [x] = sc; if (x) out[o.id] = x }
+  }
+  return out;
 }
 
 /* ---------- logos and Instagram (place-info.mjs) ---------- */

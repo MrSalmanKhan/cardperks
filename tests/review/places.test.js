@@ -20,6 +20,10 @@ const {chromium}=require('playwright');const L=require('./lib.js');const {seed}=
  A('a wide logo gets the wide badge',lg.some(l=>l.n==='Tim Hortons'&&l.wide),lg);
  A('an entry without a portal path shows no logo (no local file is used)',lg.filter(l=>l.n==='Mocca').every(l=>!l.src),lg);
  A('no request goes to a local logos/ folder',!(await p.evaluate(()=>performance.getEntriesByType('resource').some(r=>/\/logos\/[^/]+\.webp/.test(r.name)))));
+ await p.evaluate(()=>{items.find(i=>i.name==='Ranchers').notes='Applies to Room Rack Rates; Not combinable with other offers';sel=1;dayAll=true;render()});await p.waitForTimeout(300);
+ const sc=await p.$$eval('#list article',a=>{const x=a.find(y=>/Ranchers/.test(y.querySelector('.name').textContent));return {info:x.querySelector('.info').textContent,terms:(x.querySelector('details')||{}).textContent||''}});
+ A('"Applies to" shows as the offer\'s scope line',/Room Rack Rates/.test(sc.info),sc);
+ A('and is not repeated among the terms',!/Applies to/i.test(sc.terms)&&/Not combinable/.test(sc.terms),sc);
  A('Surprise me never offers an expired deal',await p.evaluate(()=>{items.forEach(i=>{i.until='2020-01-01'});const e=surPool().length;items.forEach(i=>{i.until=''});return e===0&&surPool().length>0}));
  await p.context().close();
  console.log(`\n${L.pass}/${L.n} checks passed`);if(L.fails&&L.fails.length){console.log('FAILED:\n - '+L.fails.join('\n - '));process.exit(1)}await b.close()})();
