@@ -8,17 +8,13 @@
 // Settings for plan (env): LIST_URL (the card's list on the portal), BANK ("Meezan Bank"), CARD_NAME (as the portal names
 // it), APP_CARD (app card id), APP_CARD_NAME, APP_CARD_SHORT, APP_CARD_KIND (Debit/Credit), CITY (default Lahore).
 import {readFileSync, writeFileSync} from 'node:fs';
-import {norm, placeKey, merchantName, nameKeys, parseDays, category, categoryFromText, isOnline, terms, branchText} from './lib.mjs';
+import {norm, placeKey, merchantName, nameKeys, parseDays, category, categoryFromText, isOnline, terms, branchText, geoNorm, fnv, geoMerchant} from './lib.mjs';
 
 const [cmd, file] = process.argv.slice(2);
 if (!['plan', 'apply'].includes(cmd) || !file) { console.error('usage: node import-card.mjs plan|apply <plan.json>'); process.exit(1) }
 const CITY = process.env.CITY || 'Lahore';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-/* --- the app's own helpers for branches and map coordinates (same as index.html: geoNorm, fnv, branch keys) --- */
-const geoNorm = x => String(x || '').toLowerCase().replace(/’/g, "'").replace(/[^a-z0-9]/g, '');
-function fnv(x) { let h = 0x811c9dc5; for (const c of new TextEncoder().encode(x)) { h ^= c; h = Math.imul(h, 0x01000193) >>> 0 } return h.toString(16) }
-const geoMerchant = n => geoNorm(String(n || '').replace(/\s*\(campaign\)\s*$/i, '').replace(/\s*[-–]\s*Lahore\s*$/i, ''));
 /* "Gulberg 3 Lahore Branch (12-C/1, M.M. Alam Road, …)" – the format the app's branch list and map read */
 
 if (cmd === 'plan') {
