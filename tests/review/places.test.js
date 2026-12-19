@@ -20,6 +20,9 @@ const {chromium}=require('playwright');const L=require('./lib.js');const {seed}=
  A('a wide logo gets the wide badge',lg.some(l=>l.n==='Tim Hortons'&&l.wide),lg);
  A('an entry without a portal path shows no logo (no local file is used)',lg.filter(l=>l.n==='Mocca').every(l=>!l.src),lg);
  A('no request goes to a local logos/ folder',!(await p.evaluate(()=>performance.getEntriesByType('resource').some(r=>/\/logos\/[^/]+\.webp/.test(r.name)))));
+ await p.evaluate(()=>{const i=items.find(i=>i.name==='Ranchers');i.city='Online only';i.mode='Online';sel=1;dayAll=true;render()});await p.waitForTimeout(300);
+ const on=await p.$$eval('#list article',a=>{const x=a.find(y=>/Ranchers/.test(y.querySelector('.name').textContent));return {li:x.querySelectorAll('.blist li').length,t:x.textContent}});
+ A('"Online only" is not listed as a branch',on.li===0&&/Online/.test(on.t),on);
  A('Surprise me never offers an expired deal',await p.evaluate(()=>{items.forEach(i=>{i.until='2020-01-01'});const e=surPool().length;items.forEach(i=>{i.until=''});return e===0&&surPool().length>0}));
  await p.context().close();
  console.log(`\n${L.pass}/${L.n} checks passed`);if(L.fails&&L.fails.length){console.log('FAILED:\n - '+L.fails.join('\n - '));process.exit(1)}await b.close()})();

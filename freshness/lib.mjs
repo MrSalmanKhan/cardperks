@@ -193,6 +193,13 @@ export function branchesText(bankBranches, appCity) {
   return out.length ? 'Branches: ' + [...new Set(out)].join('; ') : '';
 }
 
+/* ---------- the app's own helpers for branches and map coordinates (same as index.html: geoNorm, fnv, geoParse, branch keys) ---------- */
+export const geoNorm = x => String(x || '').toLowerCase().replace(/’/g, "'").replace(/[^a-z0-9]/g, '');
+export function fnv(x) { let h = 0x811c9dc5; for (const c of new TextEncoder().encode(x)) { h ^= c; h = Math.imul(h, 0x01000193) >>> 0 } return h.toString(16) }
+export const geoMerchant = n => geoNorm(String(n || '').replace(/\s*\(campaign\)\s*$/i, '').replace(/\s*[-–]\s*Lahore\s*$/i, ''));
+export const geoParse = c => String(c || '').replace(/^\s*(\d+\s+)?branches?:\s*/i, '').split(';').map(b => b.trim()).filter(Boolean).map(b => { const m = b.match(/^(.*?)\s+(?:Lahore\s+)?Branch\s*\((.*)\)$/) || b.match(/^(.*?)\s*\((.*)\)$/); return m ? {n: m[1].trim(), a: m[2].trim()} : {n: b.replace(/\s*(Lahore\s+)?Branch$/i, ''), a: ''} });
+export const inLahore = g => g[0] > 31.1 && g[0] < 31.8 && g[1] > 73.9 && g[1] < 74.75;
+
 /* ---------- logos and Instagram (place-info.mjs) ---------- */
 /* the key the app uses for a place's logo and info: letters and digits of its name (see geoNorm / mName in index.html) */
 export const infoKey = n => String(n || '').replace(/\s*\(campaign\)\s*$/i, '').trim().toLowerCase().replace(/’/g, "'").replace(/[^a-z0-9]/g, '');

@@ -86,7 +86,9 @@ Every place's logo is the one its bank portal shows, loaded straight from Peekab
 `freshness/place-info.mjs` rebuilds both files from the banks' portals (the same data the freshness check reads). A logo that a portal gives to three or more different places is skipped as a placeholder. Run it with `cd freshness && npm install --no-save sharp && APP_DATA=<export.json> node place-info.mjs`, and commit the result. Bump the `?v=` numbers for `logos.json` / `places.json` in `index.html` and `sw.js` when the files change.
 
 ## Tidying the database
-`freshness/tidy-db.mjs` (workflow **Tidy database**, run from the Actions tab) gives old offers the `card` the app always assumed, removes the unused `verified` flag, drops unknown card ids from wallets and lists offers that repeat the same card, place, discount and days. Run it once without "Make the changes" to see what it would do.
+`freshness/tidy-db.mjs` (workflow **Tidy database**, run from the Actions tab) gives old offers the `card` the app always assumed, removes the unused `verified` flag, drops unknown card ids from wallets and lists offers that repeat the same card, place, discount and days. Run it once without "Make the changes" to see what it would do. It also turns "Online only" in the branches field into mode Online (it used to show as a branch) and gives a place the same spelling on every card ("TAO PAN" / "Tao Pan").
+
+`freshness/geo-fill.mjs` (`APP_DATA=<export.json> node geo-fill.mjs write`, in `freshness/`) finds branches that have no pinpoint map coordinates and takes them from the bank portals' own branch records (matched by street address, then branch name; nothing is guessed), then updates `geo.json`. Bump `?v=` for `geo.json` in `index.html` and `sw.js` afterwards.
 
 ## Importing a card's deals
 `freshness/import-card.mjs` adds a bank card's Lahore deals from the bank's Peekaboo portal, in two steps:

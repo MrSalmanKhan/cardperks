@@ -543,6 +543,7 @@ function mapUrl(name,branch){
  const n=String(name||'').replace(/\(.*?\)/g,'').trim();
  return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([n,branch,'Lahore'].filter(Boolean).join(' '))}
 function branchObjs(i){
+ if(/^\s*online(\s+only)?\.?\s*$/i.test(i.city||''))return [];   /* "Online only" is not a branch */
  return String(i.city||'').replace(/^\s*(\d+\s*branch(es)?\s*:|branches:)\s*/i,'').split(/;\s*/).map(s=>{
   const m=s.match(/\((.*?)\)/);let addr=m?m[1]:'';
   let n=s.replace(/\(.*?\)/g,'');const d=n.match(/\s+[–-]\s+(.*)$/);
@@ -599,7 +600,7 @@ const GEO={a:null,n:null,m:null,p:null};let userPos=null,nearOn=false,nearBusy=f
 const geoNorm=x=>String(x||'').toLowerCase().replace(/’/g,"'").replace(/[^a-z0-9]/g,'');
 function fnv(x){let h=0x811c9dc5;for(const c of new TextEncoder().encode(x)){h^=c;h=Math.imul(h,0x01000193)>>>0}return h.toString(16)}
 const geoParse=c=>String(c||'').replace(/^\s*(\d+\s+)?branches?:\s*/i,'').split(';').map(b=>b.trim()).filter(Boolean).map(b=>{const m=b.match(/^(.*?)\s+(?:Lahore\s+)?Branch\s*\((.*)\)$/);const m2=m||b.match(/^(.*?)\s*\((.*)\)$/);return m2?{n:m2[1].trim(),a:m2[2].trim()}:{n:b.replace(/\s*(Lahore\s+)?Branch$/i,''),a:''}});
-function loadGeo(){return GEO.p||(GEO.p=fetch('geo.json?v=10').then(r=>{if(!r.ok)throw new Error('geo');return r.json()}).then(j=>{GEO.a=j.a||{};GEO.n=j.n||{};GEO.m=j.m||{}}).catch(e=>{GEO.p=null;throw e}))}
+function loadGeo(){return GEO.p||(GEO.p=fetch('geo.json?v=11').then(r=>{if(!r.ok)throw new Error('geo');return r.json()}).then(j=>{GEO.a=j.a||{};GEO.n=j.n||{};GEO.m=j.m||{}}).catch(e=>{GEO.p=null;throw e}))}
 const hav=(a,b,c,d)=>{const R=6371,t=x=>x*Math.PI/180,dl=t(c-a),dg=t(d-b),q=Math.sin(dl/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.min(1,Math.sqrt(q)))};
 const inLahore=g=>g[0]>31.1&&g[0]<31.8&&g[1]>73.9&&g[1]<74.75;   /* safety net: never place a Lahore branch outside Lahore */
 function branchGeo(i){
